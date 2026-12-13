@@ -19,7 +19,10 @@ VRAM to leave free, and which sampler settings each model wants.
 base.yaml                            machine layer: paths, compute, engine, sampling
 <model>.yaml                         one profile per model; only the differences
 example.yaml                         full commented schema; loads as an empty profile
-comfyui-prompt-enhancer-system.md    system prompt for the ComfyUI enhancer
+prompts/                             shared system prompts
+  image-captioner-system.md          generic 40-70 word captioner
+  lora-dataset-captioner-system.md   strict LoRA dataset caption schema
+  comfyui-prompt-enhancer-system.md  ComfyUI prompt enhancer
 LICENSE
 ```
 
@@ -282,6 +285,9 @@ behavior per request.
 | `chat_template_file` | Template file; wins over `chat_template`. |
 | `stop` | Stop strings for the `llama run` REPL; not a server setting. |
 
+Shared prompts live in `prompts/`; each `system_file` path is relative to the
+profile that declares it.
+
 ### `extra_args` / `extra_args_remove`
 
 Escape hatches for flags the typed schema does not cover.
@@ -341,7 +347,7 @@ llama serve --config /srv/appdata/llama/gemma4-12b-balanced-mtp.yaml
 # Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
 llama serve --config /srv/appdata/llama/comfyui-image-captioner-26b-a4b.yaml
 
-# ComfyUI prompt enhancer on 8093, prompt read from comfyui-prompt-enhancer-system.md
+# ComfyUI prompt enhancer on 8093, prompt read from prompts/comfyui-prompt-enhancer-system.md
 llama serve --config /srv/appdata/llama/comfyui-prompt-enhancer-e2b.yaml
 
 # Interactive REPL on the two-GPU 27B
