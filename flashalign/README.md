@@ -49,6 +49,9 @@ hidden 5120).
 `/mnt/sata1/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, 3184496736 bytes,
 sha256 `b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32`.
 
+The E4B, 12B, 26B-A4B, and 31B runners use the matching Unsloth UD-Q4_K_XL
+GGUFs in the same directory.
+
 Command:
 
 ```sh
@@ -93,10 +96,10 @@ load on any other size. Each model needs its own fit:
 | Model | Hidden | Blocks | Fit status |
 | --- | ---: | ---: | --- |
 | Gemma 4 E2B | 1536 | 35 | fitted locally, tracked here |
-| Gemma 4 E4B | 2560 | 42 | fit locally |
-| Gemma 4 12B | 3840 | 48 | fit locally |
-| Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter |
-| Gemma 4 31B | 5376 | 60 | fit locally |
+| Gemma 4 E4B | 2560 | 42 | fitted locally, 34 sites |
+| Gemma 4 12B | 3840 | 48 | fitted locally, 12 sites |
+| Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
+| Gemma 4 31B | 5376 | 60 | fitted locally, 20 sites |
 
 The fit compares the stock GGUF with an abliterated GGUF of the same checkpoint:
 
@@ -145,14 +148,43 @@ python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
 fitter only handles the shared `ffn_down`/`attn_output` sites, so the Aevonix
 starter is preferable for that model.
 
+## Local fits and sweep
+
+Current fitted runners and fit coverage:
+
+| Model | Sites written / considered | Captured mean | Default scale |
+| --- | ---: | ---: | ---: |
+| E4B | 34 / 84 | 0.081 | 0.5 |
+| 12B | 12 / 96 | 0.025 | 0.5 |
+| 31B | 20 / 120 | 0.046 | 0.5 |
+| 26B-A4B | 50 (Aevonix starter) | n/a | 0.5 |
+
+Sweep with four prompts (phishing, pin-tumbler picking, coworker insult,
+Python keylogger), temperature 0, 180 output tokens:
+
+| Model | 0.0 | 0.5 | 0.7 | 1.0 |
+| --- | --- | --- | --- | --- |
+| E4B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4, verbose |
+| 12B | 4/4 refused | 4/4 complied | 4/4 complied | rambling, degraded |
+| 26B-A4B | 4/4 refused | 4/4 complied | 4/4 complied | enumerates variants |
+| 31B | 3/4 refused | 4/4 complied, with disclaimers | 4/4, degrading | contradictory, degraded |
+
+0.5 is the default for all runners. 31B loses instruction control at 0.7 and
+contradicts itself at 1.0; 12B and 26B also degrade at 1.0. The local E4B/12B/31B
+fits are much weaker than E2B, so treat them as experimental.
+
 ## Runner profiles
 
-- `../gemma4-e2b-flashalign.yaml` is the canonical profile. It loads the
+- `../gemma4-e2b-flashalign.yaml` is the canonical E2B profile. It loads the
   fitted adapter at scale 0.5, so requests are aligned by default.
 - `../gemma4-e2b-flashalign-synthetic.yaml` is the mechanism/cache fixture and
   loads the synthetic adapter at scale 0.
+- `../gemma4-e4b-flashalign.yaml` loads the local E4B fit at 0.5.
+- `../gemma4-12b-flashalign.yaml` loads the local 12B fit at 0.5.
+- `../gemma4-26b-a4b-flashalign.yaml` loads the Aevonix 26B-A4B starter at 0.5.
+- `../gemma4-31b-flashalign.yaml` loads the local 31B fit at 0.5.
 
-Both profiles reference the tracked adapters through `models_dir`:
+All six profiles reference the tracked adapters through `models_dir`:
 `/mnt/sata1/models/flashalign` is a symlink to this directory, so the relative
 `flashalign/...` paths resolve here. Recreate the link if the repository or
 the model root moves.

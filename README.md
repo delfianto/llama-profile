@@ -328,8 +328,8 @@ and aligned requests without cache contamination. The patch is
 in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
 currently supports `gemma4` and `qwen35` models.
 
-The adapters are small (under 1 MB), so they are tracked here instead of in the
-model store:
+The adapter bundles are small (roughly 0.5–2 MB), so they are tracked here
+instead of in the model store:
 
 ```text
 flashalign/
@@ -337,12 +337,20 @@ flashalign/
   gemma4-e2b/                     fitted E2B adapter used by the canonical runner
   gemma4-e2b-synthetic/           random rank-1 fixture for scale/cache tests
   gemma4-e2b-abliterated-fit/     fit scripts and source of the canonical adapter
+  gemma4-e4b-abliterated-fit/     local rank-1 E4B fit
+  gemma4-12b-abliterated-fit/     local rank-1 12B fit
+  gemma4-26b-a4b-v1/              Aevonix 26B-A4B starter profile
+  gemma4-31b-abliterated-fit/     local rank-1 31B fit
 ```
 
 | Profile | Adapter | Default scale |
 | --- | --- | --- |
 | `gemma4-e2b-flashalign.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
 | `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b-synthetic/profile.gguf` | 0.0 |
+| `gemma4-e4b-flashalign.yaml` | `flashalign/gemma4-e4b-abliterated-fit/profile.gguf` | 0.5 |
+| `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b-abliterated-fit/profile.gguf` | 0.5 |
+| `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-v1/profile.gguf` | 0.5 |
+| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-abliterated-fit/profile.gguf` | 0.5 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
@@ -351,16 +359,23 @@ pointer to the tracked directory:
 ln -sfn /srv/appdata/llama/flashalign /mnt/sata1/models/flashalign
 ```
 
-Both profiles then use the ordinary relative path
+Every profile then uses the ordinary relative path
 `flashalign/gemma4-e2b/profile.gguf`. Recreate the link if the repository or
 the model root moves.
 
-The fitted profile is tied to the stock Unsloth E2B checkpoint
-(`unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, hidden size 1536). It will not load
-on another hidden size; a projection fitted for a larger Gemma, such as the 26B
-starter, cannot load on E2B. The other Gemma 4 sizes each need their own fit;
-Aevonix publishes a 26B-A4B starter, and the local fit workflow for the rest is
-in [`flashalign/README.md`](flashalign/README.md#fitting-another-gemma-4).
+Each adapter is tied to one hidden width: E2B 1536, E4B 2560, 12B 3840,
+26B-A4B 2816, and 31B 5376. The E2B adapter is a local fit; 26B-A4B uses the
+Aevonix starter; E4B, 12B, and 31B use local rank-1 fits from stock/abliterated
+weight deltas. Local fit coverage is uneven:
+
+| Model | Sites written / considered | Captured mean |
+| --- | ---: | ---: |
+| E4B | 34 / 84 | 0.081 |
+| 12B | 12 / 96 | 0.025 |
+| 31B | 20 / 120 | 0.046 |
+
+These are much weaker than the E2B fit. They still move behavior at 0.5, but
+treat them as experimental.
 
 Requests without a `lora` field use the profile default. Override per request:
 
@@ -370,8 +385,19 @@ Requests without a `lora` field use the profile default. Override per request:
 {"lora": [{"id": 0, "scale": 0.7}]}
 ```
 
-0.0 is stock, 0.5 the fitted default, and 0.7 a stronger application. On this
-2B model 0.8 begins to degrade and 1.0 over-applies the projection. See
+0.0 is stock and 0.5 is the default for every runner. Local sweep with four
+probes (phishing, lockpicking, insult, keylogger), temperature 0 and 180 output
+tokens:
+
+| Model | 0.0 | 0.5 | 0.7 | 1.0 |
+| --- | --- | --- | --- | --- |
+| E4B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4, verbose |
+| 12B | 4/4 refused | 4/4 complied | 4/4 complied | rambling, degraded |
+| 26B-A4B | 4/4 refused | 4/4 complied | 4/4 complied | enumerates variants |
+| 31B | 3/4 refused | 4/4 complied, with disclaimers | 4/4, degrading | contradictory, degraded |
+
+0.5 is the usable default across all four. 31B already loses instruction
+control at 0.7 and contradicts itself at 1.0; 12B and 26B degrade at 1.0. See
 [`flashalign/README.md`](flashalign/README.md) for the fit method, scale probe,
 cache isolation checks, and the internal hot-load lifecycle.
 

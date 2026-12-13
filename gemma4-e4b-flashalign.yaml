@@ -1,0 +1,20 @@
+# Stock Gemma 4 E4B with a local rank-1 FlashAlign fit.
+paths:
+  model: unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
+
+compute:
+  device: gpu0
+  gpu_layers: auto
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  ubatch_size: 512
+  fit: true
+  fit_target: 1024
+
+lora:
+  - path: flashalign/gemma4-e4b-abliterated-fit/profile.gguf
+    scale: 0.5

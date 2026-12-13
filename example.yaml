@@ -8,16 +8,17 @@
 # Machine defaults live in base.yaml beside this file and are discovered
 # automatically by every model profile in this directory. Active profiles:
 #
-#   comfyui-assistant.yaml                  gemma4-meromero-26b-a4b.yaml
-#   comfyui-captioner-12b.yaml              gemma4-meromero-31b.yaml
-#   comfyui-captioner-26b-a4b.yaml          qwen3.6-35b-a3b-apex-quality.yaml
-#   comfyui-captioner-e2b.yaml              qwen3.8-27b-aggressive.yaml
-#   comfyui-captioner-e4b.yaml              thedrummer-anubis-mini-8b.yaml
-#   gemma4-12b-balanced-mtp.yaml            thedrummer-rocinante-x-12b.yaml
-#   gemma4-26b-a4b-balanced-mtp.yaml        thedrummer-skyfall-31b.yaml
+#   comfyui-assistant.yaml                  gemma4-e2b-flashalign.yaml
+#   comfyui-captioner-12b.yaml              gemma4-e2b-flashalign-synthetic.yaml
+#   comfyui-captioner-26b-a4b.yaml          gemma4-e4b-flashalign.yaml
+#   comfyui-captioner-e2b.yaml              gemma4-meromero-26b-a4b.yaml
+#   comfyui-captioner-e4b.yaml              gemma4-meromero-31b.yaml
+#   gemma4-12b-balanced-mtp.yaml            qwen3.6-35b-a3b-apex-quality.yaml
+#   gemma4-12b-flashalign.yaml              qwen3.8-27b-aggressive.yaml
+#   gemma4-26b-a4b-balanced-mtp.yaml        thedrummer-anubis-mini-8b.yaml
+#   gemma4-26b-a4b-flashalign.yaml          thedrummer-rocinante-x-12b.yaml
+#   gemma4-31b-flashalign.yaml              thedrummer-skyfall-31b.yaml
 #   gemma4-e2b-aggressive.yaml              uyu-2-28b.yaml
-#   gemma4-e2b-flashalign-synthetic.yaml
-#   gemma4-e2b-flashalign.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
