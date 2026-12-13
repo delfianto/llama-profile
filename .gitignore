@@ -1,5 +1,7 @@
 # Weights never belong in this repository; they live under paths.models_dir.
 *.gguf
+# FlashAlign adapters are small and versioned with their profiles.
+!flashalign/**/*.gguf
 
 # Runtime output
 *.log
@@ -13,6 +15,10 @@
 .DS_Store
 *.swp
 *~
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # Secrets
 .env

@@ -22,6 +22,7 @@ example.yaml                         full commented schema; loads as an empty pr
 prompts/                             shared system prompts
   lora-captioner.md                  LoRA dataset caption schema
   prompt-assistant.md                ComfyUI prompt assistant
+flashalign/                          tracked FlashAlign adapters and notes
 LICENSE
 ```
 
@@ -250,7 +251,7 @@ without a draft head first, then compare tokens/s and acceptance.
 
 ```yaml
 lora:
-  - path: adapters/style.gguf   # resolved under models_dir
+  - path: adapters/style.gguf   # relative to models_dir; absolute paths pass through
     scale: 0.5                  # omit for --lora (scale 1.0)
 ```
 
@@ -260,8 +261,8 @@ Scale 0 still loads the adapter, which lets a request pick it up at runtime:
 {"lora": [{"id": 0, "scale": 0.5}]}
 ```
 
-That is what the FlashAlign profiles rely on: one server, stock or aligned
-behavior per request.
+That is what the [FlashAlign](#flashalign) profiles rely on: one server, stock
+or aligned behavior per request.
 
 ### `sampling`
 
@@ -308,6 +309,63 @@ extra_args:
   `extra_args: []` clears the inherited list.
 - Do not put `--host`/`--port` here; those belong in `server.host`/`server.port`.
 
+## FlashAlign
+
+FlashAlign is a llama.cpp adapter type, not a prompt and not a LoRA fine-tune.
+It applies a fitted rank-1 output projection to selected attention and MLP
+output sites at request time:
+
+```text
+y' = y - strength * (y @ Q.T) @ Q
+```
+
+Each site stores an orthonormal basis `Q`, its negative transpose as the B
+tensor, and a positive FP32 site strength; the per-request adapter scale
+multiplies that strength. Zero-scale projections are excluded from graph
+construction and from prompt-cache comparisons, so one server can serve stock
+and aligned requests without cache contamination. The patch is
+[`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)
+in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
+currently supports `gemma4` and `qwen35` models.
+
+The adapters are small (under 1 MB), so they are tracked here instead of in the
+model store:
+
+```text
+flashalign/
+  README.md                       fit method, probe results, cache and hot-load notes
+  gemma4-e2b/                     fitted E2B adapter used by the canonical runner
+  gemma4-e2b-synthetic/           random rank-1 fixture for scale/cache tests
+  gemma4-e2b-abliterated-fit/     fit scripts and source of the canonical adapter
+```
+
+| Profile | Adapter | Default scale |
+| --- | --- | --- |
+| `gemma4-e2b-flashalign.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
+| `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b-synthetic/profile.gguf` | 0.0 |
+
+Because `lora.path` resolves under `paths.models_dir`, both profiles use
+absolute paths into this checkout; adjust those two lines if the repository
+moves.
+
+The fitted profile is tied to the stock Unsloth E2B checkpoint
+(`unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, hidden size 1536). It will not load
+on another hidden size; a projection fitted for a larger Gemma, such as the 26B
+starter, cannot load on E2B.
+
+Requests without a `lora` field use the profile default. Override per request:
+
+```json
+{"lora": [{"id": 0, "scale": 0.0}]}
+{"lora": [{"id": 0, "scale": 0.5}]}
+{"lora": [{"id": 0, "scale": 0.7}]}
+```
+
+0.0 is stock, 0.5 the fitted default, and 0.7 a stronger application. On this
+2B model 0.8 begins to degrade and 1.0 over-applies the projection. See
+[`flashalign/README.md`](flashalign/README.md) for the fit method, scale probe,
+cache isolation checks, and the internal hot-load lifecycle.
+
 ## Example: this machine
 
 The profiles here were written on, and are tuned for, the following box. They
@@ -342,6 +400,9 @@ llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
 
 # 12B chat on the 4080
 llama serve --config /srv/appdata/llama/gemma4-12b-balanced-mtp.yaml
+
+# FlashAlign E2B: aligned at 0.5 by default, stock on request
+llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign.yaml
 
 # Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
 llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
