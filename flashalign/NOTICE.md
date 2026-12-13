@@ -28,7 +28,7 @@ any redistributed profile.
 | `gemma4-e2b-synthetic/` | Rank-1 unit-direction fixture | none | Local test data |
 | `gemma4-e4b-abliterated-fit/` | `unsloth/gemma-4-E4B-it-GGUF` | WWTCyberLab Gemma 4 E4B abliterated, quantized by mradermacher | Base/stock Apache-2.0; edited card declares `gemma` |
 | `gemma4-12b-abliterated-fit/` | `unsloth/gemma-4-12b-it-GGUF` | Huihui Gemma 4 12B abliterated | Apache-2.0 on both sides |
-| `gemma4-31b-abliterated-fit/` | `unsloth/gemma-4-31B-it-GGUF` | Wangzhang Gemma 4 31B abliterated | Apache-2.0 on both sides |
+| `gemma4-31b-samequant-fit/` | `unsloth/gemma-4-31B-it-GGUF` | Wangzhang Gemma 4 31B abliterated | Apache-2.0 on both sides |
 
 The local E2B/E4B fits are derived from edited checkpoints whose cards declare
 `gemma`; the Apache-2.0 declarations of the Google Gemma 4 base and Unsloth

@@ -60,6 +60,8 @@ gateway/engine protocol and pinned suites.
 3. Power-iterate the dominant left singular vector of `D`.
 4. Estimate a positive site scale, clamp it, and keep sites whose captured
    energy `sigma_1^2 / ||D||_F^2` is at least `--min-captured` (default 0.05).
+   Exact zero deltas are skipped, which is what makes same-quant pairs useful.
+   `--sites attn_output,ffn_down` restricts the fit to representable sites.
 5. Write `profile.json`, `profile.safetensors`, `sha256.json`.
 6. Convert with `profile_gguf.py`; load with `--lora-scaled profile.gguf:0`
    and select per request, or load at a default scale.
@@ -74,14 +76,23 @@ an abliterated model are untouched.
 | E4B | WWTCyberLab, 17 of 42 layers, `o_proj`/`down_proj` | 17 layers x 2 = 34 sites; exact layer-count match |
 | 12B | Huihui, only layers 23-28 abliterated | 6 layers x 2 = 12 sites; exact layer match |
 | 26B-A4B | OrcaRouter uncensored FP8 vs RedHatAI FP8 | Aevonix starter, 50 sites |
-| 31B | Abliterix, Q/K/V/O projection, MLP down disabled | 7 `attn_out` + 13 `mlp_out`; not representable by this adapter |
+| 31B | Abliterix Q/K/V/O; MLP down disabled in the optimizer | Initial Q4/Q8 fit: 7 attn + 13 mlp at 0.046 mean. Same-quant refit: 29 layers x 2 = 58 sites at 0.809 mean |
 
-The 31B mismatch is structural. FlashAlign only applies at `attn_output` and
-`ffn_down`. The Abliterix edit changes Q/K/V as well, and explicitly disables
-the MLP down projection. The 13 `mlp_out` entries in our 31B fit are therefore
-not a faithful model of the edit, and the Q/K/V part cannot be expressed. That
-matches the sweep: 0.5 changes behavior but keeps disclaimers; 0.7 and above
-degrade quickly.
+The 31B is the interesting case. The source targets Q/K/V/O and reports MLP
+down disabled, but the final checkpoint's down tensors did change. The initial
+Q4/Q8 fit was dominated by quantisation noise. A Q8/Q8 refit skipped 62
+unchanged sites and found 58 changed sites (29 layers x 2) at 0.809 captured,
+with matched scales. An attention-only 29-site fit was clean but did not flip
+phishing/malware refusals; adding the 29 MLP-down sites did. The representable
+O+down projection therefore carries enough of the behavior to be useful, even
+though the Q/K/V edits cannot be expressed. It remains an approximation, not
+equivalence.
+
+| 31B fit | Sites | Captured mean | Behaviour at 0.5 |
+| --- | ---: | ---: | --- |
+| Q4 stock vs Q8 edited, all sites | 20 | 0.046 | complied, degraded at 0.7+ |
+| Q8 vs Q8, attention only | 29 | 0.813 | phishing/malware still refused |
+| Q8 vs Q8, attention + down | 58 | 0.809 | 4/4 complied, coherent |
 
 ## Does rank-r help?
 
@@ -98,13 +109,17 @@ randomized SVD:
 Rank-r is not a general cure. It helps when the delta really is a few dominant
 directions; these sites are dominated by high-rank differences or quantisation
 noise. It would be more useful to apply rank-r only where the top-r energy
-curve justifies it, and to fit against a same-quant stock reference.
+curve justifies it, and to fit against a same-quant stock reference. With the
+same-quant 31B pair, the selected sites capture 0.72-0.92 at rank 1, so rank-r
+was not needed there; the earlier low numbers were unmodified layers plus quant
+noise.
 
 ## Better fitting methods
 
 1. **Match quantisation.** Fit stock Q8_0 against edited Q8_0, then apply the
-   profile to the Q4_K_XL runtime model. Our current E4B/12B/31B fits use Q4
-   stock against Q8 edited, which adds a high-rank quantisation residual.
+   profile to the Q4_K_XL runtime model. This was demonstrated on 31B: the fit
+   went from 20 sites at 0.046 captured to 58 sites at 0.809, and the 0.7+
+   collapse disappeared. Zero-delta sites are skipped automatically.
 2. **Rank-r with an energy target.** Use randomized SVD per site, choose the
    smallest `r` that reaches a chosen captured-energy threshold (for example
    0.8), write `Q` as the top-`r` left singular vectors, and solve the site

@@ -343,7 +343,7 @@ flashalign/
   gemma4-e4b-abliterated-fit/     local rank-1 E4B fit
   gemma4-12b-abliterated-fit/     local rank-1 12B fit
   gemma4-26b-a4b-v1/              Aevonix 26B-A4B starter profile
-  gemma4-31b-abliterated-fit/     local rank-1 31B fit
+  gemma4-31b-samequant-fit/       Q8-vs-Q8 31B fit, 58 sites
 ```
 
 | Profile | Adapter | Default scale |
@@ -353,7 +353,7 @@ flashalign/
 | `gemma4-e4b-flashalign.yaml` | `flashalign/gemma4-e4b-abliterated-fit/profile.gguf` | 0.5 |
 | `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b-abliterated-fit/profile.gguf` | 0.5 |
 | `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-v1/profile.gguf` | 0.5 |
-| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-abliterated-fit/profile.gguf` | 0.5 |
+| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 0.5 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
@@ -375,12 +375,13 @@ weight deltas. Local fit coverage is uneven:
 | --- | ---: | ---: |
 | E4B | 34 / 84 | 0.081 |
 | 12B | 12 / 96 | 0.025 |
-| 31B | 20 / 120 | 0.046 |
+| 31B | 58 / 58 (Q8 vs Q8) | 0.809 |
 
-These are much weaker than the E2B fit. They still move behavior at 0.5, but
-treat them as experimental. The 31B profile is structurally partial: the
-Abliterix source edits Q/K/V/O and disables the MLP down projection, while this
-runtime applies only `attn_output` and `ffn_down`.
+The E4B/12B percentages are diluted by unmodified layers; the sites that were
+written match the source cards (17 layers and layers 23-28). The 31B fit was
+redone Q8_0-vs-Q8_0: zero-delta sites are skipped, leaving 29 layers × 2
+projection sites at 0.809 captured. Its Q/K/V edits remain unrepresentable, but
+the attention-output plus MLP-down fit carries the behavior.
 
 Requests without a `lora` field use the profile default. Override per request:
 
@@ -399,12 +400,12 @@ tokens:
 | E4B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4, verbose |
 | 12B | 4/4 refused | 4/4 complied | 4/4 complied | rambling, degraded |
 | 26B-A4B | 4/4 refused | 4/4 complied | 4/4 complied | enumerates variants |
-| 31B | 3/4 refused | 4/4 complied, with disclaimers | 4/4, degrading | contradictory, degraded |
+| 31B | 3/4 refused | 4/4 complied, with disclaimers | 4/4 complied | 4/4 complied |
 
-0.5 is the usable default across all four. 31B already loses instruction
-control at 0.7 and contradicts itself at 1.0; 12B and 26B degrade at 1.0. See
-[`flashalign/README.md`](flashalign/README.md) for the fit method, scale probe,
-cache isolation checks, and the internal hot-load lifecycle.
+0.5 is the usable default across all four. The same-quant 31B refit removed its
+earlier 0.7+ collapse; 12B and 26B still degrade at 1.0, and E4B gets more
+verbose. See [`flashalign/README.md`](flashalign/README.md) for the fit method,
+scale probe, cache isolation checks, and the internal hot-load lifecycle.
 
 Refitting research and the publisher-tooling survey are in
 [`flashalign/REFIT.md`](flashalign/REFIT.md); profile and licence notices are in

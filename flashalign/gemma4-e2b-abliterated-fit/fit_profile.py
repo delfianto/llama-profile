@@ -89,10 +89,19 @@ def main():
     parser.add_argument("--name", default="gemma4-e2b-abliterated-fit")
     parser.add_argument("--model-id", default="unsloth/gemma-4-E2B-it-GGUF")
     parser.add_argument("--revision", default="0314792d7f1f7e229411f620751375812bb9faf2")
+    parser.add_argument("--sites", default="attn_output,ffn_down",
+                        help="comma-separated site kinds to fit")
     parser.add_argument("--min-captured", type=float, default=0.05)
     parser.add_argument("--min-scale", type=float, default=0.25)
     parser.add_argument("--max-scale", type=float, default=8.0)
     args = parser.parse_args()
+
+    selected_sites = {item.strip() for item in args.sites.split(",") if item.strip()}
+    unknown_sites = selected_sites - set(SITE_MAP)
+    if not selected_sites or unknown_sites:
+        raise SystemExit(
+            "--sites must be a comma-separated subset of: " + ", ".join(SITE_MAP)
+        )
 
     stock_arch, stock = load_tensors(args.stock)
     abl_arch, abliterated = load_tensors(args.abliterated)
@@ -105,7 +114,7 @@ def main():
             continue
         parts = name.split(".")
         kind = parts[-2]
-        if kind not in SITE_MAP:
+        if kind not in SITE_MAP or kind not in selected_sites:
             continue
         if name not in abliterated:
             continue
@@ -125,8 +134,15 @@ def main():
             print(f"skip {name}: shape {ws.shape} != {wa.shape}")
             continue
         delta = ws - wa
-        direction, sigma = top_direction(delta)
         frob = float(np.linalg.norm(delta))
+        if frob == 0.0:
+            print(f"skip {name}: zero delta")
+            continue
+        try:
+            direction, sigma = top_direction(delta)
+        except RuntimeError as exc:
+            print(f"skip {name}: {exc}")
+            continue
         captured = (sigma * sigma) / (frob * frob) if frob else 0.0
         denom = float(np.linalg.norm(ws.T @ direction))
         scale = frob / denom if denom > 1e-12 else 0.0

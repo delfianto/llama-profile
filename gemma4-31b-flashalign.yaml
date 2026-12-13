@@ -1,5 +1,5 @@
-# Experimental: the Abliterix source edits Q/K/V/O and disables MLP down;
-# FlashAlign applies only attn_output/ffn_down, so this fit is partial.
+# Same-quant fit: 29 layers x (attn_output + ffn_down), Q8 stock vs Q8 edited.
+# The Abliterix source also edits Q/K/V; those are not representable here.
 paths:
   model: unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 
@@ -19,5 +19,5 @@ engine:
   fit_target: 768
 
 lora:
-  - path: flashalign/gemma4-31b-abliterated-fit/profile.gguf
+  - path: flashalign/gemma4-31b-samequant-fit/profile.gguf
     scale: 0.5
