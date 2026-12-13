@@ -25,4 +25,4 @@ vision:
   projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
 
 prompt:
-  system_file: prompts/comfyui-lora-captioner.md
+  system_file: prompts/lora-captioner.md

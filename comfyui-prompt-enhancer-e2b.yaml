@@ -17,7 +17,7 @@ server:
   port: 8093
 
 prompt:
-  system_file: prompts/comfyui-prompt-enhancer.md
+  system_file: prompts/prompt-assistant.md
 
 sampling:
   max_tokens: 1400
