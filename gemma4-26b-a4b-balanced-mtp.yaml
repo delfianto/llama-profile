@@ -1,0 +1,32 @@
+# Gemma 4 26B A4B Balanced with the matching MTP assistant head.
+# Two GPUs, engine-managed layer placement under a 768 MiB fit margin.
+paths:
+  model: hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+sampling:
+  temperature: 0.6
+  top_k: 64
+  top_p: 0.9
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 768
+
+speculative:
+  type: draft-mtp
+  model: hauhaucs/mtp-gemma-4-26B-A4B-it.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0

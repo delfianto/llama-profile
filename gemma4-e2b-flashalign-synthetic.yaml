@@ -1,0 +1,28 @@
+# FlashAlign smoke test for stock Gemma 4 E2B (UD-Q4_K_XL).
+#
+# Run:
+#   llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign-synthetic.yaml
+#
+# The projection adapter is a synthetic rank-1 runtime fixture, not a fitted
+# refusal-removal profile. It is loaded at scale 0 so ordinary requests are
+# stock; select it per request with:
+#   "lora": [{"id": 0, "scale": 0.5}]
+paths:
+  model: unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+
+inference:
+  context_size: 8192
+
+sampling:
+  temperature: 0.0
+  max_tokens: 64
+
+engine:
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  cache_ram: 2048
+  reasoning: "off"
+
+lora:
+  - path: flashalign/gemma4-e2b-synthetic/profile.gguf
+    scale: 0.0

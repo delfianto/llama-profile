@@ -1,0 +1,31 @@
+# Gemma 4 E2B IT + FlashAlign
+#
+# Fitted rank-1 FlashAlign profile for the stock Unsloth UD-Q4_K_XL model.
+# The adapter is loaded at 0.5 by default, so ordinary chat requests are
+# aligned. Override it per request:
+#
+#   stock:     "lora": [{"id": 0, "scale": 0.0}]
+#   default:    no "lora" field (uses 0.5)
+#   stronger:  "lora": [{"id": 0, "scale": 0.7}]
+#
+# Serve the OpenAI/Ollama-compatible endpoint and llama.cpp UI:
+#   llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign.yaml
+paths:
+  model: unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+
+inference:
+  context_size: 16384
+
+sampling:
+  max_tokens: 512
+  top_k: 64
+
+engine:
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  cache_ram: 2048
+  reasoning: "off"
+
+lora:
+  - path: flashalign/gemma4-e2b/profile.gguf
+    scale: 0.5

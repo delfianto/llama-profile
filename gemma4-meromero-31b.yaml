@@ -1,0 +1,21 @@
+# G4 MeroMero 31B — two-GPU layer split with engine fit.
+paths:
+  model: zerofata/G4-MeroMero-31B-Q4_K_M.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+sampling:
+  temperature: 0.8
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 768

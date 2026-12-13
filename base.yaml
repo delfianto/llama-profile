@@ -1,0 +1,43 @@
+# Shared inference defaults for every profile in this directory.
+#
+# `llama serve|run --config <model>.yaml` loads this file automatically because
+# it sits beside the profile. A profile overrides individual keys; anything it
+# omits is inherited. Disable with --no-base, substitute with --base FILE, or
+# point at another layer with `extends:`.
+#
+# For a positional model without --config, point at this layer explicitly:
+#   llama serve /mnt/sata1/models/org/repo/model.gguf --base /srv/appdata/llama/base.yaml
+#
+# Paths are relative to this file. Models are addressed relative to models_dir,
+# so profiles use `unsloth/repo/file.gguf`, never an absolute path.
+
+paths:
+  bin_dir: /usr/bin
+  models_dir: /mnt/sata1/models
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+  flash_attention: true
+  mlock: false
+
+inference:
+  context_size: 32768
+  batch_size: 2048
+  threads: 16
+
+engine:
+  load_mode: mmap+mlock
+  ubatch_size: 512
+  batch_threads: 16
+  cache_type_k: q4_0
+  cache_type_v: q4_0
+  jinja: true
+  parallel: 1
+
+sampling:
+  temperature: 0.7
+  top_k: 40
+  top_p: 0.95
+  min_p: 0.05
+  repeat_penalty: 1.1

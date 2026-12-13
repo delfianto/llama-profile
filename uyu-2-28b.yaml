@@ -1,0 +1,21 @@
+# Uyu 2 28B — two-GPU fit.
+paths:
+  model: mente-ai/uyu-2-28b-Q4_K_M.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 14,9
+
+inference:
+  context_size: 4096
+  batch_size: 1024
+
+sampling:
+  temperature: 0.8
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 768

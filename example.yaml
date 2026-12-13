@@ -1,0 +1,188 @@
+# =============================================================================
+# llama.rs configuration reference for this machine
+# =============================================================================
+# Verified against llama.cpp b11434 (commit 5e03bdd870) and llama.rs 0.2.2.
+# This file is a commented reference, not an active model profile. It loads as
+# an empty profile (`extends: []` disables base discovery) and selects no model.
+#
+# Machine defaults live in base.yaml beside this file and are discovered
+# automatically by every model profile in this directory. Active profiles:
+#
+#   anubis-mini-8b.yaml                    gemma4-26b-a4b-vision-gpu1.yaml
+#   gemma4-12b-balanced-mtp.yaml           gemma4-comfyui.yaml
+#   gemma4-12b-vision-gpu1.yaml            gemma4-e2b-aggressive.yaml
+#   gemma4-26b-a4b-balanced-mtp.yaml       gemma4-e2b-flashalign*.yaml
+#   gemma4-e2b-vision-gpu1.yaml            gemma4-e4b-vision-gpu1.yaml
+#   gemma4-meromero-26b-a4b.yaml           gemma4-meromero-31b.yaml
+#   prompt-enhancer.yaml                   qwen3.6-35b-a3b-apex-quality.yaml
+#   qwen3.8-27b-aggressive.yaml            rocinante-x-12b.yaml
+#   skyfall-31b.yaml                       uyu-2-28b.yaml
+#   vision.yaml
+#
+# Run:
+#   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
+#   llama run   --config /srv/appdata/llama/anubis-mini-8b.yaml
+#   llama serve some-model.gguf            # applies models_dir/base.yaml
+#   llama config <profile>                  # merged YAML, model, engine
+#   llama config <profile> --args           # engine argv for copy/paste
+#   llama config <profile> --no-base        # profile alone
+#
+# MACHINE SNAPSHOT:
+#   CPU: AMD Ryzen 9 9950X, 16 physical cores / 32 logical CPUs, one NUMA node.
+#   RAM: about 60 GiB usable; available RAM changes with other applications.
+#   CUDA0: RTX 4080, 16 GiB VRAM; also used by the desktop/applications.
+#   CUDA1: RTX 3060, 12 GiB VRAM.
+#   NVIDIA topology: PHB, traffic traverses the PCIe host bridge; no NVLink.
+#   Storage root: /mnt/sata1/models (also reachable as /srv/appdata/llama).
+#   Backends: CUDA and Vulkan. Select one interface per physical card; CUDA0 and
+#   Vulkan0 on the same GPU are not extra memory.
+#
+# PRECEDENCE (low to high):
+#   built-in defaults
+#   environment variables
+#   base.yaml (sibling file, --base FILE, $LLAMA_CONFIG_DIR/base.yaml, extends)
+#   model profile (--config FILE)
+#   positional MODEL and CLI --device
+#
+# PATH RESOLUTION:
+#   paths.models_dir is the model root. paths.model, speculative.model,
+#   vision.projector, and lora[].path resolve against it:
+#
+#     paths:
+#       model: unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+#
+#   That is equivalent to an absolute path but survives moving the root. A bare
+#   filename is searched recursively. org/repo:QUANT resolves by quant tag.
+#   Relative bin_dir, models_dir, model_dir, prompt.system_file, and
+#   prompt.chat_template_file resolve from the declaring file.
+#
+# FULL SCHEMA (every section is optional; unknown keys are rejected):
+#
+# paths:
+#   bin_dir: /usr/bin             # llama-server / llama-cli directory
+#   models_dir: /mnt/sata1/models # GGUF root
+#   model: org/repo/file.gguf     # preferred model selector
+#   model_dir: /abs/dir           # legacy: requires model_file
+#   model_file: file.gguf         # legacy: filename only
+#
+# compute:
+#   device: gpu0                  # auto | cpu | gpuN | backend name | list
+#   gpu_layers: 999               # fixed count, or auto
+#   tensor_split: 14,9            # multi-GPU proportions
+#   main_gpu: 0                   # primary device index
+#   flash_attention: true         # emits -fa on|off
+#   mlock: false                  # emits --mlock when true
+#
+# inference:
+#   context_size: 32768           # -c
+#   batch_size: 2048              # -b
+#   threads: 16                   # -t
+#
+# server:
+#   host: 127.0.0.1               # public proxy bind
+#   port: 8080                    # public proxy port
+#
+# prompt:
+#   system: "You are helpful."    # text
+#   system_file: prompt.txt       # file wins over text
+#   chat_template: chatml         # template value
+#   chat_template_file: t.jinja   # file wins over value
+#   stop: ["<|end|>"]             # llama run reverse prompts
+#
+# engine:                         # typed replacements for repeated extra_args
+#   load_mode: mmap+mlock
+#   split_mode: layer             # none | layer | row | tensor
+#   ubatch_size: 512
+#   batch_threads: 16
+#   cache_type_k: q4_0
+#   cache_type_v: q4_0
+#   parallel: 1
+#   reasoning: "off"              # on | off | auto
+#   jinja: true
+#   fit: true
+#   fit_target: 768
+#   cache_ram: 2048
+#   n_cpu_moe: 28
+#
+# speculative:
+#   type: draft-mtp               # --spec-type
+#   model: org/repo/mtp.gguf      # --model-draft, resolved under models_dir
+#   draft_max: 1                  # --spec-draft-n-max
+#   draft_p_min: 0.0              # --spec-draft-p-min
+#   draft_cache_type_k: q4_0
+#   draft_cache_type_v: q4_0
+#
+# vision:
+#   projector: org/repo/mmproj.gguf
+#   offload: false                # false emits --no-mmproj-offload
+#
+# lora:
+#   - path: adapters/style.gguf
+#     scale: 0.5                  # omit for --lora instead of --lora-scaled
+#
+# sampling:
+#   temperature: 0.7
+#   max_tokens: 2048              # -n
+#   context_overflow: shift       # shift | stop
+#   top_k: 40
+#   top_p: 0.95
+#   min_p: 0.05
+#   repeat_penalty: 1.1
+#   presence_penalty: 0.0
+#
+# extra_args:                     # escape hatch, one argv element per item
+#   - --fit
+#   - "on"
+# extra_args_remove:              # drop inherited flags by name
+#   - --fit
+#   - --fit-target
+#
+# LAYERING:
+#   Mappings merge key by key; scalar and sequence values replace. extra_args
+#   merges by flag: a child --cache-type-k q4_0 replaces only the inherited
+#   --cache-type-k. Repeated child flags are preserved. extra_args_remove drops
+#   inherited flags. An explicit `extra_args: []` clears the inherited list.
+#   `extends:` accepts one path or a list; relative paths resolve from the
+#   declaring file; cycles are rejected.
+#
+# ENGINE ARGUMENT NOTES:
+#   Every extra_args item is ONE argv element, not a shell command. Use two items
+#   for a flag and its value. Quote "on", "off", and numbers so YAML does not
+#   convert them to booleans or numeric scalars. There is no ~, $HOME, pipe, or
+#   command-substitution expansion.
+#   The wrapper appends its private server --host/--port after extra_args; use
+#   server.host/server.port for the public listener.
+#   -fa on is emitted when compute.flash_attention is true.
+#
+# TUNING SEQUENCE FOR THIS MACHINE:
+#   1. Confirm the backend: llama-server --version, --list-devices, nvidia-smi.
+#      CUDA needs ggml-cuda installed; a CPU-only backend ignores --device CUDA0.
+#   2. Prefer CUDA0 alone when weights + KV + buffers + projector/draft fit. The
+#      3060 adds capacity, not automatically speed.
+#   3. For both cards, start with split_mode layer and the known ratios. Keep an
+#      explicit fit margin, watch both cards, then compare throughput.
+#   4. If tight: lower ubatch, reduce context, keep parallel 1, account for
+#      vision/draft buffers, then consider CPU experts or a smaller quant.
+#      The local KV preference is Q4_0; Q8 raises cache use.
+#   5. Measure MTP after a plain-target baseline: acceptance, overhead, tokens/s.
+#   6. Debug after upgrades with the INSTALLED --help. Flag names and semantics
+#      change between llama.cpp builds.
+#
+# FLAG MIGRATION (old ik/loader settings -> this build):
+#   --fit-margin N              -> --fit-target N
+#   --split-mode graph          -> layer baseline
+#   --k-cache-hadamard          -> remove (automatic)
+#   --v-cache-hadamard          -> remove (automatic)
+#   --mlock                     -> load_mode: mlock or mmap+mlock
+#   --no-mmap + --mlock         -> load_mode: mlock
+#   --transparent-huge-pages    -> no corresponding flag
+#   --spec-type mtp:n_max=1     -> speculative.type draft-mtp + draft_max
+#   --cache-type-k-draft        -> --spec-draft-type-k
+#   top-level model:            -> paths.model (still accepted for compatibility)
+#   top-level system_prompt:    -> prompt.system (still accepted)
+#
+# ENGINE HELP:
+#   /usr/bin/llama-server --help
+
+# Keep this file loadable as an empty, non-runnable profile.
+extends: []

@@ -1,0 +1,18 @@
+# Weights never belong in this repository; they live under paths.models_dir.
+*.gguf
+
+# Runtime output
+*.log
+
+# Local scratch and backups
+*.bak
+*.orig
+*.rej
+
+# Editor / OS
+.DS_Store
+*.swp
+*~
+
+# Secrets
+.env

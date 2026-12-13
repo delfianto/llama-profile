@@ -1,0 +1,29 @@
+# Qwen 3.8 27B Aggressive — two-GPU fit with MTP speculation.
+paths:
+  model: hauhaucs/Qwen3.8-27B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 11,10
+
+inference:
+  batch_size: 1024
+
+sampling:
+  temperature: 1.0
+  top_k: 20
+  min_p: 0.0
+  repeat_penalty: 1.0
+  presence_penalty: 0.0
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 1536
+
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0

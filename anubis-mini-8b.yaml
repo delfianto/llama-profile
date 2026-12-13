@@ -1,0 +1,3 @@
+# TheDrummer Anubis Mini 8B — inherits all compute and sampling from base.yaml.
+paths:
+  model: bartowski/TheDrummer_Anubis-Mini-8B-v1-Q4_K_M.gguf

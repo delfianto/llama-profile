@@ -1,0 +1,18 @@
+# TheDrummer Skyfall 31B v4.2 — two-GPU fit.
+paths:
+  model: bartowski/TheDrummer_Skyfall-31B-v4.2-Q4_K_M.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 11,10
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 1024

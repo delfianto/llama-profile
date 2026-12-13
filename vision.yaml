@@ -1,0 +1,28 @@
+# Generic vision/captioning profile. The model is supplied positionally:
+#   llama serve <model.gguf> --config vision.yaml
+# The projector below is the 26B-A4B BF16 projector.
+compute:
+  gpu_layers: auto
+
+inference:
+  context_size: 4096
+
+sampling:
+  temperature: 0.0
+
+engine:
+  fit: true
+  fit_target: 2048
+
+vision:
+  projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
+
+prompt:
+  system: |
+    You are a precise image captioner for LoRA training datasets.
+    Describe only directly visible details using concise, factual English.
+    Prefer 40 to 70 words unless the request specifies another length.
+    Describe clothing, pose, expression, framing, background and lighting.
+    Avoid invented identities, unseen details and subjective quality claims.
+    Report visible text and face visibility cautiously; mark uncertainty honestly.
+    Follow the requested JSON schema and leave trigger-token insertion to the exporter.

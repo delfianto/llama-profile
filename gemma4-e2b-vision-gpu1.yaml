@@ -1,0 +1,24 @@
+# Gemma 4 E2B vision (captioning; greedy decoding).
+paths:
+  model: hauhaucs/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
+
+compute:
+  device: gpu1
+
+inference:
+  context_size: 8192
+  batch_size: 1024
+  threads: 12
+
+server:
+  host: 127.0.0.1
+  port: 8091
+
+sampling:
+  temperature: 0.0
+
+engine:
+  ubatch_size: 1024
+
+vision:
+  projector: hauhaucs/mmproj-Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-f16.gguf

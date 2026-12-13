@@ -1,0 +1,8 @@
+# Gemma 4 E2B Aggressive — lower temperature, wider sampler than base.yaml.
+paths:
+  model: hauhaucs/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
+
+sampling:
+  temperature: 0.6
+  top_k: 64
+  top_p: 0.9

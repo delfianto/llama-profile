@@ -1,0 +1,19 @@
+# Gemma 4 12B vision (captioning; greedy decoding).
+paths:
+  model: hauhaucs/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+
+compute:
+  device: gpu1
+
+inference:
+  context_size: 4096
+
+server:
+  host: 127.0.0.1
+  port: 8091
+
+sampling:
+  temperature: 0.0
+
+vision:
+  projector: hauhaucs/mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf

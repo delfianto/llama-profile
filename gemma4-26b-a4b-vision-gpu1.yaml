@@ -1,0 +1,26 @@
+# Gemma 4 26B A4B vision (captioning; greedy decoding).
+paths:
+  model: hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+
+compute:
+  device: gpu1
+  gpu_layers: auto
+
+inference:
+  context_size: 4096
+  batch_size: 512
+  threads: 12
+
+server:
+  host: 127.0.0.1
+  port: 8091
+
+sampling:
+  temperature: 0.0
+
+engine:
+  fit: true
+  fit_target: 4096
+
+vision:
+  projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf

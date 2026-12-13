@@ -1,0 +1,19 @@
+# Gemma 4 12B Balanced with the matching MTP assistant head.
+paths:
+  model: hauhaucs/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+
+inference:
+  context_size: 8192
+
+sampling:
+  temperature: 0.6
+  top_k: 64
+  top_p: 0.9
+
+speculative:
+  type: draft-mtp
+  model: hauhaucs/mtp-gemma-4-12B-it.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
