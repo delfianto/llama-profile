@@ -1,5 +1,5 @@
 # Generic vision/captioning profile. The model is supplied positionally:
-#   llama serve <model.gguf> --config vision.yaml
+#   llama serve <model.gguf> --config image-captioner.yaml
 # The projector below is the 26B-A4B BF16 projector.
 compute:
   gpu_layers: auto

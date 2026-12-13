@@ -1,4 +1,3 @@
-# TheDrummer Skyfall 31B v4.2 — two-GPU fit.
 paths:
   model: bartowski/TheDrummer_Skyfall-31B-v4.2-Q4_K_M.gguf
 

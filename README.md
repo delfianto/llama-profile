@@ -16,10 +16,10 @@ VRAM to leave free, and which sampler settings each model wants.
 ## Layout
 
 ```text
-base.yaml                     machine layer: paths, compute, engine, sampling
-<model>.yaml                  one profile per model; only the differences
-example.yaml                  full commented schema; loads as an empty profile
-gemma4-comfyui-system.md      system prompt referenced by gemma4-comfyui.yaml
+base.yaml                            machine layer: paths, compute, engine, sampling
+<model>.yaml                         one profile per model; only the differences
+example.yaml                         full commented schema; loads as an empty profile
+comfyui-prompt-enhancer-system.md    system prompt for the ComfyUI enhancer
 LICENSE
 ```
 
@@ -34,6 +34,10 @@ LICENSE
 Weights are addressed as `org/repo/file.gguf` relative to `paths.models_dir`,
 so profiles survive moving the model root. A bare filename is searched
 recursively; `org/repo:QUANT` resolves by quant tag.
+
+Profile names follow purpose first (`comfyui-*` workflow services,
+`thedrummer-*` finetunes, `image-captioner` for the model-agnostic captioner)
+and model family otherwise.
 
 ## Requirements
 
@@ -68,7 +72,7 @@ llama config gemma4-12b-balanced-mtp.yaml --args
 llama serve --config gemma4-12b-balanced-mtp.yaml
 
 # Or an interactive REPL.
-llama run --config rocinante-x-12b.yaml
+llama run --config thedrummer-rocinante-x-12b.yaml
 ```
 
 `--config` takes a relative or absolute path. Every profile discovers the
@@ -335,10 +339,10 @@ llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
 llama serve --config /srv/appdata/llama/gemma4-12b-balanced-mtp.yaml
 
 # Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
-llama serve --config /srv/appdata/llama/gemma4-26b-a4b-vision-gpu1.yaml
+llama serve --config /srv/appdata/llama/comfyui-image-captioner-26b-a4b.yaml
 
-# ComfyUI prompt enhancer on 8093, prompt read from gemma4-comfyui-system.md
-llama serve --config /srv/appdata/llama/gemma4-comfyui.yaml
+# ComfyUI prompt enhancer on 8093, prompt read from comfyui-prompt-enhancer-system.md
+llama serve --config /srv/appdata/llama/comfyui-prompt-enhancer-e2b.yaml
 
 # Interactive REPL on the two-GPU 27B
 llama run --config /srv/appdata/llama/qwen3.8-27b-aggressive.yaml

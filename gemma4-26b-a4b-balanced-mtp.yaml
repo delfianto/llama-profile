@@ -1,5 +1,3 @@
-# Gemma 4 26B A4B Balanced with the matching MTP assistant head.
-# Two GPUs, engine-managed layer placement under a 768 MiB fit margin.
 paths:
   model: hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
 

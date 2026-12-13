@@ -1,4 +1,3 @@
-# G4 MeroMero 26B A4B — two-GPU layer split with engine fit.
 paths:
   model: zerofata/G4-MeroMero-26B-A4B-Q4_K_M.gguf
 

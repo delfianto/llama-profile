@@ -1,4 +1,4 @@
-# Qwen 3.6 35B A3B APEX quality with preserved native MTP head.
+# 35B-A3B on one card: MoE experts on CPU, native MTP, projector offload off.
 paths:
   model: sc117/Qwen3.6-35B-A3B-uncensored-heretic-Native-MTP-Preserved-APEX-I-Quality.gguf
 

@@ -1,4 +1,4 @@
-# Gemma 4 E4B vision captioner for LoRA dataset export.
+# Captioner for LoRA dataset export; the caption schema lives in prompt.system.
 paths:
   model: hauhaucs/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
 

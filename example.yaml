@@ -8,20 +8,20 @@
 # Machine defaults live in base.yaml beside this file and are discovered
 # automatically by every model profile in this directory. Active profiles:
 #
-#   anubis-mini-8b.yaml                    gemma4-26b-a4b-vision-gpu1.yaml
-#   gemma4-12b-balanced-mtp.yaml           gemma4-comfyui.yaml
-#   gemma4-12b-vision-gpu1.yaml            gemma4-e2b-aggressive.yaml
-#   gemma4-26b-a4b-balanced-mtp.yaml       gemma4-e2b-flashalign*.yaml
-#   gemma4-e2b-vision-gpu1.yaml            gemma4-e4b-vision-gpu1.yaml
-#   gemma4-meromero-26b-a4b.yaml           gemma4-meromero-31b.yaml
-#   prompt-enhancer.yaml                   qwen3.6-35b-a3b-apex-quality.yaml
-#   qwen3.8-27b-aggressive.yaml            rocinante-x-12b.yaml
-#   skyfall-31b.yaml                       uyu-2-28b.yaml
-#   vision.yaml
+#   comfyui-image-captioner-12b.yaml        gemma4-meromero-26b-a4b.yaml
+#   comfyui-image-captioner-26b-a4b.yaml    gemma4-meromero-31b.yaml
+#   comfyui-image-captioner-e2b.yaml        image-captioner.yaml
+#   comfyui-image-captioner-e4b.yaml        prompt-enhancer.yaml
+#   comfyui-prompt-enhancer-e2b.yaml        qwen3.6-35b-a3b-apex-quality.yaml
+#   gemma4-12b-balanced-mtp.yaml            qwen3.8-27b-aggressive.yaml
+#   gemma4-26b-a4b-balanced-mtp.yaml        thedrummer-anubis-mini-8b.yaml
+#   gemma4-e2b-aggressive.yaml              thedrummer-rocinante-x-12b.yaml
+#   gemma4-e2b-flashalign-synthetic.yaml    thedrummer-skyfall-31b.yaml
+#   gemma4-e2b-flashalign.yaml              uyu-2-28b.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
-#   llama run   --config /srv/appdata/llama/anubis-mini-8b.yaml
+#   llama run   --config /srv/appdata/llama/thedrummer-anubis-mini-8b.yaml
 #   llama serve some-model.gguf            # applies models_dir/base.yaml
 #   llama config <profile>                  # merged YAML, model, engine
 #   llama config <profile> --args           # engine argv for copy/paste

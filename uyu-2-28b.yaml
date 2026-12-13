@@ -1,4 +1,3 @@
-# Uyu 2 28B — two-GPU fit.
 paths:
   model: mente-ai/uyu-2-28b-Q4_K_M.gguf
 
