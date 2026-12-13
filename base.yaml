@@ -6,10 +6,10 @@
 # point at another layer with `extends:`.
 #
 # For a positional model without --config, point at this layer explicitly:
-#   llama serve /mnt/sata1/models/org/repo/model.gguf --base /srv/appdata/llama/base.yaml
+#   llama serve /mnt/sata1/models/org/model.gguf --base /srv/appdata/llama/base.yaml
 #
 # Paths are relative to this file. Models are addressed relative to models_dir,
-# so profiles use `unsloth/repo/file.gguf`, never an absolute path.
+# so profiles use `unsloth/file.gguf`, never an absolute path.
 
 paths:
   bin_dir: /usr/bin

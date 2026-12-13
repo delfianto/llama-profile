@@ -205,9 +205,9 @@ Adding or removing a profile: update `example.yaml` and this inventory table.
 
 ### Add a model profile
 
-1. Confirm the GGUF is under `/mnt/sata1/models/org/repo/file.gguf`.
+1. Confirm the GGUF is under `/mnt/sata1/models/org/file.gguf`.
 2. Create `<purpose-or-model>.yaml` in the repo root. Include only overrides.
-3. Use `paths.model: org/repo/file.gguf`, not an absolute path.
+3. Use `paths.model: org/file.gguf`, not an absolute path.
 4. Use the hardware table above for a sensible device and context.
 5. Add it to the active list in `example.yaml`.
 6. Add it to the inventory in this file.
@@ -223,6 +223,16 @@ Naming conventions currently in use:
 - `flashalign/gemma4-*-fit/` — local fitted adapters.
 - `prompts/lora-captioner.md`, `prompts/prompt-assistant.md` — purpose-first
   prompt names.
+
+### Model store layout
+
+- `/mnt/sata1/models/<publisher>/<file>.gguf`.
+- Do not create a per-repo middle directory. Split GGUFs keep their
+  `-00001-of-00002` names directly in the publisher directory.
+- `paths.model: org/file.gguf` is the convention. A nested
+  `org/repo/file.gguf` still resolves, but do not introduce new nesting.
+- `whisper-harness/` is an application-owned store with its own Hugging Face
+  cache layout. Do not flatten it.
 
 ### Rename a profile
 
@@ -577,6 +587,7 @@ git rev-parse --show-object-format
 | --- | --- |
 | `profile does not select a model` | `base.yaml` or `example.yaml` without a model. Use a runnable profile. |
 | Model not found | `paths.models_dir` wrong or path not flattened under `/mnt/sata1/models`. |
+| Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-apex-quality.yaml` and `uyu-2-28b.yaml` are affected. |
 | Adapter not found through `flashalign/...` | `/mnt/sata1/models/flashalign` symlink missing. Recreate it. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
@@ -591,7 +602,43 @@ git rev-parse --show-object-format
 
 ## 15. Current state and sensible next work
 
-- All current profiles resolve with `llama config --args`.
+### Downloaded Qwen models awaiting profiles (2026-12-13)
+
+These are stock Unsloth GGUFs under `/mnt/sata1/models/unsloth/`. They are not
+wired into profiles yet.
+
+| File | Size | Notes |
+| --- | ---: | --- |
+| `Qwen3.8-27B-UD-Q4_K_XL.gguf` | 17.66 GB | `qwen35`; 27B dense; 2-GPU candidate |
+| `Qwen3.8-27B-mmproj-F16.gguf` | 0.93 GB | vision projector |
+| `mtp-Qwen3.8-27B-Q4_0.gguf` | 1.37 GB | separate MTP draft head |
+| `Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf` | 23.66 GB | `qwen4exp`; first split shard |
+| `Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf` | 11.52 GB | second split shard |
+| `Qwen4-35B-A3B-mmproj-F16.gguf` | 0.90 GB | vision projector |
+
+The Qwen4 quant is 35.18 GB total, more than the 28 GB of VRAM. Treat memory
+placement and Engram offload as unverified until a real load test. FlashAlign
+accepts `qwen35` but rejects `qwen4exp`, so do not wire a FlashAlign adapter to
+Qwen4.
+
+Suggested next work:
+
+- Add a stock `qwen3.8-27b` runner on `gpu0,gpu1` with `tensor_split: 11,10`,
+  context 32768 or 16384, the MTP head, and the F16 projector. Probe it before
+  making it a default.
+- Test Qwen4 memory placement before creating a profile. If it does not fit,
+  use CPU/Engram offload or a smaller quant; do not pretend the Q4_K_M fits.
+- Qwen3.8 is eligible for a local FlashAlign fit (hidden 5120); Qwen4 is not
+  supported by the FlashAlign patch.
+- Free space is about 173 GB. Check again before another large download.
+
+### General state
+
+- All profiles resolve except `qwen3.6-35b-a3b-apex-quality.yaml` and
+  `uyu-2-28b.yaml`. Their model directories (`sc117/` and `mente-ai/`)
+  disappeared from `/mnt/sata1/models` on 2026-12-13. Restore the GGUFs or
+  retire those profiles; do not claim a clean all-profile validation until
+  then.
 - FlashAlign adapters are tracked, licensed, and swept; default 0.5.
 - E4B and 12B fits still use Q4 stock vs Q8 edited. They work, but a same-quant
   refit (download Q8_0 stock) would likely raise captured energy and remove

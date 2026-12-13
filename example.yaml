@@ -53,7 +53,8 @@
 #       model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 #
 #   That is equivalent to an absolute path but survives moving the root. A bare
-#   filename is searched recursively. org/repo:QUANT resolves by quant tag.
+#   filename is searched recursively. Files here are flat by publisher:
+#   `org/file.gguf`; a nested `org/repo/file.gguf` still resolves.
 #   Relative bin_dir, models_dir, model_dir, prompt.system_file, and
 #   prompt.chat_template_file resolve from the declaring file.
 #
@@ -62,7 +63,7 @@
 # paths:
 #   bin_dir: /usr/bin             # llama-server / llama-cli directory
 #   models_dir: /mnt/sata1/models # GGUF root
-#   model: org/repo/file.gguf     # preferred model selector
+#   model: org/file.gguf          # preferred model selector
 #   model_dir: /abs/dir           # legacy: requires model_file
 #   model_file: file.gguf         # legacy: filename only
 #
@@ -107,14 +108,14 @@
 #
 # speculative:
 #   type: draft-mtp               # --spec-type
-#   model: org/repo/mtp.gguf      # --model-draft, resolved under models_dir
+#   model: org/mtp.gguf           # --model-draft, resolved under models_dir
 #   draft_max: 1                  # --spec-draft-n-max
 #   draft_p_min: 0.0              # --spec-draft-p-min
 #   draft_cache_type_k: q4_0
 #   draft_cache_type_v: q4_0
 #
 # vision:
-#   projector: org/repo/mmproj.gguf
+#   projector: org/mmproj.gguf
 #   offload: false                # false emits --no-mmproj-offload
 #
 # lora:

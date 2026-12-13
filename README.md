@@ -28,15 +28,16 @@ LICENSE
 
 ```text
 /mnt/sata1/models/            model root (paths.models_dir)
-  org/repo/model-*.gguf       weights
-  org/repo/mmproj-*.gguf      multimodal projectors
-  org/repo/mtp-*.gguf         speculative / MTP heads
+  org/model-*.gguf            weights
+  org/mmproj-*.gguf           multimodal projectors
+  org/mtp-*.gguf              speculative / MTP heads
   adapters/*.gguf             LoRA adapters
 ```
 
-Weights are addressed as `org/repo/file.gguf` relative to `paths.models_dir`,
-so profiles survive moving the model root. A bare filename is searched
-recursively; `org/repo:QUANT` resolves by quant tag.
+Weights are addressed as `org/file.gguf` relative to `paths.models_dir`, so
+profiles survive moving the model root. This store is flat by publisher; a
+nested `org/repo/file.gguf` still resolves. A bare filename is searched
+recursively.
 
 Profile names follow purpose first (`comfyui-*` workflow services,
 `thedrummer-*` finetunes) and model family otherwise.
@@ -180,7 +181,7 @@ same list with extra commentary and the old-flag migration table.
 
 | Key | Flag / effect |
 | --- | --- |
-| `model` | Preferred selector. `org/repo/file.gguf` resolves under `models_dir`; bare filenames are searched recursively; `org/repo:QUANT` picks by quant tag. |
+| `model` | Preferred selector. `org/file.gguf` resolves under `models_dir`; a nested `org/repo/file.gguf` also resolves; bare filenames are searched recursively. |
 | `model_dir` + `model_file` | Legacy pair: absolute directory plus filename. Use `model` for new profiles. |
 | `models_dir`, `bin_dir` | Machine roots; inherit from `base.yaml` unless a profile needs a different tree. |
 
@@ -516,8 +517,8 @@ engine:
   fit_target: 768
 
 # Optional typed sections:
-# speculative: {type: draft-mtp, model: org/repo/mtp.gguf, draft_max: 1}
-# vision: {projector: org/repo/mmproj.gguf}
+# speculative: {type: draft-mtp, model: org/mtp.gguf, draft_max: 1}
+# vision: {projector: org/mmproj.gguf}
 # lora: [{path: adapters/style.gguf, scale: 0.5}]
 ```
 
@@ -549,7 +550,7 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 | Symptom | Likely cause and fix |
 | --- | --- |
 | `profile does not select a model` | Add `paths.model` or pass a positional GGUF. `base.yaml` alone is not runnable. |
-| Model file not found | `paths.models_dir` points at the wrong root. Profiles use `org/repo/file.gguf`, not absolute paths. |
+| Model file not found | `paths.models_dir` points at the wrong root. Profiles use `org/file.gguf`, not absolute paths. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; make sure the desktop is not using the 4080's VRAM. |
 | OOM on the second card only | The `tensor_split` share favors it too much. Rebalance toward the larger card. |
 | Loads but decoding is slow | Check `n_gpu_layers`/`gpu_layers` actually offloaded; confirm the CUDA backend is installed (`llama-server --list-devices`); CPU experts from `n_cpu_moe` cost throughput by design. |
