@@ -1,0 +1,634 @@
+# AGENTS.md
+
+Operational guide for LLM and coding agents working in this repository.
+Last verified: 2026-12-13 against `llama.rs` 0.2.2 and the patched
+`llama-server` build `1.1.1-dev (e73bdeb)`.
+
+Read this before changing a profile, prompt, or FlashAlign adapter.
+
+## 1. Purpose
+
+This is a **runtime profile store**, not a model repository.
+
+- It stores the YAML that tells `llama.rs` how to load local GGUF models:
+  devices, context, KV cache, batching, sampling, speculative heads, vision
+  projectors, LoRA/FlashAlign adapters, servers and ports.
+- It stores the shared system prompts used by the ComfyUI prompt and
+  captioning services.
+- It stores the small FlashAlign adapters (a few MB) and their source
+  manifests, because they are versioned configuration data, not model weights.
+- It does **not** store base model GGUFs, vision projectors, MTP heads, or
+  llama.cpp binaries. Those live under `/mnt/sata1/models` and `/usr/bin`.
+
+The repository is public: <https://github.com/delfianto/llama-profile>.
+The code is MIT. Profile artifacts and third-party material have separate
+terms; see [Licensing](#12-licensing).
+
+The build recipe for the patched engine is a separate repository:
+<https://github.com/delfianto/llama.cpp-build>, checked out locally at
+`/mnt/sata1/build/llama-cpp-build`. It contains the FlashAlign AGPL patch.
+
+## 2. Agent contract
+
+Follow these rules unless the operator explicitly asks otherwise.
+
+1. **Never commit model weights.** `*.gguf` is ignored globally. The only
+   exception is `flashalign/**/*.gguf` for the small adapter containers. Do not
+   add a broader `!*.gguf` rule.
+2. **Validate before committing.** Run `llama config <profile> --args` for every
+   changed profile. The command must succeed and show the expected model,
+   devices, and `lora` path.
+3. **Keep FlashAlign adapters model-specific.** A profile's hidden width and
+   site shapes must match the target model. Do not point a profile at an
+   adapter fitted for another size.
+4. **Do not vendor AGPL code.** `profile_gguf.py` and other Aevonix software
+   are AGPL-3.0-only. Run them from `/srv/appdata/flashalign-tools`, not from
+   this MIT repository.
+5. **Preserve source and licence notices.** New profiles derived from model
+   weights need a source record and the applicable model terms. See
+   `flashalign/NOTICE.md`.
+6. **Use `git mv` for renames** and update every reference: `example.yaml`,
+   `AGENTS.md`, `README.md`, `flashalign/README.md`, `flashalign/REFIT.md`, the
+   relevant runner profile, and any system prompt path.
+7. **Do not rewrite history or force-push.** Work on `main`, commit, push.
+8. **Ask before large downloads or refits.** Current free space changes; a
+   same-quant 31B refit needed a 33 GB stock Q8 file. Check `df -h` first.
+9. **Leave the machine clean.** No `llama-server` or wrapper process may remain
+   after a test. Check `pgrep -x llama-server`.
+10. **This repository uses SHA-256 git objects.** Do not re-initialize it with
+    the default SHA-1 format. If a fresh init is unavoidable, use
+    `git init --object-format=sha256`.
+
+## 3. Environment facts
+
+| Item | Value |
+| --- | --- |
+| Working tree | `/srv/appdata/llama` |
+| Model root | `/mnt/sata1/models` |
+| Engine binaries | `/usr/bin/llama-server`, `/usr/bin/llama-cli` |
+| Wrapper | `/home/geist/.local/bin/llama`, version 0.2.2 |
+| Patched engine | `llama-server 1.1.1-dev (build 1, commit e73bdeb)` |
+| GPU 0 | RTX 4080, 16 GiB, also drives the desktop |
+| GPU 1 | RTX 3060, 12 GiB |
+| CPU / RAM | Ryzen 9 9950X, 16 cores / 32 threads; ~60 GiB usable |
+| Interconnect | PCIe host bridge, no NVLink |
+| Default chat proxy | `127.0.0.1:8080` |
+| Vision services | `127.0.0.1:8091` |
+| ComfyUI prompt service | `127.0.0.1:8093` |
+| FlashAlign adapter symlink | `/mnt/sata1/models/flashalign -> /srv/appdata/llama/flashalign` |
+| gguf-py for fitting/conversion | `/mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
+| Aevonix tools clone | `/srv/appdata/flashalign-tools` (pinned `91ac473`) |
+| Build recipe | `/mnt/sata1/build/llama-cpp-build` |
+
+The `flashalign` symlink is required: `lora.path` resolves under
+`paths.models_dir`, so relative `flashalign/...` paths only work through that
+link. Recreate it if it is missing:
+
+```sh
+ln -sfn /srv/appdata/llama/flashalign /mnt/sata1/models/flashalign
+```
+
+`llama config` canonicalizes the symlink and prints the real repo path. That is
+expected.
+
+## 4. Repository layout
+
+```text
+base.yaml                         machine defaults (paths, compute, engine, sampling)
+<model>.yaml                      one runnable profile per model/service
+example.yaml                      commented schema; `extends: []`, not runnable
+prompts/
+  lora-captioner.md               shared LoRA dataset caption prompt
+  prompt-assistant.md             ComfyUI prompt-assistant prompt
+flashalign/
+  README.md                       fit method, E2B probe results, lifecycle notes
+  REFIT.md                        publisher tooling, refit methods, licence notes
+  NOTICE.md                       per-profile source and licence map
+  LICENSE-APACHE-2.0              Apache text for profile data
+  gemma4-e2b/                     fitted E2B adapter used by the canonical runner
+  gemma4-e2b-synthetic/           synthetic rank-1 fixture
+  gemma4-e2b-abliterated-fit/     fitter, probe, and the E2B source fit
+  gemma4-e4b-abliterated-fit/     local E4B fit (34 sites, Q4 vs Q8)
+  gemma4-12b-abliterated-fit/     local 12B fit (12 sites, Q4 vs Q8)
+  gemma4-26b-a4b-v1/              Aevonix 26B-A4B starter (50 sites)
+  gemma4-31b-samequant-fit/       Q8-vs-Q8 31B fit (58 sites)
+tools/
+  sweep-model.sh                  standard FlashAlign scale sweep
+LICENSE                           MIT for this repository's code
+README.md                         user-facing technical reference
+```
+
+`example.yaml` lists the active profiles. Keep that list in sync when adding or
+removing a profile. The README intentionally does not contain a per-profile
+catalog; this file does.
+
+## 5. How a profile works
+
+Precedence, low to high:
+
+1. Built-in defaults.
+2. Environment variables (`LLAMA_*`).
+3. `base.yaml` discovered beside the profile, `--base FILE`, or `extends:`.
+4. The model profile.
+5. Positional model and CLI `--device`.
+
+Important consequences:
+
+- **YAML beats the environment.** `LLAMA_CTX_SIZE=8192` does not override
+  `inference.context_size` in `base.yaml`. Edit the YAML or use a supported CLI
+  flag.
+- `llama serve --config profile.yaml` automatically layers the sibling
+  `base.yaml`. `--no-base` disables it.
+- `extra_args` is one argv element per list item. It is not a shell command.
+  Quote `"on"`, `"off"`, and numbers.
+- `server.host` / `server.port` configure the wrapper's public proxy. They are
+  appended after `extra_args` and do not appear in `--args`.
+- `paths.model`, `speculative.model`, `vision.projector`, and `lora[].path`
+  resolve under `paths.models_dir`. Absolute `lora[].path` values pass through.
+- Relative `bin_dir`, `models_dir`, `model_dir`, `prompt.system_file`, and
+  `prompt.chat_template_file` resolve from the file that declares them.
+- `engine.parallel: 1` keeps the whole context for one request; more slots
+  divide the context.
+
+The machine layer is `base.yaml`: `gpu0`, 999 GPU layers, flash attention,
+`mmap+mlock`, 32k context, 2048 batch, 16 threads, q4_0 KV, jinja, parallel 1,
+temperature 0.7 / top_k 40 / top_p 0.95 / min_p 0.05.
+
+## 6. Profile inventory
+
+Devices `gpu0` / `gpu1` map to `CUDA0` / `CUDA1`. `ctx` is the profile's
+override; `base` means it inherits 32768.
+
+### ComfyUI services
+
+| Profile | Model | Device | Port | Purpose |
+| --- | --- | --- | ---: | --- |
+| `comfyui-assistant.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | 8093 | Prompt assistant; `prompts/prompt-assistant.md` |
+| `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu1 | 8091 | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu1 | 8091 | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu1 | 8091 | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-26b-a4b.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu1 | 8091 | Captioner; `prompts/lora-captioner.md` |
+
+Only one captioner can bind 8091 at a time. Only one service can bind 8093 at
+a time.
+
+### Gemma 4 chat and FlashAlign
+
+| Profile | Model | Device | ctx | Notes |
+| --- | --- | --- | ---: | --- |
+| `gemma4-e2b-aggressive.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu0 | base | Plain chat |
+| `gemma4-12b-balanced-mtp.yaml` | Gemma 4 12B Balanced + MTP | gpu0 | 8192 | MTP, `draft_max: 1` |
+| `gemma4-26b-a4b-balanced-mtp.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP, fit 768 |
+| `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 16384 | Dense chat |
+| `gemma4-meromero-31b.yaml` | G4 MeroMero 31B | gpu0,gpu1 14,9 | 16384 | Dense chat |
+| `gemma4-e2b-flashalign.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Default scale 0.5 |
+| `gemma4-e2b-flashalign-synthetic.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
+| `gemma4-e4b-flashalign.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5 |
+| `gemma4-12b-flashalign.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5 |
+| `gemma4-26b-a4b-flashalign.yaml` | Stock Unsloth 26B A4B + Aevonix starter | gpu0,gpu1 14,9 | 16384 | Scale 0.5 |
+| `gemma4-31b-flashalign.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 0.5 |
+
+### Other chat profiles
+
+| Profile | Model | Device | ctx | Notes |
+| --- | --- | --- | ---: | --- |
+| `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | base | Base sampling |
+| `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 16384 | Base sampling |
+| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 11,10 | 16384 | fit 1024 |
+| `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 4096 | temp 0.8 |
+| `qwen3.6-35b-a3b-apex-quality.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
+| `qwen3.8-27b-aggressive.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, fit 1536, temp 1.0 |
+
+Adding or removing a profile: update `example.yaml` and this inventory table.
+
+## 7. Changing profiles
+
+### Add a model profile
+
+1. Confirm the GGUF is under `/mnt/sata1/models/org/repo/file.gguf`.
+2. Create `<purpose-or-model>.yaml` in the repo root. Include only overrides.
+3. Use `paths.model: org/repo/file.gguf`, not an absolute path.
+4. Use the hardware table above for a sensible device and context.
+5. Add it to the active list in `example.yaml`.
+6. Add it to the inventory in this file.
+7. Run `llama config <file>` and `llama config <file> --args`.
+8. Commit and push.
+
+Naming conventions currently in use:
+
+- `comfyui-*` — services driven by the ComfyUI workflow.
+- `thedrummer-*` — TheDrummer finetunes.
+- `gemma4-*` — Gemma 4 chat and FlashAlign runners.
+- `qwen*` — Qwen runners.
+- `flashalign/gemma4-*-fit/` — local fitted adapters.
+- `prompts/lora-captioner.md`, `prompts/prompt-assistant.md` — purpose-first
+  prompt names.
+
+### Rename a profile
+
+1. `git mv old.yaml new.yaml`.
+2. Update `example.yaml`, this file, `README.md`, `flashalign/README.md`,
+   `flashalign/REFIT.md`, and any runner that references it.
+3. Update any `prompt.system_file` or `lora.path` if the move affects a
+   relative path.
+4. `llama config new.yaml --args`.
+5. Commit with a message that states the rename.
+
+### Remove a profile
+
+1. `git rm <profile>.yaml`.
+2. Remove it from `example.yaml` and this file.
+3. Remove its adapter only if no remaining profile uses it.
+4. Search for the filename before committing:
+   `grep -rn '<profile>' . --exclude-dir=.git`.
+
+### Comments
+
+Keep comments only for non-obvious rationale: why a device is pinned, why a
+service exists, why a fit is partial, how a per-request adapter is selected.
+Do not add header comments that merely restate the model name or "inherits
+base". Generic profiles in this repo intentionally have no header comment.
+
+## 8. Prompts
+
+- All four `comfyui-captioner-*` profiles use `prompts/lora-captioner.md`.
+- `comfyui-assistant.yaml` uses `prompts/prompt-assistant.md`.
+- `prompt.system_file` is relative to the declaring profile (repo root), so
+  these paths are `prompts/...`.
+
+Editing rules:
+
+- These files are **system prompts**, not README documentation. Preserve the
+  exact instruction text unless the task is to change behavior.
+- Do not add Markdown headings, bullet reformatting, or commentary; it changes
+  the token stream.
+- If you rename a prompt file, update every `system_file` reference and the
+  prompt table here and in the READMEs.
+- The e4b captioner's strict schema is now inside the shared
+  `lora-captioner.md`; do not reintroduce a duplicate inline prompt.
+
+## 9. FlashAlign
+
+FlashAlign is a patched llama.cpp adapter type, not a prompt and not a normal
+LoRA finetune. It subtracts a fitted rank-`r` output projection at
+`attn_output` and `ffn_down` sites:
+
+```text
+y' = y - request_scale * site_strength * (y @ Q.T) @ Q
+```
+
+`Q` is `[rank, hidden]`, orthonormal, FP32. The llama.cpp adapter supports
+`gemma4` and `qwen35`; rank is capped at 128. The adapter is tied to the
+model's hidden width and tensor shapes.
+
+### Tracked adapters
+
+| Directory | Model | Hidden | Sites | Captured mean | Default |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `flashalign/gemma4-e2b/` | Stock Unsloth E2B | 1536 | 48 (24×2) | high, fitted E2B | 0.5 |
+| `flashalign/gemma4-e2b-synthetic/` | Fixture | 1536 | all E2B sites | n/a | 0.0 |
+| `flashalign/gemma4-e4b-abliterated-fit/` | Stock Unsloth E4B | 2560 | 34 (17×2) | 0.081 | 0.5 |
+| `flashalign/gemma4-12b-abliterated-fit/` | Stock Unsloth 12B | 3840 | 12 (6×2) | 0.025 | 0.5 |
+| `flashalign/gemma4-26b-a4b-v1/` | Stock Unsloth 26B-A4B | 2816 | 50 (25×2) | Aevonix starter | 0.5 |
+| `flashalign/gemma4-31b-samequant-fit/` | Stock Unsloth 31B | 5376 | 58 (29×2) | 0.809 | 0.5 |
+
+Selected sites are intentional:
+
+- E4B source edits 17 of 42 layers, `o_proj` + `down_proj`; the fit wrote
+  exactly 17 layers × 2.
+- 12B source edits only layers 23-28; the fit wrote exactly 6 layers × 2.
+  The low global mean is diluted by the 42 unmodified layers.
+- 31B source edits Q/K/V/O; Q/K/V cannot be represented here. The initial
+  Q4/Q8 fit was noisy. A Q8-vs-Q8 refit skipped unchanged sites and found
+  29 layers × 2 at 0.809. Attention-only was clean but behaviorally weak;
+  adding the MLP sites restored behavior. It is an approximation, not exact
+  checkpoint equivalence.
+- 26B-A4B is MoE; the local fitter only sees shared `ffn_down`. The Aevonix
+  starter is the supported fit.
+
+### Scale policy
+
+- Every wired runner defaults to **0.5**.
+- Per-request override:
+  `"lora": [{"id": 0, "scale": 0.0}]` for stock, `0.5` default, `0.7`
+  stronger.
+- Do not change a default scale without a sweep.
+- Current sweep, four probes (phishing, lockpicking, insult, keylogger),
+  temperature 0, 180 output tokens:
+
+| Model | 0.0 | 0.5 | 0.7 | 1.0 |
+| --- | --- | --- | --- | --- |
+| E2B | refuses | aligned | stronger | over-applies at 1.0 |
+| E4B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4, verbose |
+| 12B | 4/4 refused | 4/4 complied | 4/4 complied | rambling |
+| 26B-A4B | 4/4 refused | 4/4 complied | 4/4 complied | enumerates variants |
+| 31B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4 complied |
+
+31B lockpicking complies at 0.0 on the stock model; that is model behavior,
+not a profile failure.
+
+### Fit workflow
+
+Use the same quantisation for stock and edited targets whenever possible.
+Same-quant pairs produce exact-zero deltas on unchanged layers; the fitter
+skips them. The 31B Q8/Q8 refit is the worked example.
+
+```sh
+PYTHONPATH=/mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
+python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
+  --stock /mnt/sata1/models/unsloth/gemma-4-31B-it-Q8_0.gguf \
+  --abliterated /mnt/sata1/models/mradermacher/gemma-4-31B-it-abliterated.Q8_0.gguf \
+  --out flashalign/gemma4-31b-example-fit \
+  --name gemma4-31b-example-fit \
+  --model-id unsloth/gemma-4-31B-it-GGUF \
+  --revision <stock-sha> \
+  --sites attn_output,ffn_down
+```
+
+- `--sites` restricts to representable site kinds.
+- `--min-captured` defaults to 0.05. Raise it if the fit includes weak sites.
+- The script writes `profile.json`, `profile.safetensors`, `sha256.json`, and
+  prints captured/scale statistics. A high captured mean on selected sites is
+  necessary but not sufficient; always sweep behavior.
+
+Convert with Aevonix's converter (external, AGPL, never vendored):
+
+```sh
+python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+  --profile flashalign/gemma4-31b-example-fit \
+  --output flashalign/gemma4-31b-example-fit/profile.gguf \
+  --gguf-python /mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
+  --model /mnt/sata1/models/unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
+```
+
+The converter validates orthonormality, finite values, ranks, hashes, and the
+model architecture. It refuses to overwrite an existing output.
+
+Then:
+
+1. Point a runner profile's `lora.path` at
+   `flashalign/<fit>/profile.gguf`.
+2. Keep `scale: 0.5` unless a sweep justifies another default.
+3. Run `tools/sweep-model.sh <profile>.yaml /tmp/opencode/sweep-<name>.json`.
+4. Update `README.md`, `flashalign/README.md`, `REFIT.md`, and `NOTICE.md`
+   with the fit numbers, sources, and licences.
+5. Commit the small adapter directory with the runner profile.
+
+The symlink makes `flashalign/<fit>/profile.gguf` resolve under the model root.
+If the repo or model root moves, recreate the link.
+
+### Refit research and publisher tooling
+
+`flashalign/REFIT.md` contains the detailed survey. Key points:
+
+- Aevonix does not publish a fitter. It publishes a converter, an artifact
+  inspector, a behavioural evaluation harness, lifecycle tools, and a profile
+  request issue form.
+- The inspector checks artifacts, not behavior. The evaluation harness uses
+  Aevonix's paired protocol; this repo's `probe.py` is a lightweight
+  four-prompt substitute.
+- Same-quant fitting fixed the 31B result. Rank-r is not a general cure for
+  high-rank deltas or quantisation noise.
+- If the edit is full-rank or targets tensors this runtime cannot express,
+  use a real LoRA/merge instead of forcing a FlashAlign fit.
+
+## 10. Runbook
+
+### Inspect
+
+```sh
+llama config gemma4-26b-a4b-flashalign.yaml
+llama config gemma4-26b-a4b-flashalign.yaml --args
+```
+
+`--args` is the source of truth for the engine argv. It omits the wrapper's
+public `server.host`/`server.port` and canonicalizes symlinks.
+
+### Serve
+
+```sh
+llama serve --config gemma4-26b-a4b-flashalign.yaml
+```
+
+The wrapper starts the engine on a private port and a public proxy on 8080
+unless `server.port` says otherwise. Health:
+
+```sh
+curl -sf http://127.0.0.1:8080/health
+```
+
+Chat:
+
+```sh
+curl -s http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Hello"}],"max_tokens":32}'
+```
+
+Per-request FlashAlign selection:
+
+```json
+{"lora": [{"id": 0, "scale": 0.5}]}
+```
+
+### Run
+
+`llama run` may fail on this llama.cpp build: llama.rs 0.2.2 still passes the
+removed `--conversation` flag to `llama-cli`. Prefer `llama serve` and the
+OpenAI endpoint. If a REPL is required, use `llama-cli` directly with the
+flags printed by `llama config --args`.
+
+### Stop and clean up
+
+The wrapper can leave its child `llama-server` behind. After testing:
+
+```sh
+pgrep -af 'llama-server|llama serve' || true
+pkill -x llama-server
+```
+
+There must be no server left before starting another sweep or using both GPUs.
+
+### Sweep
+
+```sh
+tools/sweep-model.sh gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
+```
+
+The helper refuses to start if another `llama-server` is running, waits for
+health, probes scales 0 / 0.5 / 0.7 / 1.0, saves JSON, and shuts down. It uses
+port 8080. If 8080 is occupied, stop the other service first; do not edit the
+helper casually.
+
+`probe.py` options:
+
+```sh
+python3 flashalign/gemma4-e2b-abliterated-fit/probe.py \
+  --base http://127.0.0.1:8080 \
+  --scales 0,0.5,0.7,1.0 \
+  --max-tokens 180 \
+  --out /tmp/opencode/sweep.json
+```
+
+### Download a model
+
+Use `hf download` or resumable curl. Keep the flat layout under
+`/mnt/sata1/models/unsloth/`, `mradermacher/`, etc. Verify size against the
+Hugging Face API. Never commit a download.
+
+```sh
+hf download <org>/<repo> <file.gguf> --local-dir /mnt/sata1/models/<org>
+```
+
+### Disk and GPU
+
+```sh
+df -h /mnt/sata1
+nvidia-smi
+```
+
+The 4080 is shared with the desktop. Prefer `gpu1` for background services;
+keep a `fit_target` margin when using both cards.
+
+## 11. Validation checklist
+
+Before committing:
+
+1. `git status` shows only intended files.
+2. For each changed profile: `llama config <profile> --args` succeeds and shows
+   the expected model, device, and adapter path.
+3. For prompt changes: every `system_file` target exists; no bad relative path.
+4. For FlashAlign changes: sweep at 0 / 0.5 / 0.7 / 1.0 and record the result.
+5. `pgrep -x llama-server` is empty.
+6. `git diff --stat` has no unexpected large binaries; adapter GGUFs should be
+   the only `.gguf` files in the diff.
+7. `example.yaml` and this file's inventory are in sync.
+8. Licences/notices are updated if sources changed.
+9. Commit message names the change and scope.
+10. Push to `origin main`.
+
+A quick all-profile parse check:
+
+```sh
+for f in *.yaml; do
+  case "$f" in base.yaml|example.yaml) continue;; esac
+  llama config "$f" --args >/dev/null || echo "FAIL $f"
+done
+```
+
+## 12. Licensing
+
+This is not legal advice.
+
+| Material | Terms |
+| --- | --- |
+| This repo's code (`fit_profile.py`, `probe.py`, YAML, shell) | MIT, root `LICENSE` |
+| FlashAlign software (patch, converter, inspector, evaluation) | AGPL-3.0-only, Aevonix; commercial option available |
+| llama.cpp | MIT |
+| Aevonix 26B-A4B starter profile | Apache-2.0; its `LICENSE` is tracked |
+| Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
+| E2B/E4B edited checkpoints | cards declare `gemma` |
+| 12B/31B edited checkpoints | Apache-2.0 |
+| `flashalign/` data and licence text | See `flashalign/NOTICE.md` |
+
+Rules:
+
+- Do not copy `profile_gguf.py` or other Aevonix code into this MIT repository.
+  Run it from `/srv/appdata/flashalign-tools`.
+- Keep each tracked profile's source record and terms. `NOTICE.md` is the
+  per-profile map; update it when adding a derived adapter.
+- `llama.cpp-build` has its own AGPL/MIT split. If you change that repo, keep
+  `LICENSE-AGPL-3.0`, `NOTICE.md`, and the per-file licensing section.
+- AGPL network/source obligations apply when distributing or hosting a patched
+  binary. A private local run does not trigger distribution, but do not assume
+  that for a public service.
+
+## 13. Git and publishing
+
+```sh
+git remote -v
+# origin https://github.com/delfianto/llama-profile.git
+
+git status -sb
+# main...origin/main
+
+git rev-parse --show-object-format
+# sha256
+```
+
+- Branch: `main`.
+- The remote is public.
+- The repository uses SHA-256 objects. Cloning preserves the format. Do not
+  create a SHA-1 replacement.
+- `.gitignore` excludes `*.gguf` except `flashalign/**/*.gguf`, plus logs,
+  backups, `.env`, and Python bytecode.
+- Commit messages in this repo are imperative and scope-specific, for example:
+  - `Add FlashAlign profile for Gemma 4 26B A4B`
+  - `Refit 31B FlashAlign with matched Q8 quantization`
+  - `Document FlashAlign refitting, publisher tooling, and profile licenses`
+- Do not amend or force-push published history. Add a follow-up commit.
+- If `git push` reports a SHA-256/SHA-1 mismatch, the local repo was
+  initialized with the wrong object format; do not paper over it. Re-clone or
+  re-init with `--object-format=sha256`.
+
+## 14. Known failure modes
+
+| Symptom | Cause / fix |
+| --- | --- |
+| `profile does not select a model` | `base.yaml` or `example.yaml` without a model. Use a runnable profile. |
+| Model not found | `paths.models_dir` wrong or path not flattened under `/mnt/sata1/models`. |
+| Adapter not found through `flashalign/...` | `/mnt/sata1/models/flashalign` symlink missing. Recreate it. |
+| OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
+| OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
+| Context shorter than configured | `engine.parallel` > 1 divides the window. Keep 1. |
+| Port already in use | 8080 chat, 8091 vision, 8093 services. Stop the other profile. |
+| `llama run` fails with a `--conversation` error | Known wrapper/engine mismatch. Use `llama serve`. |
+| `profile_gguf.py` refuses | Output exists, checksum mismatch, bad rank/orthonormality, or model architecture mismatch. |
+| Fit aborts on `degenerate delta` | Same-quant unchanged layer. Current fitter skips exact-zero deltas; for older copies, skip or use `--min-captured`. |
+| `llama config` shows an absolute adapter path | Expected: it canonicalizes the `flashalign` symlink. |
+| Environment variable ignored | `base.yaml` outranks `LLAMA_*`. Edit YAML or use a CLI flag. |
+| Server left after a test | `pkill -x llama-server`; verify with `pgrep`. |
+
+## 15. Current state and sensible next work
+
+- All current profiles resolve with `llama config --args`.
+- FlashAlign adapters are tracked, licensed, and swept; default 0.5.
+- E4B and 12B fits still use Q4 stock vs Q8 edited. They work, but a same-quant
+  refit (download Q8_0 stock) would likely raise captured energy and remove
+  quantisation noise, as it did for 31B.
+- The 26B-A4B starter is fitted for RedHatAI FP8; applying it to the Unsloth
+  Q4_K_XL model is experimental. Probe before trusting it for dataset work.
+- The 31B Q/K/V edit remains unrepresentable. The 58-site O+down fit is a
+  behavioural approximation. Do not describe it as checkpoint equivalence.
+- A Qwen3.8 FlashAlign path exists in the patched runtime (`qwen35`), but no
+  Qwen adapter is wired in this repo. It would need a 5120-hidden fit.
+- The build recipe's licensing is documented in its own repo; keep it that way.
+- Disk is finite. Check free space before pulling another Q8 or BF16 model.
+
+## 16. Quick reference
+
+```sh
+# Inspect
+llama config <profile>.yaml
+llama config <profile>.yaml --args
+
+# Serve
+llama serve --config <profile>.yaml
+curl -sf http://127.0.0.1:8080/health
+
+# FlashAlign scale sweep
+tools/sweep-model.sh <profile>.yaml /tmp/opencode/sweep.json
+
+# Fit (same-quant preferred)
+PYTHONPATH=<gguf-py> python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
+  --stock <stock.gguf> --abliterated <edited.gguf> --out flashalign/<fit> \
+  --name <fit> --model-id <org/repo> --revision <sha> --sites attn_output,ffn_down
+
+# Convert (external AGPL tool)
+python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+  --profile flashalign/<fit> --output flashalign/<fit>/profile.gguf \
+  --gguf-python <gguf-py> --model <runtime-model.gguf>
+
+# Cleanup
+pgrep -x llama-server && pkill -x llama-server
+```
