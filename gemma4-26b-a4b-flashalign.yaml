@@ -1,0 +1,22 @@
+# Stock Gemma 4 26B A4B with the Aevonix gemma4-26b-a4b-v1 FlashAlign starter.
+paths:
+  model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  fit: true
+  fit_target: 768
+
+lora:
+  - path: flashalign/gemma4-26b-a4b-v1/profile.gguf
+    scale: 0.5
