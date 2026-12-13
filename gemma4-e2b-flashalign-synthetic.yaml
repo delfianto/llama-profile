@@ -8,7 +8,7 @@
 # stock; select it per request with:
 #   "lora": [{"id": 0, "scale": 0.5}]
 paths:
-  model: unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+  model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 
 inference:
   context_size: 8192

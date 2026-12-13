@@ -7,11 +7,8 @@
 #   stock:     "lora": [{"id": 0, "scale": 0.0}]
 #   default:    no "lora" field (uses 0.5)
 #   stronger:  "lora": [{"id": 0, "scale": 0.7}]
-#
-# Serve the OpenAI/Ollama-compatible endpoint and llama.cpp UI:
-#   llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign.yaml
 paths:
-  model: unsloth/gemma-4-E2B-it-GGUF/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+  model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 
 inference:
   context_size: 16384
