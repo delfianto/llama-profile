@@ -23,4 +23,4 @@ vision:
   projector: hauhaucs/mmproj-Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-f16.gguf
 
 prompt:
-  system_file: prompts/lora-dataset-captioner-system.md
+  system_file: prompts/comfyui-lora-captioner.md
