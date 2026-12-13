@@ -1,4 +1,4 @@
-# Prompt-enhancer service variant for the ComfyUI workflow.
+# Prompt-assistant service for the ComfyUI workflow.
 # The service fixes CUDA order by UUID: physical GPU0, then physical GPU1.
 paths:
   model: hauhaucs/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf

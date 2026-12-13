@@ -38,8 +38,7 @@ so profiles survive moving the model root. A bare filename is searched
 recursively; `org/repo:QUANT` resolves by quant tag.
 
 Profile names follow purpose first (`comfyui-*` workflow services,
-`thedrummer-*` finetunes, `image-captioner` for the model-agnostic captioner)
-and model family otherwise.
+`thedrummer-*` finetunes) and model family otherwise.
 
 ## Requirements
 
@@ -345,10 +344,10 @@ llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
 llama serve --config /srv/appdata/llama/gemma4-12b-balanced-mtp.yaml
 
 # Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
-llama serve --config /srv/appdata/llama/comfyui-image-captioner-26b-a4b.yaml
+llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 
 # ComfyUI prompt assistant on 8093, prompt read from prompts/prompt-assistant.md
-llama serve --config /srv/appdata/llama/comfyui-prompt-enhancer-e2b.yaml
+llama serve --config /srv/appdata/llama/comfyui-assistant.yaml
 
 # Interactive REPL on the two-GPU 27B
 llama run --config /srv/appdata/llama/qwen3.8-27b-aggressive.yaml
