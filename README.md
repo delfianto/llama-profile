@@ -1,9 +1,13 @@
 # llama-profile
 
-Portable model profiles for the `llama` command-line wrapper (llama.rs) around
-llama.cpp: one YAML file per model, one `base.yaml` for the machine, and a
-`llama config` command that prints exactly what will run before a single weight
-is loaded.
+Portable model profiles for [llama.rs](https://github.com/delfianto/llama.rs),
+an Ollama-like wrapper around llama.cpp: one YAML file per model, one
+`base.yaml` for the machine, and a `llama config` command that prints exactly
+what will run before a single weight is loaded.
+
+The engine binaries these profiles are tuned for come from
+[llama.cpp-build](https://github.com/delfianto/llama.cpp-build), a Zen 5 / CUDA
+PKGBUILD that tracks upstream master.
 
 The repository holds no weights and no binaries. It holds the decisions around
 them: which GGUF, which devices, how much context, which KV cache type, how much
@@ -33,9 +37,12 @@ recursively; `org/repo:QUANT` resolves by quant tag.
 
 ## Requirements
 
-- `llama` (llama.rs) 0.2.x on `PATH`; profiles verified with 0.2.2.
+- `llama` (llama.rs) 0.2.x on `PATH`; profiles verified with 0.2.2. Install
+  from [llama.rs releases](https://github.com/delfianto/llama.rs/releases/latest).
 - llama.cpp binaries (`llama-server`, `llama-cli`) in `paths.bin_dir` or on
-  `PATH`.
+  `PATH`, built from
+  [llama.cpp-build](https://github.com/delfianto/llama.cpp-build)
+  (`ggml-git`, `ggml-cuda-git`, `llama.cpp-git`).
 - The GGUFs each profile names, under `paths.models_dir`.
 - Enough VRAM/RAM for the model plus the context and fit margin selected below.
 
@@ -291,43 +298,6 @@ extra_args:
 - `extra_args_remove` drops inherited flags by name. An explicit
   `extra_args: []` clears the inherited list.
 - Do not put `--host`/`--port` here; those belong in `server.host`/`server.port`.
-
-## Profiles in this repository
-
-### Chat / general
-
-| Profile | Model | Devices | ctx | Notable overrides |
-| --- | --- | --- | --- | --- |
-| `anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B · Q4_K_M | gpu0 | 32768 | none — pure `base.yaml` inheritance |
-| `rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B · Q4_K_M | gpu0 | 16384 | base sampling |
-| `skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 · Q4_K_M | gpu0,gpu1 `11,10` | 16384 | fit 1024, ubatch 256 |
-| `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B · Q4_K_M | gpu0,gpu1 `14,9` | 16384 | fit 768, temp 0.8 |
-| `gemma4-meromero-31b.yaml` | G4 MeroMero 31B · Q4_K_M | gpu0,gpu1 `14,9` | 16384 | fit 768, temp 0.8 |
-| `uyu-2-28b.yaml` | Uyu 2 28B · Q4_K_M | gpu0,gpu1 `14,9` | 4096 | fit 768, temp 0.8 |
-| `gemma4-12b-balanced-mtp.yaml` | Gemma 4 12B Balanced · Q4_K_M + MTP | gpu0 | 8192 | MTP `draft_max: 1`, temp 0.6 |
-| `gemma4-26b-a4b-balanced-mtp.yaml` | Gemma 4 26B A4B Balanced · Q4_K_M + MTP | gpu0,gpu1 `14,9` | 16384 | fit 768, ubatch 256, temp 0.6 |
-| `gemma4-e2b-aggressive.yaml` | Gemma 4 E2B Aggressive · Q4_K_P | gpu0 | 32768 | temp 0.6, top_k 64, top_p 0.9 |
-| `qwen3.6-35b-a3b-apex-quality.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | 32768 | `n_cpu_moe: 28`, `load_mode: mlock`, native MTP, mmproj offload off |
-| `qwen3.8-27b-aggressive.yaml` | Qwen 3.8 27B Aggressive · Q4_K_P | gpu0,gpu1 `11,10` | 32768 | fit 1536, native MTP, temp 1.0 |
-| `gemma4-e2b-flashalign.yaml` | stock Gemma 4 E2B · UD-Q4_K_XL + LoRA | gpu0 | 16384 | q8_0 KV, cache-ram 2048, adapter at 0.5 |
-| `gemma4-e2b-flashalign-synthetic.yaml` | same + synthetic adapter | gpu0 | 8192 | adapter at 0.0, max_tokens 64 — smoke test |
-
-### Vision / captioning (port 8091)
-
-| Profile | Model | Devices | ctx | Notable overrides |
-| --- | --- | --- | --- | --- |
-| `vision.yaml` | model passed positionally | gpu0 | 4096 | generic caption prompt, 26B-A4B projector, fit 2048 |
-| `gemma4-12b-vision-gpu1.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu1 | 4096 | greedy, port 8091 |
-| `gemma4-26b-a4b-vision-gpu1.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu1 | 4096 | greedy, fit 4096, port 8091 |
-| `gemma4-e2b-vision-gpu1.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu1 | 8192 | ubatch 1024, port 8091 |
-| `gemma4-e4b-vision-gpu1.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu1 | 4096 | LoRA-caption system prompt, port 8091 |
-
-### Services (port 8093)
-
-| Profile | Model | Devices | ctx | Notable overrides |
-| --- | --- | --- | --- | --- |
-| `gemma4-comfyui.yaml` | Gemma 4 E2B Aggressive · Q4_K_P | gpu1 | 4096 | `system_file`, `max_tokens: 1400`, `reasoning: "off"`, `context_overflow: stop` |
-| `prompt-enhancer.yaml` | Gemma 4 E4B Aggressive · Q4_K_P | gpu1 | 4096 | greedy, `top_k: 0`, `top_p: 1.0`, `max_tokens: 768` |
 
 ## Example: this machine
 
