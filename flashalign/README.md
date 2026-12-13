@@ -85,6 +85,66 @@ Profile digest `4cefab20190e73f7a141ba31888812cb9ad97546fb4fe7c2d49d4719d8eeff96
 The canonical copy lives at `gemma4-e2b/profile.gguf`, with the source
 manifest and tensors next to it.
 
+## Fitting another Gemma 4
+
+The projection is tied to the model's hidden width, so the E2B profile cannot
+load on any other size. Each model needs its own fit:
+
+| Model | Hidden | Blocks | Fit status |
+| --- | ---: | ---: | --- |
+| Gemma 4 E2B | 1536 | 35 | fitted locally, tracked here |
+| Gemma 4 E4B | 2560 | 42 | fit locally |
+| Gemma 4 12B | 3840 | 48 | fit locally |
+| Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter |
+| Gemma 4 31B | 5376 | 60 | fit locally |
+
+The fit compares the stock GGUF with an abliterated GGUF of the same checkpoint:
+
+```sh
+PYTHONPATH=/path/to/llama.cpp/gguf-py python3 \
+  flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
+  --stock /mnt/sata1/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf \
+  --abliterated /mnt/sata1/models/mradermacher/gemma-4-E4B-it-abliterated.Q8_0.gguf \
+  --out flashalign/gemma4-e4b-abliterated-fit \
+  --name gemma4-e4b-abliterated-fit \
+  --model-id unsloth/gemma-4-E4B-it-GGUF \
+  --revision STOCK_REVISION
+```
+
+Set `STOCK_REVISION` to the Hugging Face commit SHA of the stock model. The
+`PYTHONPATH` must point at llama.cpp's `gguf-py`; numpy is required.
+
+It writes `profile.json`, `profile.safetensors`, `sha256.json`, and prints the
+captured fraction per site. A low captured fraction means the rank-1 delta is a
+poor approximation; raise `--min-captured` or use a different abliterated
+source.
+
+Convert the result to the native adapter container with Aevonix's
+`profile_gguf.py` (AGPL-3.0-only, not vendored here):
+
+```sh
+git clone --depth 1 https://github.com/Aevonix/FlashAlign.git /srv/appdata/flashalign-tools
+python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+  --profile flashalign/gemma4-e4b-abliterated-fit \
+  --output flashalign/gemma4-e4b-abliterated-fit/profile.gguf \
+  --gguf-python /path/to/llama.cpp/gguf-py \
+  --model /mnt/sata1/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
+```
+
+For 26B-A4B, skip the fit and convert Aevonix's starter profile:
+
+```sh
+python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+  --profile /srv/appdata/flashalign-tools/profiles/gemma4-26b-a4b-v1 \
+  --output flashalign/gemma4-26b-a4b-v1/profile.gguf \
+  --gguf-python /path/to/llama.cpp/gguf-py \
+  --model /mnt/sata1/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+```
+
+26B-A4B has shared `ffn_down` tensors plus grouped expert tensors. The local
+fitter only handles the shared `ffn_down`/`attn_output` sites, so the Aevonix
+starter is preferable for that model.
+
 ## Runner profiles
 
 - `../gemma4-e2b-flashalign.yaml` is the canonical profile. It loads the

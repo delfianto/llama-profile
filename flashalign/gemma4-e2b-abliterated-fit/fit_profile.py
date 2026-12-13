@@ -86,6 +86,9 @@ def main():
     parser.add_argument("--stock", type=Path, required=True)
     parser.add_argument("--abliterated", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--name", default="gemma4-e2b-abliterated-fit")
+    parser.add_argument("--model-id", default="unsloth/gemma-4-E2B-it-GGUF")
+    parser.add_argument("--revision", default="0314792d7f1f7e229411f620751375812bb9faf2")
     parser.add_argument("--min-captured", type=float, default=0.05)
     parser.add_argument("--min-scale", type=float, default=0.25)
     parser.add_argument("--max-scale", type=float, default=8.0)
@@ -146,10 +149,10 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     manifest = {
-        "name": "gemma4-e2b-abliterated-fit",
+        "name": args.name,
         "model": {
-            "id": "unsloth/gemma-4-E2B-it-GGUF",
-            "revision": "0314792d7f1f7e229411f620751375812bb9faf2",
+            "id": args.model_id,
+            "revision": args.revision,
         },
         "hidden_size": hidden,
         "sites": sites,

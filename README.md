@@ -358,7 +358,9 @@ the model root moves.
 The fitted profile is tied to the stock Unsloth E2B checkpoint
 (`unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, hidden size 1536). It will not load
 on another hidden size; a projection fitted for a larger Gemma, such as the 26B
-starter, cannot load on E2B.
+starter, cannot load on E2B. The other Gemma 4 sizes each need their own fit;
+Aevonix publishes a 26B-A4B starter, and the local fit workflow for the rest is
+in [`flashalign/README.md`](flashalign/README.md#fitting-another-gemma-4).
 
 Requests without a `lora` field use the profile default. Override per request:
 
