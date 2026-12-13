@@ -92,8 +92,10 @@ manifest and tensors next to it.
 - `../gemma4-e2b-flashalign-synthetic.yaml` is the mechanism/cache fixture and
   loads the synthetic adapter at scale 0.
 
-Both profiles reference the tracked adapters by absolute path under this
-checkout (`/srv/appdata/llama/flashalign/...`).
+Both profiles reference the tracked adapters through `models_dir`:
+`/mnt/sata1/models/flashalign` is a symlink to this directory, so the relative
+`flashalign/...` paths resolve here. Recreate the link if the repository or
+the model root moves.
 
 ```sh
 llama serve --config /srv/appdata/llama/gemma4-e2b-flashalign.yaml

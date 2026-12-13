@@ -344,9 +344,16 @@ flashalign/
 | `gemma4-e2b-flashalign.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
 | `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b-synthetic/profile.gguf` | 0.0 |
 
-Because `lora.path` resolves under `paths.models_dir`, both profiles use
-absolute paths into this checkout; adjust those two lines if the repository
-moves.
+`lora.path` resolves under `paths.models_dir`, so the model store needs a
+pointer to the tracked directory:
+
+```sh
+ln -sfn /srv/appdata/llama/flashalign /mnt/sata1/models/flashalign
+```
+
+Both profiles then use the ordinary relative path
+`flashalign/gemma4-e2b/profile.gguf`. Recreate the link if the repository or
+the model root moves.
 
 The fitted profile is tied to the stock Unsloth E2B checkpoint
 (`unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, hidden size 1536). It will not load
