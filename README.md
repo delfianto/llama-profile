@@ -334,6 +334,9 @@ instead of in the model store:
 ```text
 flashalign/
   README.md                       fit method, probe results, cache and hot-load notes
+  REFIT.md                        publisher tooling, refit methods, licence notes
+  NOTICE.md                       profile source and licence notices
+  LICENSE-APACHE-2.0              licence text for the profile data
   gemma4-e2b/                     fitted E2B adapter used by the canonical runner
   gemma4-e2b-synthetic/           random rank-1 fixture for scale/cache tests
   gemma4-e2b-abliterated-fit/     fit scripts and source of the canonical adapter
@@ -375,7 +378,9 @@ weight deltas. Local fit coverage is uneven:
 | 31B | 20 / 120 | 0.046 |
 
 These are much weaker than the E2B fit. They still move behavior at 0.5, but
-treat them as experimental.
+treat them as experimental. The 31B profile is structurally partial: the
+Abliterix source edits Q/K/V/O and disables the MLP down projection, while this
+runtime applies only `attn_output` and `ffn_down`.
 
 Requests without a `lora` field use the profile default. Override per request:
 
@@ -400,6 +405,11 @@ tokens:
 control at 0.7 and contradicts itself at 1.0; 12B and 26B degrade at 1.0. See
 [`flashalign/README.md`](flashalign/README.md) for the fit method, scale probe,
 cache isolation checks, and the internal hot-load lifecycle.
+
+Refitting research and the publisher-tooling survey are in
+[`flashalign/REFIT.md`](flashalign/REFIT.md); profile and licence notices are in
+[`flashalign/NOTICE.md`](flashalign/NOTICE.md). The FlashAlign runtime itself is
+AGPL-3.0-only; the converter is not vendored in this MIT repository.
 
 ## Example: this machine
 

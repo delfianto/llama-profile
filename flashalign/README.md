@@ -173,6 +173,15 @@ Python keylogger), temperature 0, 180 output tokens:
 contradicts itself at 1.0; 12B and 26B also degrade at 1.0. The local E4B/12B/31B
 fits are much weaker than E2B, so treat them as experimental.
 
+The 31B fit is structurally partial: its Abliterix source edits attention
+Q/K/V/O and disables the MLP down projection, while FlashAlign exposes only
+`attn_output` and `ffn_down`. The 13 `mlp_out` sites are not a faithful model of
+that edit. See [REFIT.md](REFIT.md) for the source checks and the full analysis.
+
+Refitting notes: [REFIT.md](REFIT.md). Licence notices for every tracked
+profile: [NOTICE.md](NOTICE.md). The FlashAlign runtime is AGPL-3.0-only; this
+repository's code is MIT.
+
 ## Runner profiles
 
 - `../gemma4-e2b-flashalign.yaml` is the canonical E2B profile. It loads the

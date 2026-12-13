@@ -1,4 +1,5 @@
-# Stock Gemma 4 31B with a local rank-1 FlashAlign fit.
+# Experimental: the Abliterix source edits Q/K/V/O and disables MLP down;
+# FlashAlign applies only attn_output/ffn_down, so this fit is partial.
 paths:
   model: unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 
