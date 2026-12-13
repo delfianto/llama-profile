@@ -18,7 +18,7 @@ This is a **runtime profile store**, not a model repository.
 - It stores the small FlashAlign adapters (a few MB) and their source
   manifests, because they are versioned configuration data, not model weights.
 - It does **not** store base model GGUFs, vision projectors, MTP heads, or
-  llama.cpp binaries. Those live under `/mnt/sata1/models` and `/usr/bin`.
+  llama.cpp binaries. Those live under `/srv/models` and `/usr/bin`.
 
 The repository is public: <https://github.com/delfianto/llama-profile>.
 The code is MIT. Profile artifacts and third-party material have separate
@@ -26,7 +26,7 @@ terms; see [Licensing](#12-licensing).
 
 The build recipe for the patched engine is a separate repository:
 <https://github.com/delfianto/llama.cpp-build>, checked out locally at
-`/mnt/sata1/build/llama-cpp-build`. It contains the FlashAlign AGPL patch.
+`/srv/build/llama-cpp-build`. It contains the FlashAlign AGPL patch.
 
 ## 2. Agent contract
 
@@ -64,7 +64,7 @@ Follow these rules unless the operator explicitly asks otherwise.
 | Item | Value |
 | --- | --- |
 | Working tree | `/srv/appdata/llama` |
-| Model root | `/mnt/sata1/models` |
+| Model root | `/srv/models` |
 | Engine binaries | `/usr/bin/llama-server`, `/usr/bin/llama-cli` |
 | Wrapper | `/home/geist/.local/bin/llama`, version 0.2.2 |
 | Patched engine | `llama-server 1.1.1-dev (build 1, commit e73bdeb)` |
@@ -75,17 +75,17 @@ Follow these rules unless the operator explicitly asks otherwise.
 | Default chat proxy | `127.0.0.1:8080` |
 | Vision services | `127.0.0.1:8091` |
 | ComfyUI prompt service | `127.0.0.1:8093` |
-| FlashAlign adapter symlink | `/mnt/sata1/models/flashalign -> /srv/appdata/llama/flashalign` |
-| gguf-py for fitting/conversion | `/mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
+| FlashAlign adapter symlink | `/srv/models/flashalign -> /srv/appdata/llama/flashalign` |
+| gguf-py for fitting/conversion | `/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
 | Aevonix tools clone | `/srv/appdata/flashalign-tools` (pinned `91ac473`) |
-| Build recipe | `/mnt/sata1/build/llama-cpp-build` |
+| Build recipe | `/srv/build/llama-cpp-build` |
 
 The `flashalign` symlink is required: `lora.path` resolves under
 `paths.models_dir`, so relative `flashalign/...` paths only work through that
 link. Recreate it if it is missing:
 
 ```sh
-ln -sfn /srv/appdata/llama/flashalign /mnt/sata1/models/flashalign
+ln -sfn /srv/appdata/llama/flashalign /srv/models/flashalign
 ```
 
 `llama config` canonicalizes the symlink and prints the real repo path. That is
@@ -179,8 +179,9 @@ a time.
 | `gemma4-e2b-aggressive.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu0 | base | Plain chat |
 | `gemma4-12b-balanced-mtp.yaml` | Gemma 4 12B Balanced + MTP | gpu0 | 8192 | MTP, `draft_max: 1` |
 | `gemma4-26b-a4b-balanced-mtp.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP, fit 768 |
+| `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 16384 | Dense chat |
 | `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 16384 | Dense chat |
-| `gemma4-meromero-31b.yaml` | G4 MeroMero 31B | gpu0,gpu1 14,9 | 16384 | Dense chat |
+| `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 16384 | Dense chat |
 | `gemma4-e2b-flashalign.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Default scale 0.5 |
 | `gemma4-e2b-flashalign-synthetic.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
 | `gemma4-e4b-flashalign.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5 |
@@ -205,7 +206,7 @@ Adding or removing a profile: update `example.yaml` and this inventory table.
 
 ### Add a model profile
 
-1. Confirm the GGUF is under `/mnt/sata1/models/org/file.gguf`.
+1. Confirm the GGUF is under `/srv/models/org/file.gguf`.
 2. Create `<purpose-or-model>.yaml` in the repo root. Include only overrides.
 3. Use `paths.model: org/file.gguf`, not an absolute path.
 4. Use the hardware table above for a sensible device and context.
@@ -226,7 +227,7 @@ Naming conventions currently in use:
 
 ### Model store layout
 
-- `/mnt/sata1/models/<publisher>/<file>.gguf`.
+- `/srv/models/<publisher>/<file>.gguf`.
 - Do not create a per-repo middle directory. Split GGUFs keep their
   `-00001-of-00002` names directly in the publisher directory.
 - `paths.model: org/file.gguf` is the convention. A nested
@@ -344,10 +345,10 @@ Same-quant pairs produce exact-zero deltas on unchanged layers; the fitter
 skips them. The 31B Q8/Q8 refit is the worked example.
 
 ```sh
-PYTHONPATH=/mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
+PYTHONPATH=/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
 python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
-  --stock /mnt/sata1/models/unsloth/gemma-4-31B-it-Q8_0.gguf \
-  --abliterated /mnt/sata1/models/mradermacher/gemma-4-31B-it-abliterated.Q8_0.gguf \
+  --stock /srv/models/unsloth/gemma-4-31B-it-Q8_0.gguf \
+  --abliterated /srv/models/mradermacher/gemma-4-31B-it-abliterated.Q8_0.gguf \
   --out flashalign/gemma4-31b-example-fit \
   --name gemma4-31b-example-fit \
   --model-id unsloth/gemma-4-31B-it-GGUF \
@@ -367,8 +368,8 @@ Convert with Aevonix's converter (external, AGPL, never vendored):
 python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
   --profile flashalign/gemma4-31b-example-fit \
   --output flashalign/gemma4-31b-example-fit/profile.gguf \
-  --gguf-python /mnt/sata1/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
-  --model /mnt/sata1/models/unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
+  --gguf-python /srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
+  --model /srv/models/unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 ```
 
 The converter validates orthonormality, finite values, ranks, hashes, and the
@@ -483,17 +484,17 @@ python3 flashalign/gemma4-e2b-abliterated-fit/probe.py \
 ### Download a model
 
 Use `hf download` or resumable curl. Keep the flat layout under
-`/mnt/sata1/models/unsloth/`, `mradermacher/`, etc. Verify size against the
+`/srv/models/unsloth/`, `mradermacher/`, etc. Verify size against the
 Hugging Face API. Never commit a download.
 
 ```sh
-hf download <org>/<repo> <file.gguf> --local-dir /mnt/sata1/models/<org>
+hf download <org>/<repo> <file.gguf> --local-dir /srv/models/<org>
 ```
 
 ### Disk and GPU
 
 ```sh
-df -h /mnt/sata1
+df -h /srv
 nvidia-smi
 ```
 
@@ -586,9 +587,9 @@ git rev-parse --show-object-format
 | Symptom | Cause / fix |
 | --- | --- |
 | `profile does not select a model` | `base.yaml` or `example.yaml` without a model. Use a runnable profile. |
-| Model not found | `paths.models_dir` wrong or path not flattened under `/mnt/sata1/models`. |
+| Model not found | `paths.models_dir` wrong or path not flattened under `/srv/models`. |
 | Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-apex-quality.yaml` and `uyu-2-28b.yaml` are affected. |
-| Adapter not found through `flashalign/...` | `/mnt/sata1/models/flashalign` symlink missing. Recreate it. |
+| Adapter not found through `flashalign/...` | `/srv/models/flashalign` symlink missing. Recreate it. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
 | Context shorter than configured | `engine.parallel` > 1 divides the window. Keep 1. |
@@ -604,7 +605,7 @@ git rev-parse --show-object-format
 
 ### Downloaded Qwen models awaiting profiles (2026-12-13)
 
-These are stock Unsloth GGUFs under `/mnt/sata1/models/unsloth/`. They are not
+These are stock Unsloth GGUFs under `/srv/models/unsloth/`. They are not
 wired into profiles yet.
 
 | File | Size | Notes |
@@ -636,7 +637,7 @@ Suggested next work:
 
 - All profiles resolve except `qwen3.6-35b-a3b-apex-quality.yaml` and
   `uyu-2-28b.yaml`. Their model directories (`sc117/` and `mente-ai/`)
-  disappeared from `/mnt/sata1/models` on 2026-12-13. Restore the GGUFs or
+  disappeared from `/srv/models` on 2026-12-13. Restore the GGUFs or
   retire those profiles; do not claim a clean all-profile validation until
   then.
 - FlashAlign adapters are tracked, licensed, and swept; default 0.5.

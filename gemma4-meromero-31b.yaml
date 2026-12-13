@@ -1,5 +1,5 @@
 paths:
-  model: zerofata/G4-MeroMero-31B-Q4_K_M.gguf
+  model: zerofata/G4-MeroMero-v2-31B-Q4_K_M.gguf
 
 compute:
   device: gpu0,gpu1

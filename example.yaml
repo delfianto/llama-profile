@@ -8,9 +8,9 @@
 # Machine defaults live in base.yaml beside this file and are discovered
 # automatically by every model profile in this directory. Active profiles:
 #
-#   comfyui-assistant.yaml                  gemma4-e2b-flashalign.yaml
-#   comfyui-captioner-12b.yaml              gemma4-e2b-flashalign-synthetic.yaml
-#   comfyui-captioner-26b-a4b.yaml          gemma4-e4b-flashalign.yaml
+#   comfyui-assistant.yaml                  gemma4-e2b-flashalign-synthetic.yaml
+#   comfyui-captioner-12b.yaml              gemma4-e4b-flashalign.yaml
+#   comfyui-captioner-26b-a4b.yaml          gemma4-lunelight-31b.yaml
 #   comfyui-captioner-e2b.yaml              gemma4-meromero-26b-a4b.yaml
 #   comfyui-captioner-e4b.yaml              gemma4-meromero-31b.yaml
 #   gemma4-12b-balanced-mtp.yaml            qwen3.6-35b-a3b-apex-quality.yaml
@@ -19,6 +19,7 @@
 #   gemma4-26b-a4b-flashalign.yaml          thedrummer-rocinante-x-12b.yaml
 #   gemma4-31b-flashalign.yaml              thedrummer-skyfall-31b.yaml
 #   gemma4-e2b-aggressive.yaml              uyu-2-28b.yaml
+#   gemma4-e2b-flashalign.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
@@ -34,7 +35,7 @@
 #   CUDA0: RTX 4080, 16 GiB VRAM; also used by the desktop/applications.
 #   CUDA1: RTX 3060, 12 GiB VRAM.
 #   NVIDIA topology: PHB, traffic traverses the PCIe host bridge; no NVLink.
-#   Storage root: /mnt/sata1/models (also reachable as /srv/appdata/llama).
+#   Storage root: /srv/models (profiles live at /srv/appdata/llama).
 #   Backends: CUDA and Vulkan. Select one interface per physical card; CUDA0 and
 #   Vulkan0 on the same GPU are not extra memory.
 #
@@ -62,7 +63,7 @@
 #
 # paths:
 #   bin_dir: /usr/bin             # llama-server / llama-cli directory
-#   models_dir: /mnt/sata1/models # GGUF root
+#   models_dir: /srv/models       # GGUF root
 #   model: org/file.gguf          # preferred model selector
 #   model_dir: /abs/dir           # legacy: requires model_file
 #   model_file: file.gguf         # legacy: filename only

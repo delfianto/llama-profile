@@ -27,7 +27,7 @@ LICENSE
 ```
 
 ```text
-/mnt/sata1/models/            model root (paths.models_dir)
+/srv/models/            model root (paths.models_dir)
   org/model-*.gguf            weights
   org/mmproj-*.gguf           multimodal projectors
   org/mtp-*.gguf              speculative / MTP heads
@@ -122,7 +122,7 @@ else inherits it and overrides individual keys.
 ```yaml
 paths:
   bin_dir: /usr/bin
-  models_dir: /mnt/sata1/models
+  models_dir: /srv/models
 
 compute:
   device: gpu0
@@ -155,7 +155,7 @@ sampling:
 | Key | Set to | Runtime effect |
 | --- | --- | --- |
 | `paths.bin_dir` | `/usr/bin` | Directory holding `llama-server` / `llama-cli`. The wrapper resolves the engine here before anything else. |
-| `paths.models_dir` | `/mnt/sata1/models` | Root for every model, projector, draft head, and adapter path. Relative paths in profiles hang off it. |
+| `paths.models_dir` | `/srv/models` | Root for every model, projector, draft head, and adapter path. Relative paths in profiles hang off it. |
 | `compute.device` | `gpu0` | Default card. `gpuN` maps to `CUDAN` when the CUDA backend is installed; `cpu` disables offload. One interface per physical card — CUDA0 and Vulkan0 on the same GPU are not extra memory. |
 | `compute.gpu_layers` | `999` | Layers offloaded to the GPU. `999` means "all"; a fixed number is emitted as `-ngl N`, `auto` as `--gpu-layers auto` and lets the engine size the offload. |
 | `compute.flash_attention` | `true` | Emits `-fa on`. Flash attention lowers attention memory; keep on unless the backend or model misbehaves. |
@@ -360,7 +360,7 @@ flashalign/
 pointer to the tracked directory:
 
 ```sh
-ln -sfn /srv/appdata/llama/flashalign /mnt/sata1/models/flashalign
+ln -sfn /srv/appdata/llama/flashalign /srv/models/flashalign
 ```
 
 Every profile then uses the ordinary relative path
@@ -425,7 +425,7 @@ RAM        ~60 GiB usable; other applications move this number
 GPU0       RTX 4080, 16 GiB — also drives the desktop
 GPU1       RTX 3060, 12 GiB
 Topology   PCIe host bridge (PHB), no NVLink; cross-card traffic is not free
-Storage    /mnt/sata1/models, with this repo at /srv/appdata/llama
+Storage    /srv/models, with this repo at /srv/appdata/llama
 Backends   CUDA (preferred) and Vulkan
 ```
 
@@ -467,11 +467,11 @@ llama config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml --args
 `llama config ... --args` on the 26B A4B profile prints:
 
 ```text
-/usr/bin/llama-server -m /mnt/sata1/models/hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf \
+/usr/bin/llama-server -m /srv/models/hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf \
   -c 16384 -b 1024 -t 16 --gpu-layers auto --device CUDA0,CUDA1 --tensor-split 14,9 -fa on \
   --load-mode mmap+mlock --split-mode layer --ubatch-size 256 --threads-batch 16 \
   --cache-type-k q4_0 --cache-type-v q4_0 --parallel 1 --jinja --fit on --fit-target 768 \
-  --spec-type draft-mtp --model-draft /mnt/sata1/models/hauhaucs/mtp-gemma-4-26B-A4B-it.gguf \
+  --spec-type draft-mtp --model-draft /srv/models/hauhaucs/mtp-gemma-4-26B-A4B-it.gguf \
   --spec-draft-n-max 1 --spec-draft-p-min 0 --spec-draft-type-k q4_0 --spec-draft-type-v q4_0 \
   --temp 0.6 --top-k 64 --repeat-penalty 1.1 --top-p 0.9 --min-p 0.05
 ```

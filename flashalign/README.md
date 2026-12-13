@@ -46,7 +46,7 @@ hidden 5120).
 
 ## Downloaded stock model
 
-`/mnt/sata1/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, 3184496736 bytes,
+`/srv/models/unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf`, 3184496736 bytes,
 sha256 `b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32`.
 
 The E4B, 12B, 26B-A4B, and 31B runners use the matching Unsloth UD-Q4_K_XL
@@ -56,7 +56,7 @@ Command:
 
 ```sh
 hfdl unsloth/gemma-4-E2B-it-GGUF -i "UD-Q4_K_XL" --repo-dir \
-  -o /mnt/sata1/models -y
+  -o /srv/models -y
 ```
 
 ## Profiles
@@ -110,8 +110,8 @@ fallback, but it adds a high-rank residual.
 ```sh
 PYTHONPATH=/path/to/llama.cpp/gguf-py python3 \
   flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
-  --stock /mnt/sata1/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf \
-  --abliterated /mnt/sata1/models/mradermacher/gemma-4-E4B-it-abliterated.Q8_0.gguf \
+  --stock /srv/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf \
+  --abliterated /srv/models/mradermacher/gemma-4-E4B-it-abliterated.Q8_0.gguf \
   --out flashalign/gemma4-e4b-abliterated-fit \
   --name gemma4-e4b-abliterated-fit \
   --model-id unsloth/gemma-4-E4B-it-GGUF \
@@ -135,7 +135,7 @@ python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
   --profile flashalign/gemma4-e4b-abliterated-fit \
   --output flashalign/gemma4-e4b-abliterated-fit/profile.gguf \
   --gguf-python /path/to/llama.cpp/gguf-py \
-  --model /mnt/sata1/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
+  --model /srv/models/unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
 ```
 
 For 26B-A4B, skip the fit and convert Aevonix's starter profile:
@@ -145,7 +145,7 @@ python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
   --profile /srv/appdata/flashalign-tools/profiles/gemma4-26b-a4b-v1 \
   --output flashalign/gemma4-26b-a4b-v1/profile.gguf \
   --gguf-python /path/to/llama.cpp/gguf-py \
-  --model /mnt/sata1/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+  --model /srv/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
 ```
 
 26B-A4B has shared `ffn_down` tensors plus grouped expert tensors. The local
@@ -199,7 +199,7 @@ repository's code is MIT.
 - `../gemma4-31b-flashalign.yaml` loads the local 31B fit at 0.5.
 
 All six profiles reference the tracked adapters through `models_dir`:
-`/mnt/sata1/models/flashalign` is a symlink to this directory, so the relative
+`/srv/models/flashalign` is a symlink to this directory, so the relative
 `flashalign/...` paths resolve here. Recreate the link if the repository or
 the model root moves.
 
