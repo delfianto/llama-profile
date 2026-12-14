@@ -1,3 +1,5 @@
+# RP tuning: ZeroFata card (temp 0.8-1.0, min_p 0.05; 0.9 avoids hot-swipe drift)
+# + Gemma 4 top_k 64; repeat_penalty off + DRY 0.8; q8_0 KV for global layers.
 paths:
   model: zerofata/G4-MeroMero-v2-31B-Q4_K_M.gguf
 
@@ -7,14 +9,24 @@ compute:
   tensor_split: 14,9
 
 inference:
-  context_size: 16384
   batch_size: 1024
 
 sampling:
-  temperature: 0.8
+  temperature: 0.9
+  top_k: 64
+  repeat_penalty: 1.0
 
 engine:
   split_mode: layer
   ubatch_size: 256
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  cache_ram: 2048
   fit: true
-  fit_target: 768
+  fit_target: 1024
+
+extra_args:
+  - --dry-multiplier
+  - "0.8"
+  - --dry-penalty-last-n
+  - "1024"
