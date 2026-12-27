@@ -288,12 +288,14 @@ LoRA finetune. It subtracts a fitted rank-`r` output projection at
 y' = y - request_scale * site_strength * (y @ Q.T) @ Q
 ```
 
-`Q` is `[rank, hidden]`, orthonormal, FP32. The llama.cpp adapter supports
-`gemma4` and dense `qwen35` (`token_embd`, `attn_output`, `ssm_out`,
-`ffn_down`); rank is capped at 128. The adapter is tied to the model's hidden
-width and tensor shapes. Upstream `91ac473` added a separate pinned SGLang
-`qwen4exp` backend for `Qwen/Qwen3.8-Flash-Next-FP8`; llama.cpp still rejects
-`qwen4exp` and `qwen35moe`.
+`Q` is `[rank, hidden]`, orthonormal, FP32. The local CalicoAlign llama.cpp
+patch supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
+`qwen4exp`; rank is capped at 128. Dense architectures use `attn_output` and
+`ffn_down`; Qwen hybrids add `token_embd`/`ssm_out`; MoE layouts add shared-expert
+`ffn_down_shexp` (and `qwen4exp` adds `ple_value`). Routed 3D expert tensors
+remain outside the per-site adapter. The adapter is tied to the model's hidden
+width and tensor shapes. Rebuild/install `llama.cpp-build` to activate the
+newer sites in the installed engine.
 
 ### Tracked adapters
 
@@ -362,11 +364,12 @@ uv run --project /srv/appdata/calico-align calico-fit-profile \
   --sites attn_output,ffn_down
 ```
 
-- The fitter auto-detects `gemma4` and `qwen35`. For `qwen35`, `--sites` can
-  include `token_embd`, `attn_output`, `ssm_out`, and `ffn_down`; the embedding
-  delta is transposed into hidden output space.
-- `--list-sites --stock <model.gguf>` inspects any architecture without
-  fitting, including the inspect-only `qwen4exp` and `qwen35moe` layouts.
+- The fitter is maintained in `calico-align` and maps `gemma4`, `llama`,
+  `muse-glimmer`, `qwen35`, `qwen35moe` and `qwen4exp` 2D sites. For `qwen35`,
+  `--sites` can include `token_embd`, `attn_output`, `ssm_out`, and
+  `ffn_down`; the embedding delta is transposed into hidden output space.
+- `--list-sites --stock <model.gguf>` reports usable 2D sites for any mapped
+  architecture, including the MoE shared-expert layers.
 - `--sites` restricts to representable site kinds.
 - `--min-captured` defaults to 0.05. Raise it if the fit includes weak sites.
 - The script writes `profile.json`, `profile.safetensors`, `sha256.json`, and
@@ -419,10 +422,10 @@ points:
 - If the edit is full-rank or targets tensors this runtime cannot express,
   use a real LoRA/merge instead of forcing a FlashAlign fit.
 - Qwen3.8-27B (`qwen35`) is the easiest next fit: runtime, converter, and
-  fitter all support its 129 sites. Qwen4-35B-A3B (`qwen4exp`, hidden 2048) is
-  inspect-only; local support needs runtime/converter site extensions for
-  `ssm_out` and shared-expert `ffn_down_shexp`, and routed experts remain
-  unrepresentable. See `/srv/appdata/calico-align/docs/refit.md`.
+  fitter support its 129 sites. Qwen4-35B-A3B (`qwen4exp`) and Ornith
+  (`qwen35moe`) are wired for 2D attention/shared-MLP/PLE sites; routed 3D
+  experts remain unrepresentable without a combined-MLP graph hook. See
+  `/srv/appdata/calico-align/docs/refit.md`.
 
 ## 10. Runbook
 
@@ -641,9 +644,11 @@ wired into profiles yet.
 | `Qwen4-35B-A3B-mmproj-F16.gguf` | 0.90 GB | vision projector |
 
 The Qwen4 quant is 35.18 GB total, more than the 28 GB of VRAM. Treat memory
-placement and Engram offload as unverified until a real load test. FlashAlign
-accepts `qwen35` but rejects `qwen4exp`, so do not wire a FlashAlign adapter to
-Qwen4. Upstream `91ac473` has an SGLang `qwen4exp` backend, but it is pinned to
+placement and Engram offload as unverified until a real load test. The local
+CalicoAlign patch/converter now wires `qwen4exp` for attention, shared-expert
+and PLE 2D sites; routed 3D experts remain outside the per-site adapter. A
+rebuilt and installed `llama.cpp-build` package is required before using it.
+Upstream `91ac473` has an SGLang `qwen4exp` backend, but it is pinned to
 `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, two 95 GiB
 GPUs), not this local Qwen4-35B-A3B GGUF.
 
@@ -657,9 +662,9 @@ Suggested next work:
   with the now-generalized fitter. No Qwen adapter is tracked yet.
 - Test Qwen4 memory placement before creating a profile. If it does not fit,
   use CPU/Engram offload or a smaller quant; do not pretend the Q4_K_M fits.
-- Qwen4-35B-A3B FlashAlign needs a local patch/converter extension (`qwen4exp`
-  allow-list, `.ssm_out.weight`, `.ffn_down_shexp.weight`); `--list-sites`
-  already shows its 82 usable 2D sites. Routed experts remain unrepresentable.
+- Qwen4-35B-A3B and Ornith FlashAlign are wired for their 2D
+  attention/shared-expert/PLE sites and ready for fit/sweep; routed 3D experts
+  remain partial until a combined-MLP graph hook is added.
 - Free space is large (~1.1 TB on /srv on 2026-12-27). Check again before a
   35 GB Qwen4 edited-GGUF download.
 
@@ -680,10 +685,9 @@ Suggested next work:
   Q4_K_XL model is experimental. Probe before trusting it for dataset work.
 - The 31B Q/K/V edit remains unrepresentable. The 58-site O+down fit is a
   behavioural approximation. Do not describe it as checkpoint equivalence.
-- A Qwen3.8 FlashAlign path exists in the patched runtime (`qwen35`), and the
-  fitter now maps its 129 sites; no Qwen adapter is wired in this repo yet.
-  Qwen4-35B-A3B (`qwen4exp`) remains inspect-only until the local patch and
-  converter are extended.
+- Qwen3.8 (`qwen35`) has 129 mapped sites; `qwen35moe`, `qwen4exp`, `llama`
+  and `muse-glimmer` are wired in CalicoAlign's converter/fitter and local
+  llama.cpp patch. No CLI runner adapters for these families are tracked yet.
 - The build recipe's licensing is documented in its own repo; keep it that way.
 - Disk is finite. Check free space before pulling another Q8 or BF16 model.
 

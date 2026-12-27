@@ -330,7 +330,8 @@ construction and from prompt-cache comparisons, so one server can serve stock
 and aligned requests without cache contamination. The patch is
 [`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)
 in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
-currently supports `gemma4` and `qwen35` models.
+supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
+`qwen4exp` 2D projection sites (routed MoE experts remain partial).
 
 The adapter bundles are small (roughly 0.5–2 MB), so they are tracked in the
 AGPL sibling repository [calico-align](https://github.com/delfianto/calico-align)
@@ -387,12 +388,11 @@ redone Q8_0-vs-Q8_0: zero-delta sites are skipped, leaving 29 layers × 2
 projection sites at 0.809 captured. Its Q/K/V edits remain unrepresentable, but
 the attention-output plus MLP-down fit carries the behavior.
 
-The local fitter in `calico-align` auto-detects `gemma4` and dense `qwen35`,
-and its `--list-sites` mode inspects other GGUF layouts such as `qwen4exp` and
-`qwen35moe` without fitting. Qwen3.8-27B (`qwen35`, 129 sites) is ready to fit
-or to convert from Aevonix's `qwen38-27b-v1` starter; Qwen4-35B-A3B (`qwen4exp`)
-still needs a local runtime/converter site extension. Details and candidate
-models are in
+The local fitter in `calico-align` maps `gemma4`, `llama`, `muse-glimmer`,
+`qwen35`, `qwen35moe` and `qwen4exp` 2D sites. Qwen3.8-27B (`qwen35`, 129
+sites) is ready to fit or to convert from Aevonix's `qwen38-27b-v1` starter;
+Qwen4-35B-A3B and Ornith (`qwen35moe`) are wired for attention/shared-expert/PLE
+sites but still need fitting and sweeps. Details and candidate models are in
 [calico-align docs/refit.md](https://github.com/delfianto/calico-align/blob/main/docs/refit.md).
 
 Requests without a `lora` field use the profile default. Override per request:
