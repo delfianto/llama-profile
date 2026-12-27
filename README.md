@@ -22,9 +22,12 @@ example.yaml                         full commented schema; loads as an empty pr
 prompts/                             shared system prompts
   lora-captioner.md                  LoRA dataset caption schema
   prompt-assistant.md                ComfyUI prompt assistant
-flashalign/                          tracked FlashAlign adapters and notes
 LICENSE
 ```
+
+FlashAlign adapter artifacts and tooling live in the sibling AGPL
+[calico-align](https://github.com/delfianto/calico-align) repository; the
+`flashalign/...` adapter paths here resolve through the model-root symlink.
 
 ```text
 /srv/models/            model root (paths.models_dir)
@@ -329,22 +332,22 @@ and aligned requests without cache contamination. The patch is
 in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
 currently supports `gemma4` and `qwen35` models.
 
-The adapter bundles are small (roughly 0.5–2 MB), so they are tracked here
-instead of in the model store:
+The adapter bundles are small (roughly 0.5–2 MB), so they are tracked in the
+AGPL sibling repository [calico-align](https://github.com/delfianto/calico-align)
+under `artifacts/` instead of in the model store:
 
 ```text
-flashalign/
-  README.md                       fit method, probe results, cache and hot-load notes
-  REFIT.md                        publisher tooling, refit methods, licence notes
-  NOTICE.md                       profile source and licence notices
-  LICENSE-APACHE-2.0              licence text for the profile data
-  gemma4-e2b/                     fitted E2B adapter used by the canonical runner
-  gemma4-e2b-synthetic/           random rank-1 fixture for scale/cache tests
-  gemma4-e2b-abliterated-fit/     fit scripts and source of the canonical adapter
-  gemma4-e4b-abliterated-fit/     local rank-1 E4B fit
-  gemma4-12b-abliterated-fit/     local rank-1 12B fit
-  gemma4-26b-a4b-v1/              Aevonix 26B-A4B starter profile
-  gemma4-31b-samequant-fit/       Q8-vs-Q8 31B fit, 58 sites
+calico-align/
+  artifacts/
+    gemma4-e2b/                   fitted E2B adapter used by the canonical runner
+    gemma4-e2b-synthetic/         random rank-1 fixture for scale/cache tests
+    gemma4-e2b-abliterated-fit/   E2B source fit and q4stock profile
+    gemma4-e4b-abliterated-fit/   local rank-1 E4B fit
+    gemma4-12b-abliterated-fit/   local rank-1 12B fit
+    gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter profile
+    gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
+  src/calico_align/               converter, fitter, probe, synthetic, scale test
+  docs/                           profiles.md, refit.md, profile-notices.md
 ```
 
 | Profile | Adapter | Default scale |
@@ -360,7 +363,7 @@ flashalign/
 pointer to the tracked directory:
 
 ```sh
-ln -sfn /srv/appdata/llama/flashalign /srv/models/flashalign
+ln -sfn /srv/appdata/calico-align/artifacts /srv/models/flashalign
 ```
 
 Every profile then uses the ordinary relative path
@@ -384,12 +387,13 @@ redone Q8_0-vs-Q8_0: zero-delta sites are skipped, leaving 29 layers × 2
 projection sites at 0.809 captured. Its Q/K/V edits remain unrepresentable, but
 the attention-output plus MLP-down fit carries the behavior.
 
-The local fitter auto-detects `gemma4` and dense `qwen35`, and its
-`--list-sites` mode inspects other GGUF layouts such as `qwen4exp` and
+The local fitter in `calico-align` auto-detects `gemma4` and dense `qwen35`,
+and its `--list-sites` mode inspects other GGUF layouts such as `qwen4exp` and
 `qwen35moe` without fitting. Qwen3.8-27B (`qwen35`, 129 sites) is ready to fit
 or to convert from Aevonix's `qwen38-27b-v1` starter; Qwen4-35B-A3B (`qwen4exp`)
 still needs a local runtime/converter site extension. Details and candidate
-models are in [`flashalign/REFIT.md`](flashalign/REFIT.md).
+models are in
+[calico-align docs/refit.md](https://github.com/delfianto/calico-align/blob/main/docs/refit.md).
 
 Requests without a `lora` field use the profile default. Override per request:
 
@@ -412,13 +416,17 @@ tokens:
 
 0.5 is the usable default across all four. The same-quant 31B refit removed its
 earlier 0.7+ collapse; 12B and 26B still degrade at 1.0, and E4B gets more
-verbose. See [`flashalign/README.md`](flashalign/README.md) for the fit method,
-scale probe, cache isolation checks, and the internal hot-load lifecycle.
+verbose. See
+[calico-align docs/profiles.md](https://github.com/delfianto/calico-align/blob/main/docs/profiles.md)
+for the fit method, scale probe, cache isolation checks, and the internal
+hot-load lifecycle.
 
 Refitting research and the publisher-tooling survey are in
-[`flashalign/REFIT.md`](flashalign/REFIT.md); profile and licence notices are in
-[`flashalign/NOTICE.md`](flashalign/NOTICE.md). The FlashAlign runtime itself is
-AGPL-3.0-only; the converter is not vendored in this MIT repository.
+[calico-align docs/refit.md](https://github.com/delfianto/calico-align/blob/main/docs/refit.md);
+profile and licence notices are in
+[calico-align docs/profile-notices.md](https://github.com/delfianto/calico-align/blob/main/docs/profile-notices.md).
+The FlashAlign runtime, CalicoAlign tooling, and adapter artifacts are
+AGPL-3.0-only and are not vendored in this MIT repository.
 
 ## Example: this machine
 

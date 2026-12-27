@@ -15,10 +15,11 @@ This is a **runtime profile store**, not a model repository.
   projectors, LoRA/FlashAlign adapters, servers and ports.
 - It stores the shared system prompts used by the ComfyUI prompt and
   captioning services.
-- It stores the small FlashAlign adapters (a few MB) and their source
-  manifests, because they are versioned configuration data, not model weights.
-- It does **not** store base model GGUFs, vision projectors, MTP heads, or
-  llama.cpp binaries. Those live under `/srv/models` and `/usr/bin`.
+- It does **not** store FlashAlign adapter code/artifacts, base model GGUFs,
+  vision projectors, MTP heads, or llama.cpp binaries. Those live in
+  `/srv/appdata/calico-align`, under `/srv/models`, and in `/usr/bin`. The
+  runner profiles still reference adapters through the `flashalign/...`
+  symlink.
 
 The repository is public: <https://github.com/delfianto/llama-profile>.
 The code is MIT. Profile artifacts and third-party material have separate
@@ -28,28 +29,32 @@ The build recipe for the patched engine is a separate repository:
 <https://github.com/delfianto/llama.cpp-build>, checked out locally at
 `/srv/build/llama-cpp-build`. It contains the FlashAlign AGPL patch.
 
+The FlashAlign-compatible tooling, fitter, and small adapter artifacts live in
+another AGPL repository: <https://github.com/delfianto/calico-align>, checked
+out locally at `/srv/appdata/calico-align`.
+
 ## 2. Agent contract
 
 Follow these rules unless the operator explicitly asks otherwise.
 
-1. **Never commit model weights.** `*.gguf` is ignored globally. The only
-   exception is `flashalign/**/*.gguf` for the small adapter containers. Do not
-   add a broader `!*.gguf` rule.
+1. **Never commit model weights.** `*.gguf` is ignored globally here. Small
+   adapter containers live in `calico-align/artifacts/`, not this repo.
 2. **Validate before committing.** Run `llama config <profile> --args` for every
    changed profile. The command must succeed and show the expected model,
    devices, and `lora` path.
 3. **Keep FlashAlign adapters model-specific.** A profile's hidden width and
    site shapes must match the target model. Do not point a profile at an
    adapter fitted for another size.
-4. **Do not vendor AGPL code.** `profile_gguf.py` and other Aevonix software
-   are AGPL-3.0-only. Run them from `/srv/appdata/flashalign`, not from
-   this MIT repository.
-5. **Preserve source and licence notices.** New profiles derived from model
-   weights need a source record and the applicable model terms. See
-   `flashalign/NOTICE.md`.
+4. **Do not vendor AGPL code.** `profile_gguf.py`, the fitter, and other
+   FlashAlign-derived tooling are maintained in `/srv/appdata/calico-align`,
+   not this MIT repository.
+5. **Preserve source and licence notices.** New adapter profiles derived from
+   model weights need a source record and the applicable model terms. See
+   `/srv/appdata/calico-align/docs/profile-notices.md`.
 6. **Use `git mv` for renames** and update every reference: `example.yaml`,
-   `AGENTS.md`, `README.md`, `flashalign/README.md`, `flashalign/REFIT.md`, the
-   relevant runner profile, and any system prompt path.
+   `AGENTS.md`, `README.md`, the relevant runner profile, any system prompt
+   path, and the CalicoAlign docs under `/srv/appdata/calico-align/docs/` when
+   an adapter or fitter changes.
 7. **Do not rewrite history or force-push.** Work on `main`, commit, push.
 8. **Ask before large downloads or refits.** Current free space changes; a
    same-quant 31B refit needed a 33 GB stock Q8 file. Check `df -h` first.
@@ -75,9 +80,9 @@ Follow these rules unless the operator explicitly asks otherwise.
 | Default chat proxy | `127.0.0.1:8080` |
 | Vision services | `127.0.0.1:8091` |
 | ComfyUI prompt service | `127.0.0.1:8093` |
-| FlashAlign adapter symlink | `/srv/models/flashalign -> /srv/appdata/llama/flashalign` |
+| FlashAlign adapter symlink | `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts` |
 | gguf-py for fitting/conversion | `/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
-| Aevonix tools clone | `/srv/appdata/flashalign` (pinned `91ac473`) |
+| CalicoAlign code/artifacts (AGPL) | `/srv/appdata/calico-align` |
 | Build recipe | `/srv/build/llama-cpp-build` |
 
 The `flashalign` symlink is required: `lora.path` resolves under
@@ -85,7 +90,7 @@ The `flashalign` symlink is required: `lora.path` resolves under
 link. Recreate it if it is missing:
 
 ```sh
-ln -sfn /srv/appdata/llama/flashalign /srv/models/flashalign
+ln -sfn /srv/appdata/calico-align/artifacts /srv/models/flashalign
 ```
 
 `llama config` canonicalizes the symlink and prints the real repo path. That is
@@ -100,23 +105,14 @@ example.yaml                      commented schema; `extends: []`, not runnable
 prompts/
   lora-captioner.md               shared LoRA dataset caption prompt
   prompt-assistant.md             ComfyUI prompt-assistant prompt
-flashalign/
-  README.md                       fit method, E2B probe results, lifecycle notes
-  REFIT.md                        publisher tooling, refit methods, licence notes
-  NOTICE.md                       per-profile source and licence map
-  LICENSE-APACHE-2.0              Apache text for profile data
-  gemma4-e2b/                     fitted E2B adapter used by the canonical runner
-  gemma4-e2b-synthetic/           synthetic rank-1 fixture
-  gemma4-e2b-abliterated-fit/     fitter, probe, and the E2B source fit
-  gemma4-e4b-abliterated-fit/     local E4B fit (34 sites, Q4 vs Q8)
-  gemma4-12b-abliterated-fit/     local 12B fit (12 sites, Q4 vs Q8)
-  gemma4-26b-a4b-v1/              Aevonix 26B-A4B starter (50 sites)
-  gemma4-31b-samequant-fit/       Q8-vs-Q8 31B fit (58 sites)
-tools/
-  sweep-model.sh                  standard FlashAlign scale sweep
 LICENSE                           MIT for this repository's code
 README.md                         user-facing technical reference
 ```
+
+The companion `/srv/appdata/calico-align` repository holds the FlashAlign code
+and artifacts previously stored in `flashalign/`: `artifacts/` (adapter bundles),
+`src/calico_align/` (converter/fitter/probe/synthetic/scale tooling), `scripts/`
+(sweep helper), `docs/` (profiles, refit, notices), and its own `licenses/`.
 
 `example.yaml` lists the active profiles. Keep that list in sync when adding or
 removing a profile. The README intentionally does not contain a per-profile
@@ -223,7 +219,8 @@ Naming conventions currently in use:
 - `thedrummer-*` — TheDrummer finetunes.
 - `gemma4-*` — Gemma 4 chat and FlashAlign runners.
 - `qwen*` — Qwen runners.
-- `flashalign/gemma4-*-fit/` — local fitted adapters.
+- `calico-align/artifacts/gemma4-*-fit/` — local fitted adapters; runner YAML
+  still refers to them as `flashalign/gemma4-*-fit/profile.gguf` via the symlink.
 - `prompts/lora-captioner.md`, `prompts/prompt-assistant.md` — purpose-first
   prompt names.
 
@@ -240,8 +237,9 @@ Naming conventions currently in use:
 ### Rename a profile
 
 1. `git mv old.yaml new.yaml`.
-2. Update `example.yaml`, this file, `README.md`, `flashalign/README.md`,
-   `flashalign/REFIT.md`, and any runner that references it.
+2. Update `example.yaml`, this file, `README.md`, the CalicoAlign docs under
+   `/srv/appdata/calico-align/docs/` if an adapter or fitter reference moves,
+   and any runner that references it.
 3. Update any `prompt.system_file` or `lora.path` if the move affects a
    relative path.
 4. `llama config new.yaml --args`.
@@ -301,12 +299,15 @@ width and tensor shapes. Upstream `91ac473` added a separate pinned SGLang
 
 | Directory | Model | Hidden | Sites | Captured mean | Default |
 | --- | --- | ---: | ---: | ---: | ---: |
-| `flashalign/gemma4-e2b/` | Stock Unsloth E2B | 1536 | 48 (24×2) | high, fitted E2B | 0.5 |
-| `flashalign/gemma4-e2b-synthetic/` | Fixture | 1536 | all E2B sites | n/a | 0.0 |
-| `flashalign/gemma4-e4b-abliterated-fit/` | Stock Unsloth E4B | 2560 | 34 (17×2) | 0.081 | 0.5 |
-| `flashalign/gemma4-12b-abliterated-fit/` | Stock Unsloth 12B | 3840 | 12 (6×2) | 0.025 | 0.5 |
-| `flashalign/gemma4-26b-a4b-v1/` | Stock Unsloth 26B-A4B | 2816 | 50 (25×2) | Aevonix starter | 0.5 |
-| `flashalign/gemma4-31b-samequant-fit/` | Stock Unsloth 31B | 5376 | 58 (29×2) | 0.809 | 0.5 |
+| `calico-align/artifacts/gemma4-e2b/` | Stock Unsloth E2B | 1536 | 48 (24×2) | high, fitted E2B | 0.5 |
+| `calico-align/artifacts/gemma4-e2b-synthetic/` | Fixture | 1536 | all E2B sites | n/a | 0.0 |
+| `calico-align/artifacts/gemma4-e4b-abliterated-fit/` | Stock Unsloth E4B | 2560 | 34 (17×2) | 0.081 | 0.5 |
+| `calico-align/artifacts/gemma4-12b-abliterated-fit/` | Stock Unsloth 12B | 3840 | 12 (6×2) | 0.025 | 0.5 |
+| `calico-align/artifacts/gemma4-26b-a4b-v1/` | Stock Unsloth 26B-A4B | 2816 | 50 (25×2) | Aevonix starter | 0.5 |
+| `calico-align/artifacts/gemma4-31b-samequant-fit/` | Stock Unsloth 31B | 5376 | 58 (29×2) | 0.809 | 0.5 |
+
+Runner YAML paths still use `flashalign/<name>/profile.gguf`; that resolves
+through `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`.
 
 Selected sites are intentional:
 
@@ -351,10 +352,10 @@ skips them. The 31B Q8/Q8 refit is the worked example.
 
 ```sh
 PYTHONPATH=/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
-python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
+uv run --project /srv/appdata/calico-align calico-fit-profile \
   --stock /srv/models/unsloth/gemma-4-31B-it-Q8_0.gguf \
   --abliterated /srv/models/mradermacher/gemma-4-31B-it-abliterated.Q8_0.gguf \
-  --out flashalign/gemma4-31b-example-fit \
+  --out /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit \
   --name gemma4-31b-example-fit \
   --model-id unsloth/gemma-4-31B-it-GGUF \
   --revision <stock-sha> \
@@ -372,12 +373,12 @@ python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
   prints captured/scale statistics. A high captured mean on selected sites is
   necessary but not sufficient; always sweep behavior.
 
-Convert with Aevonix's converter (external, AGPL, never vendored):
+Convert with CalicoAlign's converter (AGPL, separate repository):
 
 ```sh
-python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
-  --profile flashalign/gemma4-31b-example-fit \
-  --output flashalign/gemma4-31b-example-fit/profile.gguf \
+uv run --project /srv/appdata/calico-align calico-align \
+  --profile /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit \
+  --output /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit/profile.gguf \
   --gguf-python /srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
   --model /srv/models/unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 ```
@@ -390,24 +391,28 @@ Then:
 1. Point a runner profile's `lora.path` at
    `flashalign/<fit>/profile.gguf`.
 2. Keep `scale: 0.5` unless a sweep justifies another default.
-3. Run `tools/sweep-model.sh <profile>.yaml /tmp/opencode/sweep-<name>.json`.
-4. Update `README.md`, `flashalign/README.md`, `REFIT.md`, and `NOTICE.md`
-   with the fit numbers, sources, and licences.
-5. Commit the small adapter directory with the runner profile.
+3. Run `/srv/appdata/calico-align/scripts/sweep-model.sh <profile>.yaml /tmp/opencode/sweep-<name>.json`
+   from this repository's directory.
+4. Update `calico-align/docs/profiles.md`, `docs/refit.md`,
+   `docs/profile-notices.md`, and this repo's README with the fit numbers,
+   sources, and licences.
+5. Commit the small adapter directory in `calico-align` with the runner profile
+   change here.
 
 The symlink makes `flashalign/<fit>/profile.gguf` resolve under the model root.
 If the repo or model root moves, recreate the link.
 
 ### Refit research and publisher tooling
 
-`flashalign/REFIT.md` contains the detailed survey. Key points:
+`/srv/appdata/calico-align/docs/refit.md` contains the detailed survey. Key
+points:
 
 - Aevonix does not publish a fitter. It publishes a converter, an artifact
   inspector, a behavioural evaluation harness, lifecycle tools, profile sets,
   a native DeepSeek low-rank format, a pinned SGLang Qwen4Exp backend, and a
   profile request issue form.
 - The inspector checks artifacts, not behavior. The evaluation harness uses
-  Aevonix's paired protocol; this repo's `probe.py` is a lightweight
+  Aevonix's paired protocol; CalicoAlign's `calico-probe` is a lightweight
   four-prompt substitute.
 - Same-quant fitting fixed the 31B result. Rank-r is not a general cure for
   high-rank deltas or quantisation noise.
@@ -417,7 +422,7 @@ If the repo or model root moves, recreate the link.
   fitter all support its 129 sites. Qwen4-35B-A3B (`qwen4exp`, hidden 2048) is
   inspect-only; local support needs runtime/converter site extensions for
   `ssm_out` and shared-expert `ffn_down_shexp`, and routed experts remain
-  unrepresentable. See `flashalign/REFIT.md`.
+  unrepresentable. See `/srv/appdata/calico-align/docs/refit.md`.
 
 ## 10. Runbook
 
@@ -479,7 +484,7 @@ There must be no server left before starting another sweep or using both GPUs.
 ### Sweep
 
 ```sh
-tools/sweep-model.sh gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
+/srv/appdata/calico-align/scripts/sweep-model.sh gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
 ```
 
 The helper refuses to start if another `llama-server` is running, waits for
@@ -487,10 +492,10 @@ health, probes scales 0 / 0.5 / 0.7 / 1.0, saves JSON, and shuts down. It uses
 port 8080. If 8080 is occupied, stop the other service first; do not edit the
 helper casually.
 
-`probe.py` options:
+`calico-probe` options:
 
 ```sh
-python3 flashalign/gemma4-e2b-abliterated-fit/probe.py \
+uv run --project /srv/appdata/calico-align calico-probe \
   --base http://127.0.0.1:8080 \
   --scales 0,0.5,0.7,1.0 \
   --max-tokens 180 \
@@ -549,21 +554,23 @@ This is not legal advice.
 
 | Material | Terms |
 | --- | --- |
-| This repo's code (`fit_profile.py`, `probe.py`, YAML, shell) | MIT, root `LICENSE` |
+| This repo's YAML profiles/config and prompts | MIT, root `LICENSE` |
+| CalicoAlign code/artifacts (converter, fitter, probe, adapters) | AGPL-3.0-only; ported MIT code provenance recorded there |
 | FlashAlign software (patch, converter, inspector, evaluation) | AGPL-3.0-only, Aevonix; commercial option available |
 | llama.cpp | MIT |
-| Aevonix 26B-A4B starter profile | Apache-2.0; its `LICENSE` is tracked |
+| Aevonix 26B-A4B starter profile | Apache-2.0; its `LICENSE` is in `calico-align/artifacts/gemma4-26b-a4b-v1/LICENSE` |
 | Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
 | E2B/E4B edited checkpoints | cards declare `gemma` |
 | 12B/31B edited checkpoints | Apache-2.0 |
-| `flashalign/` data and licence text | See `flashalign/NOTICE.md` |
+| Adapter data and licence text | See `/srv/appdata/calico-align/docs/profile-notices.md` |
 
 Rules:
 
-- Do not copy `profile_gguf.py` or other Aevonix code into this MIT repository.
-  Run it from `/srv/appdata/flashalign`.
-- Keep each tracked profile's source record and terms. `NOTICE.md` is the
-  per-profile map; update it when adding a derived adapter.
+- Do not copy `profile_gguf.py` or other AGPL tooling into this MIT repository.
+  Run it from `/srv/appdata/calico-align`.
+- Keep each tracked profile's source record and terms.
+  `calico-align/docs/profile-notices.md` is the per-profile map; update it when
+  adding a derived adapter.
 - `llama.cpp-build` has its own AGPL/MIT split. If you change that repo, keep
   `LICENSE-AGPL-3.0`, `NOTICE.md`, and the per-file licensing section.
 - AGPL network/source obligations apply when distributing or hosting a patched
@@ -587,8 +594,8 @@ git rev-parse --show-object-format
 - The remote is public.
 - The repository uses SHA-256 objects. Cloning preserves the format. Do not
   create a SHA-1 replacement.
-- `.gitignore` excludes `*.gguf` except `flashalign/**/*.gguf`, plus logs,
-  backups, `.env`, and Python bytecode.
+- `.gitignore` excludes `*.gguf`, plus logs, backups, `.env`, and Python
+  bytecode. Adapter `.gguf` files live in `calico-align/artifacts/`.
 - Commit messages in this repo are imperative and scope-specific, for example:
   - `Add FlashAlign profile for Gemma 4 26B A4B`
   - `Refit 31B FlashAlign with matched Q8 quantization`
@@ -611,7 +618,7 @@ git rev-parse --show-object-format
 | Context shorter than configured | `engine.parallel` > 1 divides the window. Keep 1. |
 | Port already in use | 8080 chat, 8091 vision, 8093 services. Stop the other profile. |
 | `llama run` fails with a `--conversation` error | Known wrapper/engine mismatch. Use `llama serve`. |
-| `profile_gguf.py` refuses | Output exists, checksum mismatch, bad rank/orthonormality, or model architecture mismatch. |
+| `calico-align` converter refuses | Output exists, checksum mismatch, bad rank/orthonormality, or model architecture mismatch. |
 | Fit aborts on `degenerate delta` | Same-quant unchanged layer. Current fitter skips exact-zero deltas; for older copies, skip or use `--min-captured`. |
 | `llama config` shows an absolute adapter path | Expected: it canonicalizes the `flashalign` symlink. |
 | Environment variable ignored | `base.yaml` outranks `LLAMA_*`. Edit YAML or use a CLI flag. |
@@ -664,7 +671,8 @@ Suggested next work:
   model referenced by the aggressive profile is also absent on 2026-12-27.
   Restore the GGUFs or retire those profiles; do not claim a clean all-profile
   validation until then.
-- FlashAlign adapters are tracked, licensed, and swept; default 0.5.
+- FlashAlign adapters are tracked in `calico-align/artifacts/`, licensed, and
+  swept; default 0.5.
 - E4B and 12B fits still use Q4 stock vs Q8 edited. They work, but a same-quant
   refit (download Q8_0 stock) would likely raise captured energy and remove
   quantisation noise, as it did for 31B.
@@ -690,17 +698,19 @@ llama config <profile>.yaml --args
 llama serve --config <profile>.yaml
 curl -sf http://127.0.0.1:8080/health
 
-# FlashAlign scale sweep
-tools/sweep-model.sh <profile>.yaml /tmp/opencode/sweep.json
+# FlashAlign scale sweep (run from this repo)
+/srv/appdata/calico-align/scripts/sweep-model.sh <profile>.yaml /tmp/opencode/sweep.json
 
 # Fit (same-quant preferred)
-PYTHONPATH=<gguf-py> python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
-  --stock <stock.gguf> --abliterated <edited.gguf> --out flashalign/<fit> \
+PYTHONPATH=<gguf-py> uv run --project /srv/appdata/calico-align calico-fit-profile \
+  --stock <stock.gguf> --abliterated <edited.gguf> \
+  --out /srv/appdata/calico-align/artifacts/<fit> \
   --name <fit> --model-id <org/repo> --revision <sha> --sites attn_output,ffn_down
 
-# Convert (external AGPL tool)
-python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
-  --profile flashalign/<fit> --output flashalign/<fit>/profile.gguf \
+# Convert (AGPL tool in calico-align)
+uv run --project /srv/appdata/calico-align calico-align \
+  --profile /srv/appdata/calico-align/artifacts/<fit> \
+  --output /srv/appdata/calico-align/artifacts/<fit>/profile.gguf \
   --gguf-python <gguf-py> --model <runtime-model.gguf>
 
 # Cleanup
