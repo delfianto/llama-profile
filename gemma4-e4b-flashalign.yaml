@@ -4,7 +4,7 @@ paths:
 
 compute:
   device: gpu0
-  gpu_layers: auto
+  gpu_layers: 999
 
 inference:
   context_size: 16384
@@ -12,8 +12,7 @@ inference:
 
 engine:
   ubatch_size: 512
-  fit: true
-  fit_target: 1024
+  reasoning: "off"
 
 lora:
   - path: flashalign/gemma4-e4b-abliterated-fit/profile.gguf

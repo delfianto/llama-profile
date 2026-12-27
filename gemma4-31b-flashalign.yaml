@@ -17,6 +17,7 @@ engine:
   ubatch_size: 256
   fit: true
   fit_target: 768
+  reasoning: "off"
 
 lora:
   - path: flashalign/gemma4-31b-samequant-fit/profile.gguf
