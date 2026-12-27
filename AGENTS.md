@@ -42,7 +42,7 @@ Follow these rules unless the operator explicitly asks otherwise.
    site shapes must match the target model. Do not point a profile at an
    adapter fitted for another size.
 4. **Do not vendor AGPL code.** `profile_gguf.py` and other Aevonix software
-   are AGPL-3.0-only. Run them from `/srv/appdata/flashalign-tools`, not from
+   are AGPL-3.0-only. Run them from `/srv/appdata/flashalign`, not from
    this MIT repository.
 5. **Preserve source and licence notices.** New profiles derived from model
    weights need a source record and the applicable model terms. See
@@ -77,7 +77,7 @@ Follow these rules unless the operator explicitly asks otherwise.
 | ComfyUI prompt service | `127.0.0.1:8093` |
 | FlashAlign adapter symlink | `/srv/models/flashalign -> /srv/appdata/llama/flashalign` |
 | gguf-py for fitting/conversion | `/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
-| Aevonix tools clone | `/srv/appdata/flashalign-tools` (pinned `91ac473`) |
+| Aevonix tools clone | `/srv/appdata/flashalign` (pinned `91ac473`) |
 | Build recipe | `/srv/build/llama-cpp-build` |
 
 The `flashalign` symlink is required: `lora.path` resolves under
@@ -291,8 +291,11 @@ y' = y - request_scale * site_strength * (y @ Q.T) @ Q
 ```
 
 `Q` is `[rank, hidden]`, orthonormal, FP32. The llama.cpp adapter supports
-`gemma4` and `qwen35`; rank is capped at 128. The adapter is tied to the
-model's hidden width and tensor shapes.
+`gemma4` and dense `qwen35` (`token_embd`, `attn_output`, `ssm_out`,
+`ffn_down`); rank is capped at 128. The adapter is tied to the model's hidden
+width and tensor shapes. Upstream `91ac473` added a separate pinned SGLang
+`qwen4exp` backend for `Qwen/Qwen3.8-Flash-Next-FP8`; llama.cpp still rejects
+`qwen4exp` and `qwen35moe`.
 
 ### Tracked adapters
 
@@ -358,6 +361,11 @@ python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
   --sites attn_output,ffn_down
 ```
 
+- The fitter auto-detects `gemma4` and `qwen35`. For `qwen35`, `--sites` can
+  include `token_embd`, `attn_output`, `ssm_out`, and `ffn_down`; the embedding
+  delta is transposed into hidden output space.
+- `--list-sites --stock <model.gguf>` inspects any architecture without
+  fitting, including the inspect-only `qwen4exp` and `qwen35moe` layouts.
 - `--sites` restricts to representable site kinds.
 - `--min-captured` defaults to 0.05. Raise it if the fit includes weak sites.
 - The script writes `profile.json`, `profile.safetensors`, `sha256.json`, and
@@ -367,7 +375,7 @@ python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
 Convert with Aevonix's converter (external, AGPL, never vendored):
 
 ```sh
-python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
   --profile flashalign/gemma4-31b-example-fit \
   --output flashalign/gemma4-31b-example-fit/profile.gguf \
   --gguf-python /srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
@@ -395,8 +403,9 @@ If the repo or model root moves, recreate the link.
 `flashalign/REFIT.md` contains the detailed survey. Key points:
 
 - Aevonix does not publish a fitter. It publishes a converter, an artifact
-  inspector, a behavioural evaluation harness, lifecycle tools, and a profile
-  request issue form.
+  inspector, a behavioural evaluation harness, lifecycle tools, profile sets,
+  a native DeepSeek low-rank format, a pinned SGLang Qwen4Exp backend, and a
+  profile request issue form.
 - The inspector checks artifacts, not behavior. The evaluation harness uses
   Aevonix's paired protocol; this repo's `probe.py` is a lightweight
   four-prompt substitute.
@@ -404,6 +413,11 @@ If the repo or model root moves, recreate the link.
   high-rank deltas or quantisation noise.
 - If the edit is full-rank or targets tensors this runtime cannot express,
   use a real LoRA/merge instead of forcing a FlashAlign fit.
+- Qwen3.8-27B (`qwen35`) is the easiest next fit: runtime, converter, and
+  fitter all support its 129 sites. Qwen4-35B-A3B (`qwen4exp`, hidden 2048) is
+  inspect-only; local support needs runtime/converter site extensions for
+  `ssm_out` and shared-expert `ffn_down_shexp`, and routed experts remain
+  unrepresentable. See `flashalign/REFIT.md`.
 
 ## 10. Runbook
 
@@ -547,7 +561,7 @@ This is not legal advice.
 Rules:
 
 - Do not copy `profile_gguf.py` or other Aevonix code into this MIT repository.
-  Run it from `/srv/appdata/flashalign-tools`.
+  Run it from `/srv/appdata/flashalign`.
 - Keep each tracked profile's source record and terms. `NOTICE.md` is the
   per-profile map; update it when adding a derived adapter.
 - `llama.cpp-build` has its own AGPL/MIT split. If you change that repo, keep
@@ -622,26 +636,34 @@ wired into profiles yet.
 The Qwen4 quant is 35.18 GB total, more than the 28 GB of VRAM. Treat memory
 placement and Engram offload as unverified until a real load test. FlashAlign
 accepts `qwen35` but rejects `qwen4exp`, so do not wire a FlashAlign adapter to
-Qwen4.
+Qwen4. Upstream `91ac473` has an SGLang `qwen4exp` backend, but it is pinned to
+`Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, two 95 GiB
+GPUs), not this local Qwen4-35B-A3B GGUF.
 
 Suggested next work:
 
 - Add a stock `qwen3.8-27b` runner on `gpu0,gpu1` with `tensor_split: 11,10`,
   context 32768 or 16384, the MTP head, and the F16 projector. Probe it before
   making it a default.
+- Qwen3.8 FlashAlign is ready to test: convert the published upstream
+  `qwen38-27b-v1` starter (129 sites, hidden 5120) or fit a local GGUF pair
+  with the now-generalized fitter. No Qwen adapter is tracked yet.
 - Test Qwen4 memory placement before creating a profile. If it does not fit,
   use CPU/Engram offload or a smaller quant; do not pretend the Q4_K_M fits.
-- Qwen3.8 is eligible for a local FlashAlign fit (hidden 5120); Qwen4 is not
-  supported by the FlashAlign patch.
-- Free space is about 173 GB. Check again before another large download.
+- Qwen4-35B-A3B FlashAlign needs a local patch/converter extension (`qwen4exp`
+  allow-list, `.ssm_out.weight`, `.ffn_down_shexp.weight`); `--list-sites`
+  already shows its 82 usable 2D sites. Routed experts remain unrepresentable.
+- Free space is large (~1.1 TB on /srv on 2026-12-27). Check again before a
+  35 GB Qwen4 edited-GGUF download.
 
 ### General state
 
-- All profiles resolve except `qwen3.6-35b-a3b-apex-quality.yaml` and
-  `uyu-2-28b.yaml`. Their model directories (`sc117/` and `mente-ai/`)
-  disappeared from `/srv/models` on 2026-12-13. Restore the GGUFs or
-  retire those profiles; do not claim a clean all-profile validation until
-  then.
+- All profiles resolve except `qwen3.6-35b-a3b-apex-quality.yaml`,
+  `uyu-2-28b.yaml`, and `qwen3.8-27b-aggressive.yaml`. The `sc117/` and
+  `mente-ai/` directories disappeared on 2026-12-13, and the HauhauCS Qwen3.8
+  model referenced by the aggressive profile is also absent on 2026-12-27.
+  Restore the GGUFs or retire those profiles; do not claim a clean all-profile
+  validation until then.
 - FlashAlign adapters are tracked, licensed, and swept; default 0.5.
 - E4B and 12B fits still use Q4 stock vs Q8 edited. They work, but a same-quant
   refit (download Q8_0 stock) would likely raise captured energy and remove
@@ -650,8 +672,10 @@ Suggested next work:
   Q4_K_XL model is experimental. Probe before trusting it for dataset work.
 - The 31B Q/K/V edit remains unrepresentable. The 58-site O+down fit is a
   behavioural approximation. Do not describe it as checkpoint equivalence.
-- A Qwen3.8 FlashAlign path exists in the patched runtime (`qwen35`), but no
-  Qwen adapter is wired in this repo. It would need a 5120-hidden fit.
+- A Qwen3.8 FlashAlign path exists in the patched runtime (`qwen35`), and the
+  fitter now maps its 129 sites; no Qwen adapter is wired in this repo yet.
+  Qwen4-35B-A3B (`qwen4exp`) remains inspect-only until the local patch and
+  converter are extended.
 - The build recipe's licensing is documented in its own repo; keep it that way.
 - Disk is finite. Check free space before pulling another Q8 or BF16 model.
 
@@ -675,7 +699,7 @@ PYTHONPATH=<gguf-py> python3 flashalign/gemma4-e2b-abliterated-fit/fit_profile.p
   --name <fit> --model-id <org/repo> --revision <sha> --sites attn_output,ffn_down
 
 # Convert (external AGPL tool)
-python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
   --profile flashalign/<fit> --output flashalign/<fit>/profile.gguf \
   --gguf-python <gguf-py> --model <runtime-model.gguf>
 

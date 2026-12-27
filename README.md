@@ -384,6 +384,13 @@ redone Q8_0-vs-Q8_0: zero-delta sites are skipped, leaving 29 layers × 2
 projection sites at 0.809 captured. Its Q/K/V edits remain unrepresentable, but
 the attention-output plus MLP-down fit carries the behavior.
 
+The local fitter auto-detects `gemma4` and dense `qwen35`, and its
+`--list-sites` mode inspects other GGUF layouts such as `qwen4exp` and
+`qwen35moe` without fitting. Qwen3.8-27B (`qwen35`, 129 sites) is ready to fit
+or to convert from Aevonix's `qwen38-27b-v1` starter; Qwen4-35B-A3B (`qwen4exp`)
+still needs a local runtime/converter site extension. Details and candidate
+models are in [`flashalign/REFIT.md`](flashalign/REFIT.md).
+
 Requests without a `lora` field use the profile default. Override per request:
 
 ```json

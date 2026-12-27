@@ -9,7 +9,7 @@ any redistributed profile.
 - **FlashAlign** (llama.cpp patch, `profile_gguf.py`, inspector, evaluation
   harness) is **AGPL-3.0-only**, copyright Aevonix Inc and contributors. It is
   not vendored in this MIT repository; the converter is run from a separate
-  clone at `/srv/appdata/flashalign-tools`. A commercial licence is available
+  clone at `/srv/appdata/flashalign`. A commercial licence is available
   from Aevonix. See
   [COMMERCIAL.md](https://github.com/Aevonix/FlashAlign/blob/main/COMMERCIAL.md).
 - **llama.cpp** is MIT. Patched builds retain

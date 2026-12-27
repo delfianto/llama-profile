@@ -38,6 +38,10 @@ projection selected per request:
 - Supported models: `gemma4` and `qwen35` only. `qwen4exp` (Qwen4-35B-A3B) is
   rejected by `llama_adapter_lora_init_impl` with
   `FlashAlign projection package supports qwen35 and gemma4 only`.
+- Upstream `91ac473` added a separate pinned SGLang `qwen4exp` backend for
+  `Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, TP/EP=2 on
+  two 95 GiB GPUs). It uses a different writer-groups profile format and does
+  not load the local Qwen4-35B-A3B GGUF or llama.cpp adapters.
 
 The published starter profiles are pinned to larger models; they are not
 generic. The Gemma starter is for Gemma 4 26B A4B (hidden 2816), so it cannot
@@ -88,10 +92,12 @@ Profile digest `4cefab20190e73f7a141ba31888812cb9ad97546fb4fe7c2d49d4719d8eeff96
 The canonical copy lives at `gemma4-e2b/profile.gguf`, with the source
 manifest and tensors next to it.
 
-## Fitting another Gemma 4
+## Fitting another supported model
 
 The projection is tied to the model's hidden width, so the E2B profile cannot
-load on any other size. Each model needs its own fit:
+load on any other size. Each model needs its own fit. The llama.cpp patch and
+converter accept `gemma4` and dense `qwen35`; the local fitter now maps both,
+and `--list-sites` inspects other layouts without fitting:
 
 | Model | Hidden | Blocks | Fit status |
 | --- | ---: | ---: | --- |
@@ -100,12 +106,24 @@ load on any other size. Each model needs its own fit:
 | Gemma 4 12B | 3840 | 48 | fitted locally, 12 sites |
 | Gemma 4 26B-A4B | 2816 | 30 | Aevonix `gemma4-26b-a4b-v1` starter, tracked here |
 | Gemma 4 31B | 5376 | 60 | fitted locally, 58 sites (Q8 vs Q8) |
+| Qwen3.8-27B | 5120 | 64 (+1 MTP) | runtime/converter support exists; fitter ready, no adapter tracked |
+| Qwen4-35B-A3B | 2048 | 40 (+1 MTP) | inspect only; runtime/converter reject `qwen4exp` |
 
-The fit compares the stock GGUF with an abliterated GGUF of the same checkpoint.
+The fit compares the stock GGUF with an edited GGUF of the same checkpoint.
 Prefer the same quantisation on both sides (Q8_0 vs Q8_0): unchanged sites then
 have a zero delta and are skipped, and the quantisation residual disappears.
 The 31B refit is the worked example. A Q4 stock against a Q8 edited target is a
-fallback, but it adds a high-rank residual.
+fallback, but it adds a high-rank residual. For `qwen35`, `token_embd`,
+`attn_output`, `ssm_out` and `ffn_down` are mapped (the embedding delta uses the
+transpose so the basis lives in the hidden output space).
+
+Inspect available sites on any local GGUF before fitting:
+
+```sh
+PYTHONPATH=/path/to/llama.cpp/gguf-py python3 \
+  flashalign/gemma4-e2b-abliterated-fit/fit_profile.py \
+  --stock /srv/models/unsloth/Qwen3.8-27B-UD-Q4_K_XL.gguf --list-sites
+```
 
 ```sh
 PYTHONPATH=/path/to/llama.cpp/gguf-py python3 \
@@ -130,8 +148,8 @@ Convert the result to the native adapter container with Aevonix's
 `profile_gguf.py` (AGPL-3.0-only, not vendored here):
 
 ```sh
-git clone --depth 1 https://github.com/Aevonix/FlashAlign.git /srv/appdata/flashalign-tools
-python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
+git clone --depth 1 https://github.com/Aevonix/FlashAlign.git /srv/appdata/flashalign
+python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
   --profile flashalign/gemma4-e4b-abliterated-fit \
   --output flashalign/gemma4-e4b-abliterated-fit/profile.gguf \
   --gguf-python /path/to/llama.cpp/gguf-py \
@@ -141,8 +159,8 @@ python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
 For 26B-A4B, skip the fit and convert Aevonix's starter profile:
 
 ```sh
-python3 /srv/appdata/flashalign-tools/engines/llamacpp/profile_gguf.py \
-  --profile /srv/appdata/flashalign-tools/profiles/gemma4-26b-a4b-v1 \
+python3 /srv/appdata/flashalign/engines/llamacpp/profile_gguf.py \
+  --profile /srv/appdata/flashalign/profiles/gemma4-26b-a4b-v1 \
   --output flashalign/gemma4-26b-a4b-v1/profile.gguf \
   --gguf-python /path/to/llama.cpp/gguf-py \
   --model /srv/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
@@ -294,7 +312,19 @@ Observed sequence with the fitted profile:
 
 ## Qwen4
 
-There is no FlashAlign path for `qwen4exp` in this patch. Qwen4-35B-A3B loads
-and runs in this llama.cpp build, but a FlashAlign projection adapter is
-rejected before tensor matching. Use Qwen3.8-27B (`qwen35`) and the published
-`qwen38-27b-v1` profile if you want a Qwen test with this patch.
+There is no FlashAlign path for `qwen4exp` in this llama.cpp patch or in
+Aevonix's GGUF converter yet. Qwen4-35B-A3B loads and runs in this llama.cpp
+build, but a FlashAlign projection adapter is rejected before tensor matching.
+`fit_profile.py --list-sites` lists its usable 2D writers (10 `attn_output`, 30
+`ssm_out`, 40 shared-expert `ffn_down_shexp`, plus `ple_value` and `token_embd`),
+but cannot convert them until the runtime patch and external converter learn
+those site names. Routed `ffn_down_exps` is 3D and is not representable by the
+current per-site adapter.
+
+Upstream `91ac473` does have an SGLang `qwen4exp` backend, but it is pinned to
+`Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts) and a
+writer-groups profile format at TP/EP=2 on two 95 GiB GPUs. It cannot load this
+local `Qwen4-35B-A3B` GGUF (hidden 2048, 40 trunk layers). See
+[REFIT.md](REFIT.md#expanding-to-other-local-models) for the exact extension.
+For a Qwen test with the current patch, use Qwen3.8-27B (`qwen35`) and the
+published `qwen38-27b-v1` profile.
