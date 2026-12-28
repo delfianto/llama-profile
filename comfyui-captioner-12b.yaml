@@ -1,8 +1,12 @@
-# Gemma 4 12B captioner + BF16 projector.
+# Stock Gemma 4 12B captioner + f16 projector + FlashAlign fit.
 extends: [base-comfyui-captioner.yaml]
 
 paths:
-  model: hauhaucs/Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+  model: unsloth/gemma-4-12b-it-UD-Q4_K_XL.gguf
+
+lora:
+  - path: flashalign/gemma4-12b/profile.gguf
+    scale: 0.5
 
 vision:
-  projector: hauhaucs/mmproj-Gemma4-12B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
+  projector: unsloth/gemma-4-12b-it-mmproj-F16.gguf

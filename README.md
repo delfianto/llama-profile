@@ -461,9 +461,9 @@ Why the profiles look the way they do:
 - Captioners run on the 4080 (GPU0) for dataset prep when no training job is
   active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
   remaining capacity. ComfyUI profiles leave the port to the launcher.
-- Chat profiles use stock weights plus a FlashAlign adapter where available;
-  the earlier direct HauhauCS chat profiles were retired. ComfyUI captioner
-  and assistant services still use their HauhauCS checkpoints and projectors.
+- Chat and ComfyUI profiles use stock Gemma 4 weights plus a FlashAlign
+  adapter where available; the earlier direct HauhauCS profiles were retired,
+  and ComfyUI captioners use the stock Gemma 4 projectors.
 
 Day-to-day commands:
 

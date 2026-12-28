@@ -1,11 +1,15 @@
-# Gemma 4 26B A4B captioner + BF16 projector.
+# Stock Gemma 4 26B A4B captioner + f16 projector + FlashAlign fit.
 extends: [base-comfyui-captioner.yaml]
 
 paths:
-  model: hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf
+  model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+
+lora:
+  - path: flashalign/gemma4-26b-a4b/profile.gguf
+    scale: 1.2
 
 compute:
   gpu_layers: auto
 
 vision:
-  projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
+  projector: unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf

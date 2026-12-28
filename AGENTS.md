@@ -172,11 +172,11 @@ override; `base` means it inherits 32768.
 
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
-| `comfyui-assistant-e2b.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
-| `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-26b-a4b.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
+| `comfyui-captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
 
 ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
 block locally). Only one service can bind a given port at a time.

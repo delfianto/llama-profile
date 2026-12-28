@@ -1,8 +1,13 @@
-# Captioner for LoRA dataset export; schema in prompts/lora-captioner.md.
+# Stock Gemma 4 E4B captioner + f16 projector + FlashAlign fit; schema in
+# prompts/lora-captioner.md.
 extends: [base-comfyui-captioner.yaml]
 
 paths:
-  model: hauhaucs/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
+  model: unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
+
+lora:
+  - path: flashalign/gemma4-e4b/profile.gguf
+    scale: 0.5
 
 vision:
-  projector: hauhaucs/mmproj-Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-f16.gguf
+  projector: unsloth/gemma-4-E4B-it-mmproj-F16.gguf
