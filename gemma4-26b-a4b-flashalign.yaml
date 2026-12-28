@@ -4,7 +4,7 @@ paths:
 
 compute:
   device: gpu0,gpu1
-  gpu_layers: auto
+  gpu_layers: 999
   tensor_split: 14,9
 
 inference:
@@ -14,8 +14,6 @@ inference:
 engine:
   split_mode: layer
   ubatch_size: 256
-  fit: true
-  fit_target: 768
   reasoning: "off"
 
 lora:
