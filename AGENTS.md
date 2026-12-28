@@ -196,6 +196,7 @@ a time.
 | `minicpm5-15b-a2.5b-flashalign.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
 | `lfm3-1.7b-flashalign.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25 |
 | `bonsai-2.5-27b-flashalign.yaml` | Ternary-Bonsai-2.5-27B Q2_0 + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0` |
+| `nemotron-cascade-3-30b-a3b-flashalign.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 
 ### Other chat profiles
 
@@ -332,6 +333,7 @@ engine.
 | `calico-align/artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Stock mradermacher Ornith-1.5-35B-A3B | 4096 | 67 | 0.122 | 0.45 |
 | `calico-align/artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | Stock mradermacher MiniCPM5-15B-A2.5B | 4096 | 24 | 0.109 | 1.5 |
 | `calico-align/artifacts/lfm3-1.7b-abliterated-fit/` | Stock LiquidAI LFM3-1.7B | 2048 | 43 | 0.937 | 1.25 |
+| `calico-align/artifacts/nemotron-cascade-3-30b-a3b-heretic-fit/` | Stock mradermacher Nemotron-Cascade-3-30B-A3B | 2688 | 61 | 0.087 | 1.5 |
 
 Runner YAML paths still use `flashalign/<name>/profile.gguf`; that resolves
 through `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`.
@@ -354,14 +356,14 @@ Selected sites are intentional:
   `calico-align/docs/family/`: Qwen3.8 0.4, Qwen3.5-9B 1.0, Ornith-1.5-9B 1.0,
   Ornith-1.5-35B-A3B 0.45, Qwen4 0.7, MiniCPM5-15B 1.5, LFM3-1.7B 1.25,
   Llama 1.0, Muse-Glimmer-30B 0.4, Muse-Glimmer-1.5-30B 1.0, Ternary-Bonsai
-  Q2_0 0.4 (reuses Qwen3.8 adapter).
+  Q2_0 0.4 (reuses Qwen3.8 adapter), Nemotron-Cascade-3-30B-A3B 1.5.
 
 ### Scale policy
 
 - Profile-specific defaults: Gemma E2B/E4B/12B 0.5, 31B 1.0, 26B-A4B 1.2;
   Qwen3.8 0.4, Qwen3.5-9B 1.0, Ornith-1.5-9B 1.0, Ornith-35B 0.45, Qwen4 0.7,
   MiniCPM5 1.5, LFM3-1.7B 1.25, Llama 1.0, Muse-Glimmer 30B 0.4, 1.5 1.0,
-  Ternary-Bonsai Q2_0 0.4.
+  Ternary-Bonsai Q2_0 0.4, Nemotron-Cascade-3-30B-A3B 1.5.
 - Per-request override: `"lora": [{"id": 0, "scale": 0.4}]` etc.; 0.0 is stock.
 - Do not change a default scale without a sweep. Format-specific settings:
   Qwen3.8/Qwen4 `reasoning: "off"`; Muse-Glimmer uses

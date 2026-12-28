@@ -361,6 +361,7 @@ calico-align/
     muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit, 13 sites
     minicpm5-15b-a2.5b-abliterated-fit/ MiniCPM5-15B-A2.5B fit, 24 sites
     lfm3-1.7b-abliterated-fit/    LFM3-1.7B fit, 43 sites
+    nemotron-cascade-3-30b-a3b-heretic-fit/ Nemotron-Cascade-3-30B-A3B IQ4_XS fit, 61 sites
   src/calico_align/               converter, fitter, probe, benchmark, capability
   docs/                           profiles.md, refit.md, profile-notices.md
 ```
@@ -384,6 +385,7 @@ calico-align/
 | `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b-abliterated-fit/profile.gguf` | 0.4 |
 | `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf` | 1.0 |
 | `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
+| `nemotron-cascade-3-30b-a3b-flashalign.yaml` | `flashalign/nemotron-cascade-3-30b-a3b-heretic-fit/profile.gguf` | 1.5 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
@@ -415,6 +417,7 @@ weight deltas. Local fit coverage is uneven:
 | Qwen4-35B-A3B | 78 | 0.479 |
 | MiniCPM5-15B-A2.5B | 24 | 0.109 |
 | LFM3-1.7B | 43 | 0.937 |
+| Nemotron-Cascade-3-30B-A3B | 61 | 0.087 |
 | Llama 3.1 8B | 64 | 0.848 |
 | Muse-Glimmer-30B | 98 | 0.118 |
 | Muse-Glimmer-1.5-30B | 13 | 0.665 |
