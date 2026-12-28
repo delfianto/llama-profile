@@ -169,7 +169,7 @@ override; `base` means it inherits 32768.
 
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
-| `comfyui-assistant.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
+| `comfyui-assistant-e2b.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
 | `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 | `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 | `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
@@ -284,7 +284,7 @@ base". Generic profiles in this repo intentionally have no header comment.
 ## 8. Prompts
 
 - All four `comfyui-captioner-*` profiles use `prompts/lora-captioner.md`.
-- `comfyui-assistant.yaml` uses `prompts/prompt-assistant.md`.
+- `comfyui-assistant-e2b.yaml` uses `prompts/prompt-assistant.md`.
 - `prompt.system_file` is relative to the declaring profile (repo root), so
   these paths are `prompts/...`.
 

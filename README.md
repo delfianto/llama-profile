@@ -468,7 +468,7 @@ llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
 llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 
 # ComfyUI prompt assistant; prompt read from prompts/prompt-assistant.md
-llama serve --config /srv/appdata/llama/comfyui-assistant.yaml --port 8093
+llama serve --config /srv/appdata/llama/comfyui-assistant-e2b.yaml --port 8093
 
 # Interactive REPL on the two-GPU 27B
 llama run --config /srv/appdata/llama/qwen3.8-27b-hauhaucs.yaml
