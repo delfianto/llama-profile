@@ -6,7 +6,6 @@ paths:
 
 compute:
   gpu_layers: auto
-  tensor_split: 11,10
 
 inference:
-  context_size: 16384
+  context_size: 65536

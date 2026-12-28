@@ -7,6 +7,5 @@ paths:
 compute:
   gpu_layers: auto
 
-
 vision:
   projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf

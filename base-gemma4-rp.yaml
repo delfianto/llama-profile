@@ -4,6 +4,9 @@ extends: [base-dual-gpu.yaml]
 compute:
   gpu_layers: auto
 
+inference:
+  context_size: 65536
+
 sampling:
   top_k: 64
   repeat_penalty: 1.0

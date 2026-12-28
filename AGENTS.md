@@ -217,7 +217,7 @@ block locally). Only one service can bind a given port at a time.
 | `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | base | Base sampling |
 | `thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | base | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
 | `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 16384 | Base sampling |
-| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 11,10 | 16384 | fit 1024 |
+| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | Dense RP; 64k context |
 | `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 4096 | temp 0.8 |
 | `qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
 | `qwen3.8-27b-hauhaucs.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, fit 1536, temp 1.0 |
