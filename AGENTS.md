@@ -214,6 +214,7 @@ block locally). Only one service can bind a given port at a time.
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
+| `thedrummer-amuse-glummer-30b.yaml` | TheDrummer Amuse-Glummer 30B v1 | gpu0,gpu1 14,9 | 65536 | Muse-Glimmer 1.5 RP tune, q8_0 KV, DRY 0.8, DFlash2 |
 | `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
 | `thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
 | `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
