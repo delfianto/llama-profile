@@ -7,9 +7,6 @@ paths:
 compute:
   gpu_layers: auto
 
-engine:
-  fit: true
-  fit_target: 4096
 
 vision:
   projector: hauhaucs/mmproj-Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-BF16.gguf
