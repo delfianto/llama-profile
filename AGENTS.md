@@ -110,7 +110,7 @@ bases/
   ornith.yaml                       Ornith family MTP/reasoning defaults
   ornith-dual.yaml                  Ornith 35B dual-GPU defaults
   qwen3.8.yaml                      Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
-  comfyui.yaml                      ComfyUI service shared inference defaults
+  comfyui.yaml                      ComfyUI defaults + Gemma 4 MTP defaults
   comfyui-captioner.yaml            shared captioner defaults (deterministic, LoRA schema)
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
 qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
@@ -191,26 +191,28 @@ override; `base` means it inherits 32768.
 
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
-| `comfyui/assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
-| `comfyui/captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui/captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui/captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui/captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui/assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` + MTP |
+| `comfyui/captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
 
 ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
 block locally). Only one service can bind a given port at a time.
 
 All Gemma 4 profiles — chat, FlashAlign, roleplay finetunes, and ComfyUI — wire
-the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector.
+the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector and the
+matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
+30b.yaml` uses its DFlash2 draft; non-Gemma 4 RP models have no MTP head.
 
 ### Chat, FlashAlign, and roleplay
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
-| `rp/gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 1.0/min_p 0.0, q8_0 KV, DRY 0.8 |
-| `rp/gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
-| `rp/gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
-| `rp/gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
+| `rp/gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 1.0/min_p 0.0, q8_0 KV, DRY 0.8, MTP |
+| `rp/gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.95, q8_0 KV, DRY 0.8, MTP |
+| `rp/gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 0.95, q8_0 KV, DRY 0.8, MTP |
+| `rp/gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.9, q8_0 KV, DRY 0.8, MTP |
 | `gemma/gemma4-e2b.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma/gemma4-e4b.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma/gemma4-12b.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
@@ -236,7 +238,7 @@ the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector.
 | --- | --- | --- | ---: | --- |
 | `rp/thedrummer-amuse-glummer-30b.yaml` | TheDrummer Amuse-Glummer 30B v1 | gpu0,gpu1 14,9 | 65536 | Muse-Glimmer 1.5 RP tune, q8_0 KV, DRY 0.8, DFlash2 |
 | `rp/thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
-| `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
+| `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8, MTP |
 | `rp/thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
 | `rp/thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
 | `rp/uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |

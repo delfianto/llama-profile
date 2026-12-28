@@ -1,6 +1,13 @@
-# Shared ComfyUI service defaults: 4k context, 512-token batches.
+# Shared ComfyUI service defaults: 4k context, 512-token batches, Gemma 4 MTP.
 extends: [base.yaml]
 
 inference:
   context_size: 4096
   batch_size: 512
+
+speculative:
+  type: draft-mtp
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0

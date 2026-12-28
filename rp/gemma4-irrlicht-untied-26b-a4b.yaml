@@ -9,5 +9,13 @@ sampling:
   temperature: 1.0
   min_p: 0.0
 
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+
 vision:
   projector: unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf

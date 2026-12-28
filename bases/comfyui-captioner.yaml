@@ -11,6 +11,7 @@ inference:
 
 engine:
   ubatch_size: 512
+  reasoning: "off"
 
 sampling:
   temperature: 0.0

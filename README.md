@@ -26,7 +26,7 @@ bases/
   ornith.yaml                              Ornith family defaults
   ornith-dual.yaml                         Ornith 35B dual-GPU defaults
   qwen3.8.yaml                             Qwen3.8/Bonsai family defaults
-  comfyui.yaml                             ComfyUI service defaults
+  comfyui.yaml                             ComfyUI defaults + Gemma 4 MTP
   comfyui-captioner.yaml                   ComfyUI captioner defaults
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
 qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
@@ -267,6 +267,13 @@ same list with extra commentary and the old-flag migration table.
 
 Speculation is only worth it when acceptance is high. Baseline the target model
 without a draft head first, then compare tokens/s and acceptance.
+
+All Gemma 4 profiles enable the matching `draft-mtp` head (`draft_max: 1`),
+including roleplay finetunes and ComfyUI services. Local A/B checks:
+`rp/gemma4-lunelight-31b.yaml` 22.4 → 37.8 tok/s, `comfyui/captioner-12b.yaml`
+75.1 → 115.6 tok/s, `comfyui/assistant-e2b.yaml` 48.4 → 61.9 tok/s.
+`thedrummer-amuse-glummer-30b.yaml` uses the existing DFlash2 draft;
+non-Gemma 4 RP models have no matching MTP head.
 
 ### `vision`
 

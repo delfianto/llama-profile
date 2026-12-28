@@ -4,6 +4,9 @@ extends: [../bases/comfyui-captioner.yaml]
 paths:
   model: unsloth/gemma-4-12b-it-UD-Q4_K_XL.gguf
 
+speculative:
+  model: unsloth/mtp-gemma-4-12b-it-Q8_0.gguf
+
 lora:
   - path: flashalign/gemma4-12b/profile.gguf
     scale: 0.5
