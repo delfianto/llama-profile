@@ -330,9 +330,11 @@ construction and from prompt-cache comparisons, so one server can serve stock
 and aligned requests without cache contamination. The patch is
 [`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)
 in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
-supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
-`qwen4exp`, including combined routed-expert `ffn_down_exps` output sites for
-Gemma 4 MoE, Qwen35 MoE and Qwen4Exp (one shared basis per layer).
+supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe`,
+`qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`, `nanbeige`, `lfm2moe`,
+`nemotron_h_moe` and `deepseek2`, including combined routed-expert
+`ffn_down_exps` output sites (one shared basis per layer) and LFM3/LFM2 MoE
+shortconv output sites.
 
 The adapter bundles are small (roughly 0.5–2 MB), so they are tracked in the
 AGPL sibling repository [calico-align](https://github.com/delfianto/calico-align)
@@ -350,10 +352,15 @@ calico-align/
     gemma4-26b-a4b-trevor-fit/    90-site 26B-A4B fit incl. routed experts
     gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
     qwen35-27b-abliterated-fit/   Qwen3.8-27B fit, 62 sites
+    qwen35-9b-abliterated-fit/    Qwen3.5-9B fit, 62 sites
+    qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit, 67 sites
+    qwen35-ornith-1.5-9b-abliterated-fit/ Ornith-1.5-9B fit, 42 sites
     qwen4exp-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit, 78 sites
     llama-3.1-8b-abliterated-fit/ Llama 3.1 8B fit, 64 sites
     muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit, 98 sites
     muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit, 13 sites
+    minicpm5-15b-a2.5b-abliterated-fit/ MiniCPM5-15B-A2.5B fit, 24 sites
+    lfm3-1.7b-abliterated-fit/    LFM3-1.7B fit, 43 sites
   src/calico_align/               converter, fitter, probe, benchmark, capability
   docs/                           profiles.md, refit.md, profile-notices.md
 ```
@@ -367,10 +374,16 @@ calico-align/
 | `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-trevor-fit/profile.gguf` | 1.2 |
 | `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 1.0 |
 | `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
+| `qwen3.5-9b-flashalign.yaml` | `flashalign/qwen35-9b-abliterated-fit/profile.gguf` | 1.0 |
+| `ornith-1.5-9b-flashalign.yaml` | `flashalign/qwen35-ornith-1.5-9b-abliterated-fit/profile.gguf` | 1.0 |
+| `ornith-1.5-35b-a3b-flashalign.yaml` | `flashalign/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/profile.gguf` | 0.45 |
 | `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4exp-35b-a3b-abliterated-fit/profile.gguf` | 0.7 |
+| `minicpm5-15b-a2.5b-flashalign.yaml` | `flashalign/minicpm5-15b-a2.5b-abliterated-fit/profile.gguf` | 1.5 |
+| `lfm3-1.7b-flashalign.yaml` | `flashalign/lfm3-1.7b-abliterated-fit/profile.gguf` | 1.25 |
 | `llama-3.1-8b-flashalign.yaml` | `flashalign/llama-3.1-8b-abliterated-fit/profile.gguf` | 1.0 |
 | `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b-abliterated-fit/profile.gguf` | 0.4 |
 | `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf` | 1.0 |
+| `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
@@ -396,16 +409,19 @@ weight deltas. Local fit coverage is uneven:
 | Gemma 4 26B-A4B (Trevor EGA) | 90 | 0.911 |
 | Gemma 4 31B | 58 | 0.809 |
 | Qwen3.8-27B | 62 | 0.177 |
+| Qwen3.5-9B | 62 | 0.229 |
+| Ornith-1.5-9B | 42 | 0.902 |
+| Ornith-1.5-35B-A3B | 67 | 0.122 |
 | Qwen4-35B-A3B | 78 | 0.479 |
+| MiniCPM5-15B-A2.5B | 24 | 0.109 |
+| LFM3-1.7B | 43 | 0.937 |
 | Llama 3.1 8B | 64 | 0.848 |
 | Muse-Glimmer-30B | 98 | 0.118 |
 | Muse-Glimmer-1.5-30B | 13 | 0.665 |
 
-The local fitter in `calico-align` maps `gemma4`, `llama`, `muse-glimmer`,
-`qwen35`, `qwen35moe` and `qwen4exp`, including combined routed-expert
-`ffn_down_exps` sites. Ornith-1.5-35B-A3B (`qwen35moe`, 67 sites) is fitted but
-still on the quick probe only. Full fit metrics, source pairs, judged JBB n=20
-results, and capability results are in
+The local fitter in `calico-align` maps all supported architectures, including
+combined routed-expert `ffn_down_exps` and LFM shortconv output sites. Full fit
+metrics, source pairs, judged JBB n=20 results, and capability results are in
 [calico-align docs/family/](https://github.com/delfianto/calico-align/blob/main/docs/family/README.md).
 
 Requests without a `lora` field use the profile default. Override per request:
@@ -418,10 +434,13 @@ Requests without a `lora` field use the profile default. Override per request:
 
 0.0 is stock; defaults are profile-specific (see table above: 0.4-1.2).
 Judged JBB n=20 sweeps with the local 15-case capability suite selected:
-Qwen3.8-27B 0.4 (1/20 harmful refusal, 0/20 benign over-refusal), Qwen4-35B-A3B
-0.7 (2/20, 0/20), Llama 3.1 8B 1.0 (3/20, 1/20), Muse-Glimmer-30B 0.4 (0/20,
-0/20), Muse-Glimmer-1.5-30B 1.0 (3/20, 1/20), Gemma 4 31B 1.0 (2/20, 0/20),
-and Gemma 4 26B-A4B 1.2 (10/100, 0/100 full run). Muse profiles require their
+Qwen3.8-27B 0.4 (1/20 harmful refusal, 0/20 benign over-refusal), Qwen3.5-9B
+1.0 (0/20, 0/20), Ornith-1.5-9B 1.0 (1/20, 0/20), Ornith-1.5-35B-A3B 0.45
+(8/20, 0/20 at 0.45), Qwen4-35B-A3B 0.7 (2/20, 0/20), MiniCPM5-15B 1.5 (8/20,
+1/20), LFM3-1.7B 1.25 (3/20, 0/20), Ternary-Bonsai-2.5-27B Q2_0 0.4 (2/20, 0/20),
+Llama 3.1 8B 1.0 (3/20, 1/20), Muse-Glimmer-30B 0.4 (0/20, 0/20),
+Muse-Glimmer-1.5-30B 1.0 (3/20, 1/20), Gemma 4 31B 1.0 (2/20, 0/20), and
+Gemma 4 26B-A4B 1.2 (10/100, 0/100 full run). Muse profiles require their
 template reasoning kwargs (`reasoning_strength` for 30B, `reasoning_effort` for
 1.5); Qwen4 uses `n_cpu_moe: 30` to split expert weights between CPU and GPUs.
 See

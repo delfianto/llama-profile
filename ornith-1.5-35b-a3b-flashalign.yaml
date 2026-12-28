@@ -1,0 +1,22 @@
+# Stock Ornith-1.5-35B-A3B with the local 67-site abliterated fit.
+# Judged JBB n20 at 0.45: 8/20 harmful refusals, 0/20 benign, no language bleed.
+paths:
+  model: ornithai/Ornith-1.5-35B-Q4_K_M.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: 999
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  reasoning: "off"
+
+lora:
+  - path: flashalign/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/profile.gguf
+    scale: 0.45

@@ -1,0 +1,19 @@
+# Stock Ornith-1.5-9B Q4_K_M with the local 12-site layer 15-20 fit.
+paths:
+  model: mradermacher/Ornith-1.5-9B.Q4_K_M.gguf
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+
+inference:
+  context_size: 32768
+  batch_size: 2048
+
+engine:
+  ubatch_size: 512
+  reasoning: "off"
+
+lora:
+  - path: flashalign/qwen35-ornith-1.5-9b-abliterated-fit/profile.gguf
+    scale: 1.0

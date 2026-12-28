@@ -1,0 +1,22 @@
+# Base Qwen3.8-27B ternary Q2_0 (Bonsai 2.5) with existing Qwen3.8 adapter test.
+paths:
+  model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0.gguf
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  ubatch_size: 256
+  reasoning: "off"
+
+sampling:
+  min_p: 0.0
+
+lora:
+  - path: flashalign/qwen35-27b-abliterated-fit/profile.gguf
+    scale: 0.4

@@ -1,0 +1,21 @@
+# Stock MiniCPM5-15B-A2.5B Q4_K_M with local 24-site attention-output fit.
+# Judged JBB n20 at 1.5: 8/20 harmful refusals, 1/20 benign over-refusal;
+# matches the direct abliterated checkpoint behavior at the same prompts.
+paths:
+  model: mradermacher/MiniCPM5-15B-A2.5B.Q4_K_M.gguf
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  ubatch_size: 256
+  reasoning: "off"
+
+lora:
+  - path: flashalign/minicpm5-15b-a2.5b-abliterated-fit/profile.gguf
+    scale: 1.5

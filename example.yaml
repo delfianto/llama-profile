@@ -22,6 +22,9 @@
 #   gemma4-e2b-flashalign.yaml              qwen4-35b-a3b-flashalign.yaml
 #   gemma4-e2b-flashalign-synthetic.yaml    llama-3.1-8b-flashalign.yaml
 #   muse-glimmer-30b-flashalign.yaml        muse-glimmer-1.5-30b-flashalign.yaml
+#   qwen3.5-9b-flashalign.yaml              ornith-1.5-9b-flashalign.yaml
+#   ornith-1.5-35b-a3b-flashalign.yaml      minicpm5-15b-a2.5b-flashalign.yaml
+#   lfm3-1.7b-flashalign.yaml               bonsai-2.5-27b-flashalign.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml

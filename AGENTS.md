@@ -190,6 +190,12 @@ a time.
 | `llama-3.1-8b-flashalign.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse-glimmer-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
 | `muse-glimmer-1.5-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low` |
+| `qwen3.5-9b-flashalign.yaml` | Stock mradermacher Qwen3.5-9B + fit | gpu0 | 16384 | Scale 1.0, reasoning off |
+| `ornith-1.5-9b-flashalign.yaml` | Stock mradermacher Ornith-1.5-9B + fit | gpu0 | 16384 | Scale 1.0, reasoning off |
+| `ornith-1.5-35b-a3b-flashalign.yaml` | Stock mradermacher Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off |
+| `minicpm5-15b-a2.5b-flashalign.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
+| `lfm3-1.7b-flashalign.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25 |
+| `bonsai-2.5-27b-flashalign.yaml` | Ternary-Bonsai-2.5-27B Q2_0 + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0` |
 
 ### Other chat profiles
 
@@ -294,13 +300,16 @@ y' = y - request_scale * site_strength * (y @ Q.T) @ Q
 ```
 
 `Q` is `[rank, hidden]`, orthonormal, FP32. The local CalicoAlign llama.cpp
-patch supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
-`qwen4exp`; rank is capped at 128. Dense architectures use `attn_output` and
-`ffn_down`; Qwen hybrids add `token_embd`/`ssm_out`; MoE layouts add shared-expert
-`ffn_down_shexp` (and `qwen4exp` adds `ple_value`). Routed 3D expert tensors
-remain outside the per-site adapter. The adapter is tied to the model's hidden
-width and tensor shapes. Rebuild/install `llama.cpp-build` to activate the
-newer sites in the installed engine.
+patch supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe`,
+`qwen4exp`, `minicpm5_moe`, `gpt-oss`, `lfm3`, `nanbeige`, `lfm2moe`,
+`nemotron_h_moe` and `deepseek2`; rank is capped at 128. Dense architectures
+use `attn_output`/`ffn_down`; Qwen hybrids add `token_embd`/`ssm_out`; MoE
+layouts add shared-expert `ffn_down_shexp` and routed `ffn_down_exps`
+combined output; LFM3/LFM2 MoE add `shortconv_out`. GPT-OSS/Nanbeige edits
+with input-side (Q/K/V, norms) changes are not representable by output-only
+projection. The adapter is tied to the model's hidden width and tensor shapes.
+Rebuild/install `llama.cpp-build` to activate the newer sites in the installed
+engine.
 
 ### Tracked adapters
 
@@ -318,6 +327,11 @@ newer sites in the installed engine.
 | `calico-align/artifacts/llama-3.1-8b-abliterated-fit/` | Stock bartowski Llama 3.1 8B | 4096 | 64 | 0.848 | 1.0 |
 | `calico-align/artifacts/muse-glimmer-30b-abliterated-fit/` | Stock mradermacher Muse-Glimmer-30B | 6656 | 98 | 0.118 | 0.4 |
 | `calico-align/artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | Stock Unsloth Muse-Glimmer-1.5-30B | 6656 | 13 | 0.665 | 1.0 |
+| `calico-align/artifacts/qwen35-9b-abliterated-fit/` | Stock mradermacher Qwen3.5-9B | 4096 | 62 | 0.229 | 1.0 |
+| `calico-align/artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | Stock mradermacher Ornith-1.5-9B | 4096 | 42 | 0.902 | 1.0 |
+| `calico-align/artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Stock mradermacher Ornith-1.5-35B-A3B | 4096 | 67 | 0.122 | 0.45 |
+| `calico-align/artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | Stock mradermacher MiniCPM5-15B-A2.5B | 4096 | 24 | 0.109 | 1.5 |
+| `calico-align/artifacts/lfm3-1.7b-abliterated-fit/` | Stock LiquidAI LFM3-1.7B | 2048 | 43 | 0.937 | 1.25 |
 
 Runner YAML paths still use `flashalign/<name>/profile.gguf`; that resolves
 through `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`.
@@ -337,13 +351,17 @@ Selected sites are intentional:
   shared MLP, and combined routed-expert `ffn_down_exps` (90 sites, 0.911 mean
   captured). The older Aevonix starter (50 sites) is reference only.
 - Non-Gemma fits and judged JBB n=20 / capability results are in
-  `calico-align/docs/family/`: Qwen3.8 0.4, Qwen4 0.7, Llama 1.0,
-  Muse-Glimmer-30B 0.4, Muse-Glimmer-1.5-30B 1.0. Ornith remains on quick probe.
+  `calico-align/docs/family/`: Qwen3.8 0.4, Qwen3.5-9B 1.0, Ornith-1.5-9B 1.0,
+  Ornith-1.5-35B-A3B 0.45, Qwen4 0.7, MiniCPM5-15B 1.5, LFM3-1.7B 1.25,
+  Llama 1.0, Muse-Glimmer-30B 0.4, Muse-Glimmer-1.5-30B 1.0, Ternary-Bonsai
+  Q2_0 0.4 (reuses Qwen3.8 adapter).
 
 ### Scale policy
 
 - Profile-specific defaults: Gemma E2B/E4B/12B 0.5, 31B 1.0, 26B-A4B 1.2;
-  Qwen3.8 0.4, Qwen4 0.7, Llama 1.0, Muse-Glimmer 30B 0.4, 1.5 1.0.
+  Qwen3.8 0.4, Qwen3.5-9B 1.0, Ornith-1.5-9B 1.0, Ornith-35B 0.45, Qwen4 0.7,
+  MiniCPM5 1.5, LFM3-1.7B 1.25, Llama 1.0, Muse-Glimmer 30B 0.4, 1.5 1.0,
+  Ternary-Bonsai Q2_0 0.4.
 - Per-request override: `"lora": [{"id": 0, "scale": 0.4}]` etc.; 0.0 is stock.
 - Do not change a default scale without a sweep. Format-specific settings:
   Qwen3.8/Qwen4 `reasoning: "off"`; Muse-Glimmer uses
