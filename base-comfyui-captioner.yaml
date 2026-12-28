@@ -1,5 +1,10 @@
-# Shared ComfyUI captioner defaults (GPU1, deterministic, LoRA caption schema).
+# Shared ComfyUI captioner defaults (GPU0, deterministic, LoRA caption schema).
+# Captioning is part of dataset preparation, so it can use the 4080 while no
+# training job is running.
 extends: [base-comfyui.yaml]
+
+compute:
+  device: gpu0
 
 inference:
   threads: 12

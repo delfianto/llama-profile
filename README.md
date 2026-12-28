@@ -449,8 +449,9 @@ Why the profiles look the way they do:
   the engine does not fill the card to the edge.
 - 12B-class Q4 fits one card; 26–31B needs a layer split across both; 35B-A3B
   stays on the 4080 by parking MoE experts on the CPU with `n_cpu_moe: 28`.
-- Captioners and prompt services run on the 3060 while chat keeps the 4080.
-  Chat uses 8080; ComfyUI service profiles leave the port to the launcher.
+- Captioners run on the 4080 (GPU0) for dataset prep when no training job is
+  active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
+  remaining capacity. ComfyUI profiles leave the port to the launcher.
 
 Day-to-day commands:
 
@@ -464,7 +465,7 @@ llama serve --config /srv/appdata/llama/gemma4-12b-hauhaucs.yaml
 # FlashAlign E2B: aligned at 0.5 by default, stock on request
 llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
 
-# Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
+# Captioner on GPU0 for dataset preparation (no training running)
 llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 
 # ComfyUI prompt assistant; prompt read from prompts/prompt-assistant.md

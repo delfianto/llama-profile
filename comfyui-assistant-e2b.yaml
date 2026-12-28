@@ -5,6 +5,7 @@ paths:
   model: hauhaucs/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
 
 compute:
+  device: gpu1
   gpu_layers: auto
 
 inference:

@@ -103,7 +103,7 @@ expected.
 base.yaml                         machine defaults (paths, compute, engine, sampling)
 base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
 base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY, fit_target 1024)
-base-comfyui.yaml                 ComfyUI service device defaults (GPU1)
+base-comfyui.yaml                 ComfyUI service shared inference defaults
 base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
 base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
 base-muse-glimmer.yaml            Muse-Glimmer family dual-GPU defaults
@@ -170,10 +170,10 @@ override; `base` means it inherits 32768.
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
 | `comfyui-assistant-e2b.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
-| `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-26b-a4b.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui-captioner-26b-a4b.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
 
 ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
 block locally). Only one service can bind a given port at a time.

@@ -1,8 +1,5 @@
-# Shared ComfyUI service defaults: GPU1 worker, 4k context, 512-token batches.
+# Shared ComfyUI service defaults: 4k context, 512-token batches.
 extends: [base.yaml]
-
-compute:
-  device: gpu1
 
 inference:
   context_size: 4096
