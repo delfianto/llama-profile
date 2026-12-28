@@ -346,7 +346,6 @@ calico-align/
     <model>/                      one plain model-name directory per target model
       README.md                   fit target, provenance, benchmarks, capability, terms
       profile.gguf, profile.json, profile.safetensors, sha256.json
-    gemma4-e2b/synthetic/         runtime-only synthetic rank-1 fixture
   src/calico_align/               converter, fitter, probe, benchmark, capability
   docs/README.md                  documentation index + model catalog
 ```
@@ -364,7 +363,6 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | Profile | Adapter | Default scale |
 | --- | --- | ---: |
 | `gemma4-e2b-fa.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
-| `gemma4-e2b-synthetic-fa.yaml` | `flashalign/gemma4-e2b/synthetic/profile.gguf` | 0.0 |
 | `gemma4-e4b-fa.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
 | `gemma4-12b-fa.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
 | `gemma4-26b-a4b-fa.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |

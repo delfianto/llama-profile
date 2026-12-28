@@ -112,7 +112,7 @@ README.md                         user-facing technical reference
 
 The companion `/srv/appdata/calico-align` repository holds the FlashAlign code
 and artifacts previously stored in `flashalign/`: `artifacts/` (adapter bundles),
-`src/calico_align/` (converter/fitter/probe/synthetic/scale tooling), `scripts/`
+`src/calico_align/` (converter/fitter/probe/benchmark/capability/scale tooling), `scripts/`
 (sweep helper), `docs/` (profiles, refit, notices), and its own `licenses/`.
 
 `example.yaml` lists the active profiles. Keep that list in sync when adding or
@@ -181,7 +181,6 @@ a time.
 | `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
 | `gemma4-e2b-fa.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-e2b-synthetic-fa.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
 | `gemma4-e4b-fa.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma4-12b-fa.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma4-26b-a4b-fa.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
@@ -323,7 +322,7 @@ notes; the catalog is in
 
 | Directory (`calico-align/artifacts/`) | Target model | Default scale |
 | --- | --- | ---: |
-| `gemma4-e2b/` (+ `synthetic/` fixture) | Gemma 4 E2B | 0.5 |
+| `gemma4-e2b/` | Gemma 4 E2B | 0.5 |
 | `gemma4-e4b/` | Gemma 4 E4B | 0.5 |
 | `gemma4-12b/` | Gemma 4 12B | 0.5 |
 | `gemma4-26b-a4b/` | Gemma 4 26B-A4B | 1.2 |
@@ -345,8 +344,7 @@ FA profiles only override model-specific settings (device/split, context/batch/
 ubatch, reasoning/template flags, speculative head, and lora scale).
 
 Runner YAML paths use `flashalign/<model>/profile.gguf`; that resolves through
-`/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`. The synthetic
-runtime fixture is `flashalign/gemma4-e2b/synthetic/profile.gguf`. Older
+`/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`. Older
 standalone starter/q4stock variants were retired; details of the kept fit and
 its source pair are in each artifact README.
 

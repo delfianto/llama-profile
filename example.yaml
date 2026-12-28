@@ -20,7 +20,7 @@
 #   gemma4-31b-fa.yaml              thedrummer-rocinante-x-12b.yaml
 #   gemma4-e2b-aggressive.yaml              qwen3.8-27b-fa.yaml
 #   gemma4-e2b-fa.yaml              qwen4-35b-a3b-fa.yaml
-#   gemma4-e2b-synthetic-fa.yaml    llama-3.1-8b-fa.yaml
+#   gemma4-e2b-fa.yaml              llama-3.1-8b-fa.yaml
 #   muse-glimmer-30b-fa.yaml        muse-glimmer-1.5-30b-fa.yaml
 #   qwen3.5-9b-fa.yaml              ornith-1.5-9b-fa.yaml
 #   ornith-1.5-35b-a3b-fa.yaml      minicpm5-15b-a2.5b-fa.yaml
