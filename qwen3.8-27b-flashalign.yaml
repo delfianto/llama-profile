@@ -18,5 +18,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/qwen3.8-27b-abliterated-fit/profile.gguf
+  - path: flashalign/qwen3.8-27b/profile.gguf
     scale: 0.4

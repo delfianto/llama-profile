@@ -18,5 +18,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/ornith-1.5-35b-a3b-abliterated-fit/profile.gguf
+  - path: flashalign/ornith-1.5-35b-a3b/profile.gguf
     scale: 0.45

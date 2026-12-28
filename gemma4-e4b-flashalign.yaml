@@ -15,5 +15,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/gemma4-e4b-abliterated-fit/profile.gguf
+  - path: flashalign/gemma4-e4b/profile.gguf
     scale: 0.5

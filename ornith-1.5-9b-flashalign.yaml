@@ -1,4 +1,4 @@
-# Stock Ornith-1.5-9B Q4_K_M with the local 12-site layer 15-20 fit.
+# Stock Ornith-1.5-9B Q4_K_M with the local 42-site fit (layers 0-20).
 paths:
   model: mradermacher/Ornith-1.5-9B.Q4_K_M.gguf
 
@@ -15,5 +15,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/ornith-1.5-9b-abliterated-fit/profile.gguf
+  - path: flashalign/ornith-1.5-9b/profile.gguf
     scale: 1.0

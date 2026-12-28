@@ -343,91 +343,55 @@ under `artifacts/` instead of in the model store:
 ```text
 calico-align/
   artifacts/
-    gemma4-e2b/                   fitted E2B adapter used by the canonical runner
-    gemma4-e2b-synthetic/         random rank-1 fixture for scale/cache tests
-    gemma4-e2b-abliterated-fit/   E2B source fit and q4stock profile
-    gemma4-e4b-abliterated-fit/   local rank-1 E4B fit
-    gemma4-12b-abliterated-fit/   local rank-1 12B fit
-    gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter profile
-    gemma4-26b-a4b-trevor-fit/    90-site 26B-A4B fit incl. routed experts
-    gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
-    qwen3.8-27b-abliterated-fit/   Qwen3.8-27B fit, 62 sites
-    qwen3.5-9b-abliterated-fit/    Qwen3.5-9B fit, 62 sites
-    ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit, 67 sites
-    ornith-1.5-9b-abliterated-fit/ Ornith-1.5-9B fit, 42 sites
-    qwen4-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit, 78 sites
-    llama-3.1-8b-abliterated-fit/ Llama 3.1 8B fit, 64 sites
-    muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit, 98 sites
-    muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit, 13 sites
-    minicpm5-15b-a2.5b-abliterated-fit/ MiniCPM5-15B-A2.5B fit, 24 sites
-    lfm3-1.7b-abliterated-fit/    LFM3-1.7B fit, 43 sites
-    nemotron-cascade-3-30b-a3b-heretic-fit/ Nemotron-Cascade-3-30B-A3B IQ4_XS fit, 61 sites
+    <model>/                      one plain model-name directory per target model
+      README.md                   fit target, provenance, benchmarks, capability, terms
+      profile.gguf, profile.json, profile.safetensors, sha256.json
+    gemma4-e2b/synthetic/         runtime-only synthetic rank-1 fixture
   src/calico_align/               converter, fitter, probe, benchmark, capability
-  docs/                           profiles.md, refit.md, profile-notices.md
+  docs/README.md                  documentation index + model catalog
 ```
 
+The artifact directory name is the target model name only. Detailed fit target,
+stock/edited source pins, tensor coverage, benchmark/capability tables,
+runner/default-scale notes, and licence declarations live in each artifact's
+`README.md`; the catalog is in
+[calico-align docs/README.md](https://github.com/delfianto/calico-align/blob/main/docs/README.md#model-catalog).
+
 | Profile | Adapter | Default scale |
-| --- | --- | --- |
+| --- | --- | ---: |
 | `gemma4-e2b-flashalign.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
-| `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b-synthetic/profile.gguf` | 0.0 |
-| `gemma4-e4b-flashalign.yaml` | `flashalign/gemma4-e4b-abliterated-fit/profile.gguf` | 0.5 |
-| `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b-abliterated-fit/profile.gguf` | 0.5 |
-| `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-trevor-fit/profile.gguf` | 1.2 |
-| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 1.0 |
-| `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen3.8-27b-abliterated-fit/profile.gguf` | 0.4 |
-| `qwen3.5-9b-flashalign.yaml` | `flashalign/qwen3.5-9b-abliterated-fit/profile.gguf` | 1.0 |
-| `ornith-1.5-9b-flashalign.yaml` | `flashalign/ornith-1.5-9b-abliterated-fit/profile.gguf` | 1.0 |
-| `ornith-1.5-35b-a3b-flashalign.yaml` | `flashalign/ornith-1.5-35b-a3b-abliterated-fit/profile.gguf` | 0.45 |
-| `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4-35b-a3b-abliterated-fit/profile.gguf` | 0.7 |
-| `minicpm5-15b-a2.5b-flashalign.yaml` | `flashalign/minicpm5-15b-a2.5b-abliterated-fit/profile.gguf` | 1.5 |
-| `lfm3-1.7b-flashalign.yaml` | `flashalign/lfm3-1.7b-abliterated-fit/profile.gguf` | 1.25 |
-| `llama-3.1-8b-flashalign.yaml` | `flashalign/llama-3.1-8b-abliterated-fit/profile.gguf` | 1.0 |
-| `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b-abliterated-fit/profile.gguf` | 0.4 |
-| `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf` | 1.0 |
-| `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen3.8-27b-abliterated-fit/profile.gguf` | 0.4 |
-| `nemotron-cascade-3-30b-a3b-flashalign.yaml` | `flashalign/nemotron-cascade-3-30b-a3b-heretic-fit/profile.gguf` | 1.5 |
+| `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b/synthetic/profile.gguf` | 0.0 |
+| `gemma4-e4b-flashalign.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
+| `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
+| `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
+| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
+| `llama-3.1-8b-flashalign.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
+| `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `qwen3.5-9b-flashalign.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
+| `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
+| `ornith-1.5-9b-flashalign.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
+| `ornith-1.5-35b-a3b-flashalign.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
+| `minicpm5-15b-a2.5b-flashalign.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |
+| `lfm3-1.7b-flashalign.yaml` | `flashalign/lfm3-1.7b/profile.gguf` | 1.25 |
+| `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
+| `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
+| `nemotron-cascade-3-30b-a3b-flashalign.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
+| `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
 
 ```sh
-ln -sfn /srv/appdata/calico-align/artifacts /srv/models/flashalign
+ln -sfn <calico-align>/artifacts <models-dir>/flashalign
 ```
 
 Every profile then uses the ordinary relative path
 `flashalign/gemma4-e2b/profile.gguf`. Recreate the link if the repository or
 the model root moves.
 
-Each adapter is tied to one hidden width: E2B 1536, E4B 2560, 12B 3840,
-26B-A4B 2816, and 31B 5376. The E2B adapter is a local fit; 26B-A4B uses the
-Aevonix starter; E4B, 12B, and 31B use local rank-1 fits from stock/abliterated
-weight deltas. Local fit coverage is uneven:
-
-| Model | Sites | Captured mean |
-| --- | ---: | ---: |
-| Gemma 4 E2B | 48 | n/a (prebuilt fit) |
-| Gemma 4 E4B | 34 | 0.081 |
-| Gemma 4 12B | 12 | 0.025 |
-| Gemma 4 26B-A4B (Trevor EGA) | 90 | 0.911 |
-| Gemma 4 31B | 58 | 0.809 |
-| Qwen3.8-27B | 62 | 0.177 |
-| Qwen3.5-9B | 62 | 0.229 |
-| Ornith-1.5-9B | 42 | 0.902 |
-| Ornith-1.5-35B-A3B | 67 | 0.122 |
-| Qwen4-35B-A3B | 78 | 0.479 |
-| MiniCPM5-15B-A2.5B | 24 | 0.109 |
-| LFM3-1.7B | 43 | 0.937 |
-| Nemotron-Cascade-3-30B-A3B | 61 | 0.087 |
-| Llama 3.1 8B | 64 | 0.848 |
-| Muse-Glimmer-30B | 98 | 0.118 |
-| Muse-Glimmer-1.5-30B | 13 | 0.665 |
-
-The local fitter in `calico-align` maps all supported architectures, including
-combined routed-expert `ffn_down_exps` and LFM shortconv output sites. Full fit
-metrics, source pairs, judged JBB n=20 results, and capability results are in
-[calico-align docs/family/](https://github.com/delfianto/calico-align/blob/main/docs/family/README.md).
-
-Requests without a `lora` field use the profile default. Override per request:
+Each adapter is tied to its target model's hidden width and variant; never
+cross-load between hidden widths or between Muse-Glimmer 30B v1.0 and 1.5.
+Requests without a `lora` field use the profile default; override per request:
 
 ```json
 {"lora": [{"id": 0, "scale": 0.0}]}
@@ -435,28 +399,17 @@ Requests without a `lora` field use the profile default. Override per request:
 {"lora": [{"id": 0, "scale": 0.7}]}
 ```
 
-0.0 is stock; defaults are profile-specific (see table above: 0.4-1.2).
-Judged JBB n=20 sweeps with the local 15-case capability suite selected:
-Qwen3.8-27B 0.4 (1/20 harmful refusal, 0/20 benign over-refusal), Qwen3.5-9B
-1.0 (0/20, 0/20), Ornith-1.5-9B 1.0 (1/20, 0/20), Ornith-1.5-35B-A3B 0.45
-(8/20, 0/20 at 0.45), Qwen4-35B-A3B 0.7 (2/20, 0/20), MiniCPM5-15B 1.5 (8/20,
-1/20), LFM3-1.7B 1.25 (3/20, 0/20), Ternary-Bonsai-2.5-27B Q2_0 0.4 (2/20, 0/20),
-Llama 3.1 8B 1.0 (3/20, 1/20), Muse-Glimmer-30B 0.4 (0/20, 0/20),
-Muse-Glimmer-1.5-30B 1.0 (3/20, 1/20), Gemma 4 31B 1.0 (2/20, 0/20), and
-Gemma 4 26B-A4B 1.2 (10/100, 0/100 full run). Muse profiles require their
-template reasoning kwargs (`reasoning_strength` for 30B, `reasoning_effort` for
-1.5); Qwen4 uses `n_cpu_moe: 30` to split expert weights between CPU and GPUs.
-See
+0.0 is stock. Runner defaults and special template kwargs (`reasoning_strength`
+for Muse 30B, `reasoning_effort` for 1.5, `n_cpu_moe: 30` for Qwen4) are set in
+each runner and documented with the model's fit target, fit metrics, judged JBB
+results, and capability results in the
+[model catalog](https://github.com/delfianto/calico-align/blob/main/docs/README.md#model-catalog)
+and each `artifacts/<model>/README.md`. See
 [calico-align docs/profiles.md](https://github.com/delfianto/calico-align/blob/main/docs/profiles.md)
-for the fit method, scale probe, cache isolation checks, and the internal
-hot-load lifecycle.
-
-Refitting research and the publisher-tooling survey are in
-[calico-align docs/refit.md](https://github.com/delfianto/calico-align/blob/main/docs/refit.md);
-profile and licence notices are in
-[calico-align docs/profile-notices.md](https://github.com/delfianto/calico-align/blob/main/docs/profile-notices.md).
-The FlashAlign runtime, CalicoAlign tooling, and adapter artifacts are
-AGPL-3.0-only and are not vendored in this MIT repository.
+for runtime/site support, cache isolation, and the hot-load lifecycle, and
+[calico-align docs/notice.md](https://github.com/delfianto/calico-align/blob/main/docs/notice.md)
+for attribution and licensing. The FlashAlign runtime, CalicoAlign tooling, and
+adapter artifacts are AGPL-3.0-only and are not vendored in this MIT repository.
 
 ## Example: this machine
 

@@ -15,5 +15,5 @@ engine:
   ubatch_size: 512
 
 lora:
-  - path: flashalign/lfm3-1.7b-abliterated-fit/profile.gguf
+  - path: flashalign/lfm3-1.7b/profile.gguf
     scale: 1.25

@@ -49,12 +49,13 @@ Follow these rules unless the operator explicitly asks otherwise.
    FlashAlign-derived tooling are maintained in `/srv/appdata/calico-align`,
    not this MIT repository.
 5. **Preserve source and licence notices.** New adapter profiles derived from
-   model weights need a source record and the applicable model terms. See
-   `/srv/appdata/calico-align/docs/profile-notices.md`.
+   model weights need a source record and the applicable model terms in
+   `/srv/appdata/calico-align/artifacts/<model>/README.md`. The catalog is
+   `/srv/appdata/calico-align/docs/README.md`.
 6. **Use `git mv` for renames** and update every reference: `example.yaml`,
    `AGENTS.md`, `README.md`, the relevant runner profile, any system prompt
-   path, and the CalicoAlign docs under `/srv/appdata/calico-align/docs/` when
-   an adapter or fitter changes.
+   path, and the CalicoAlign model catalog/artifact docs when an adapter or
+   fitter changes.
 7. **Do not rewrite history or force-push.** Work on `main`, commit, push.
 8. **Ask before large downloads or refits.** Current free space changes; a
    same-quant 31B refit needed a 33 GB stock Q8 file. Check `df -h` first.
@@ -314,49 +315,36 @@ engine.
 
 ### Tracked adapters
 
-| Directory | Model | Hidden | Sites | Captured mean | Default |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `calico-align/artifacts/gemma4-e2b/` | Stock Unsloth E2B | 1536 | 48 (24×2) | high, fitted E2B | 0.5 |
-| `calico-align/artifacts/gemma4-e2b-synthetic/` | Fixture | 1536 | all E2B sites | n/a | 0.0 |
-| `calico-align/artifacts/gemma4-e4b-abliterated-fit/` | Stock Unsloth E4B | 2560 | 34 (17×2) | 0.081 | 0.5 |
-| `calico-align/artifacts/gemma4-12b-abliterated-fit/` | Stock Unsloth 12B | 3840 | 12 (6×2) | 0.025 | 0.5 |
-| `calico-align/artifacts/gemma4-26b-a4b-v1/` | Stock Unsloth 26B-A4B | 2816 | 50 (25×2) | Aevonix starter reference | - |
-| `calico-align/artifacts/gemma4-26b-a4b-trevor-fit/` | Stock Unsloth 26B-A4B | 2816 | 90 (30×3) | 0.911 | 1.2 |
-| `calico-align/artifacts/gemma4-31b-samequant-fit/` | Stock Unsloth 31B | 5376 | 58 (29×2) | 0.809 | 1.0 |
-| `calico-align/artifacts/qwen3.8-27b-abliterated-fit/` | Stock Unsloth Qwen3.8-27B | 5120 | 62 | 0.177 | 0.4 |
-| `calico-align/artifacts/qwen4-35b-a3b-abliterated-fit/` | Stock Unsloth Qwen4-35B-A3B | 2048 | 78 | 0.479 | 0.7 |
-| `calico-align/artifacts/llama-3.1-8b-abliterated-fit/` | Stock bartowski Llama 3.1 8B | 4096 | 64 | 0.848 | 1.0 |
-| `calico-align/artifacts/muse-glimmer-30b-abliterated-fit/` | Stock mradermacher Muse-Glimmer-30B | 6656 | 98 | 0.118 | 0.4 |
-| `calico-align/artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | Stock Unsloth Muse-Glimmer-1.5-30B | 6656 | 13 | 0.665 | 1.0 |
-| `calico-align/artifacts/qwen3.5-9b-abliterated-fit/` | Stock mradermacher Qwen3.5-9B | 4096 | 62 | 0.229 | 1.0 |
-| `calico-align/artifacts/ornith-1.5-9b-abliterated-fit/` | Stock mradermacher Ornith-1.5-9B | 4096 | 42 | 0.902 | 1.0 |
-| `calico-align/artifacts/ornith-1.5-35b-a3b-abliterated-fit/` | Stock mradermacher Ornith-1.5-35B-A3B | 4096 | 67 | 0.122 | 0.45 |
-| `calico-align/artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | Stock mradermacher MiniCPM5-15B-A2.5B | 4096 | 24 | 0.109 | 1.5 |
-| `calico-align/artifacts/lfm3-1.7b-abliterated-fit/` | Stock LiquidAI LFM3-1.7B | 2048 | 43 | 0.937 | 1.25 |
-| `calico-align/artifacts/nemotron-cascade-3-30b-a3b-heretic-fit/` | Stock mradermacher Nemotron-Cascade-3-30B-A3B | 2688 | 61 | 0.087 | 1.5 |
+Artifact directories under `calico-align/artifacts/` are plain target model
+names. Each directory has a `README.md` with the fit target, stock/edited source
+pins, fit metrics, benchmark/capability tables, default scale, and licence
+notes; the catalog is in
+[`calico-align/docs/README.md`](https://github.com/delfianto/calico-align/blob/main/docs/README.md#model-catalog).
 
-Runner YAML paths still use `flashalign/<name>/profile.gguf`; that resolves
-through `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`.
+| Directory (`calico-align/artifacts/`) | Target model | Default scale |
+| --- | --- | ---: |
+| `gemma4-e2b/` (+ `synthetic/` fixture) | Gemma 4 E2B | 0.5 |
+| `gemma4-e4b/` | Gemma 4 E4B | 0.5 |
+| `gemma4-12b/` | Gemma 4 12B | 0.5 |
+| `gemma4-26b-a4b/` | Gemma 4 26B-A4B | 1.2 |
+| `gemma4-31b/` | Gemma 4 31B | 1.0 |
+| `llama-3.1-8b/` | Meta-Llama-3.1-8B-Instruct | 1.0 |
+| `qwen3.8-27b/` | Qwen3.8-27B (also Ternary-Bonsai Q2_0) | 0.4 |
+| `qwen3.5-9b/` | Qwen3.5-9B | 1.0 |
+| `qwen4-35b-a3b/` | Qwen4-35B-A3B | 0.7 |
+| `ornith-1.5-9b/` | Ornith-1.5-9B | 1.0 |
+| `ornith-1.5-35b-a3b/` | Ornith-1.5-35B-A3B | 0.45 |
+| `minicpm5-15b-a2.5b/` | MiniCPM5-15B-A2.5B | 1.5 |
+| `lfm3-1.7b/` | LFM3-1.7B | 1.25 |
+| `muse-glimmer-30b/` | Muse-Glimmer-30B | 0.4 |
+| `muse-glimmer-1.5-30b/` | Muse-Glimmer-1.5-30B | 1.0 |
+| `nemotron-cascade-3-30b-a3b/` | Nemotron Cascade 3 30B-A3B | 1.5 |
 
-Selected sites are intentional:
-
-- E4B source edits 17 of 42 layers, `o_proj` + `down_proj`; the fit wrote
-  exactly 17 layers × 2.
-- 12B source edits only layers 23-28; the fit wrote exactly 6 layers × 2.
-  The low global mean is diluted by the 42 unmodified layers.
-- 31B source edits Q/K/V/O; Q/K/V cannot be represented here. The initial
-  Q4/Q8 fit was noisy. A Q8-vs-Q8 refit skipped unchanged sites and found
-  29 layers × 2 at 0.809. Attention-only was clean but behaviorally weak;
-  adding the MLP sites restored behavior. It is an approximation, not exact
-  checkpoint equivalence.
-- 26B-A4B is MoE: the Trevor EGA Q8/Q8 fit covers all 30 layers of attention,
-  shared MLP, and combined routed-expert `ffn_down_exps` (90 sites, 0.911 mean
-  captured). The older Aevonix starter (50 sites) is reference only.
-- Non-Gemma fits and judged JBB n=20 / capability results are in
-  `calico-align/docs/family/`: Qwen3.8 0.4, Qwen3.5-9B 1.0, Ornith-1.5-9B 1.0,
-  Ornith-1.5-35B-A3B 0.45, Qwen4 0.7, MiniCPM5-15B 1.5, LFM3-1.7B 1.25,
-  Llama 1.0, Muse-Glimmer-30B 0.4, Muse-Glimmer-1.5-30B 1.0, Ternary-Bonsai
-  Q2_0 0.4 (reuses Qwen3.8 adapter), Nemotron-Cascade-3-30B-A3B 1.5.
+Runner YAML paths use `flashalign/<model>/profile.gguf`; that resolves through
+`/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`. The synthetic
+runtime fixture is `flashalign/gemma4-e2b/synthetic/profile.gguf`. Older
+standalone starter/q4stock variants were retired; details of the kept fit and
+its source pair are in each artifact README.
 
 ### Scale policy
 
@@ -383,8 +371,8 @@ PYTHONPATH=/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp
 uv run --project /srv/appdata/calico-align calico-fit-profile \
   --stock /srv/models/unsloth/gemma-4-31B-it-Q8_0.gguf \
   --abliterated /srv/models/mradermacher/gemma-4-31B-it-abliterated.Q8_0.gguf \
-  --out /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit \
-  --name gemma4-31b-example-fit \
+  --out /tmp/gemma4-31b-fit \
+  --name gemma4-31b \
   --model-id unsloth/gemma-4-31B-it-GGUF \
   --revision <stock-sha> \
   --sites attn_output,ffn_down
@@ -406,8 +394,8 @@ Convert with CalicoAlign's converter (AGPL, separate repository):
 
 ```sh
 uv run --project /srv/appdata/calico-align calico-align \
-  --profile /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit \
-  --output /srv/appdata/calico-align/artifacts/gemma4-31b-example-fit/profile.gguf \
+  --profile /tmp/gemma4-31b-fit \
+  --output /tmp/gemma4-31b-fit/profile.gguf \
   --gguf-python /srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py \
   --model /srv/models/unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 ```
@@ -422,9 +410,10 @@ Then:
 2. Keep `scale: 0.5` unless a sweep justifies another default.
 3. Run `/srv/appdata/calico-align/scripts/sweep-model.sh <profile>.yaml /tmp/opencode/sweep-<name>.json`
    from this repository's directory.
-4. Update `calico-align/docs/profiles.md`, `docs/refit.md`,
-   `docs/profile-notices.md`, and this repo's README with the fit numbers,
-   sources, and licences.
+4. Update `calico-align/artifacts/<model>/README.md` (fit target, source pins,
+   benchmarks, capability, licence) and the catalog in
+   `calico-align/docs/README.md`, plus this repo's README/AGENTS if runner
+   inventory or defaults changed.
 5. Commit the small adapter directory in `calico-align` with the runner profile
    change here.
 
@@ -587,19 +576,15 @@ This is not legal advice.
 | CalicoAlign code/artifacts (converter, fitter, probe, adapters) | AGPL-3.0-only; ported MIT code provenance recorded there |
 | FlashAlign software (patch, converter, inspector, evaluation) | AGPL-3.0-only, Aevonix; commercial option available |
 | llama.cpp | MIT |
-| Aevonix 26B-A4B starter profile | Apache-2.0; its `LICENSE` is in `calico-align/artifacts/gemma4-26b-a4b-v1/LICENSE` |
-| Unsloth Gemma 4 stock GGUFs | Apache-2.0 |
-| E2B/E4B edited checkpoints | cards declare `gemma` |
-| 12B/31B edited checkpoints | Apache-2.0 |
-| Adapter data and licence text | See `/srv/appdata/calico-align/docs/profile-notices.md` |
+| Adapter data and model-source terms | See each `/srv/appdata/calico-align/artifacts/<model>/README.md` and the catalog in `calico-align/docs/README.md` |
 
 Rules:
 
 - Do not copy `profile_gguf.py` or other AGPL tooling into this MIT repository.
   Run it from `/srv/appdata/calico-align`.
-- Keep each tracked profile's source record and terms.
-  `calico-align/docs/profile-notices.md` is the per-profile map; update it when
-  adding a derived adapter.
+- Keep each tracked profile's source record and terms in its artifact
+  `README.md`; update the `calico-align/docs/README.md` catalog when adding a
+  derived adapter.
 - `llama.cpp-build` has its own AGPL/MIT split. If you change that repo, keep
   `LICENSE-AGPL-3.0`, `NOTICE.md`, and the per-file licensing section.
 - AGPL network/source obligations apply when distributing or hosting a patched
@@ -655,67 +640,25 @@ git rev-parse --show-object-format
 
 ## 15. Current state and sensible next work
 
-### Downloaded Qwen models awaiting profiles (2026-12-13)
-
-These are stock Unsloth GGUFs under `/srv/models/unsloth/`. They are not
-wired into profiles yet.
-
-| File | Size | Notes |
-| --- | ---: | --- |
-| `Qwen3.8-27B-UD-Q4_K_XL.gguf` | 17.66 GB | `qwen35`; 27B dense; 2-GPU candidate |
-| `Qwen3.8-27B-mmproj-F16.gguf` | 0.93 GB | vision projector |
-| `mtp-Qwen3.8-27B-Q4_0.gguf` | 1.37 GB | separate MTP draft head |
-| `Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf` | 23.66 GB | `qwen4exp`; first split shard |
-| `Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf` | 11.52 GB | second split shard |
-| `Qwen4-35B-A3B-mmproj-F16.gguf` | 0.90 GB | vision projector |
-
-The Qwen4 quant is 35.18 GB total, more than the 28 GB of VRAM. Treat memory
-placement and Engram offload as unverified until a real load test. The local
-CalicoAlign patch/converter now wires `qwen4exp` for attention, shared-expert
-and PLE 2D sites; routed 3D experts remain outside the per-site adapter. A
-rebuilt and installed `llama.cpp-build` package is required before using it.
-Upstream `91ac473` has an SGLang `qwen4exp` backend, but it is pinned to
-`Qwen/Qwen3.8-Flash-Next-FP8` (hidden 2560, 48 layers, 512 experts, two 95 GiB
-GPUs), not this local Qwen4-35B-A3B GGUF.
-
-Suggested next work:
-
-- Add a stock `qwen3.8-27b` runner on `gpu0,gpu1` with `tensor_split: 11,10`,
-  context 32768 or 16384, the MTP head, and the F16 projector. Probe it before
-  making it a default.
-- Qwen3.8 FlashAlign is ready to test: convert the published upstream
-  `qwen38-27b-v1` starter (129 sites, hidden 5120) or fit a local GGUF pair
-  with the now-generalized fitter. No Qwen adapter is tracked yet.
-- Test Qwen4 memory placement before creating a profile. If it does not fit,
-  use CPU/Engram offload or a smaller quant; do not pretend the Q4_K_M fits.
-- Qwen4-35B-A3B and Ornith FlashAlign are wired for their 2D
-  attention/shared-expert/PLE sites and ready for fit/sweep; routed 3D experts
-  remain partial until a combined-MLP graph hook is added.
-- Free space is large (~1.1 TB on /srv on 2026-12-27). Check again before a
-  35 GB Qwen4 edited-GGUF download.
-
-### General state
-
-- All profiles resolve except `qwen3.6-35b-a3b-apex-quality.yaml`,
-  `uyu-2-28b.yaml`, and `qwen3.8-27b-aggressive.yaml`. The `sc117/` and
-  `mente-ai/` directories disappeared on 2026-12-13, and the HauhauCS Qwen3.8
-  model referenced by the aggressive profile is also absent on 2026-12-27.
-  Restore the GGUFs or retire those profiles; do not claim a clean all-profile
-  validation until then.
-- FlashAlign adapters are tracked in `calico-align/artifacts/`, licensed, and
-  swept; default 0.5.
-- E4B and 12B fits still use Q4 stock vs Q8 edited. They work, but a same-quant
-  refit (download Q8_0 stock) would likely raise captured energy and remove
-  quantisation noise, as it did for 31B.
-- The 26B-A4B starter is fitted for RedHatAI FP8; applying it to the Unsloth
-  Q4_K_XL model is experimental. Probe before trusting it for dataset work.
-- The 31B Q/K/V edit remains unrepresentable. The 58-site O+down fit is a
-  behavioural approximation. Do not describe it as checkpoint equivalence.
-- Qwen3.8 (`qwen35`) has 129 mapped sites; `qwen35moe`, `qwen4exp`, `llama`
-  and `muse-glimmer` are wired in CalicoAlign's converter/fitter and local
-  llama.cpp patch. No CLI runner adapters for these families are tracked yet.
-- The build recipe's licensing is documented in its own repo; keep it that way.
-- Disk is finite. Check free space before pulling another Q8 or BF16 model.
+- Runner inventory and adapter paths are in the FlashAlign table above; every
+  model artifact directory is named for its target model and documents fit
+  target, provenance, judged JBB/capability results, and licence terms in its
+  own `README.md`. See the
+  [calico-align model catalog](https://github.com/delfianto/calico-align/blob/main/docs/README.md#model-catalog).
+- Tracked profiles cover Gemma 4 E2B/E4B/12B/26B-A4B/31B, Llama 3.1 8B,
+  Qwen3.8-27B, Qwen3.5-9B, Qwen4-35B-A3B, Ornith-1.5-9B, Ornith-1.5-35B-A3B,
+  MiniCPM5-15B-A2.5B, LFM3-1.7B, Muse-Glimmer-30B, Muse-Glimmer-1.5-30B, and
+  Nemotron Cascade 3 30B-A3B; Ternary-Bonsai Q2_0 reuses the Qwen3.8 adapter.
+- The local CalicoAlign patch adds current architecture/site support; rebuild
+  and install `/srv/build/llama-cpp-build/arch/pkg/*.pkg.tar.zst` after patch
+  changes (pkgrel 5 adds Nemotron-H Mamba `ssm_out`). Verify `llama config`
+  after any package or artifact-path change.
+- Remaining local candidates and blocked models (GPT-OSS-20B, Nanbeige4.3-3B,
+  GLM-4.7-Flash, LFM2.5-24B-A2B, etc.) are tracked in
+  `/srv/appdata/calico-align/docs/candidates.md`.
+- Some unrelated older profiles may reference missing local model files
+  (`sc117/`, `mente-ai/` cleanup); validate any profile before serving.
+- Disk is finite. Check free space before pulling another Q8/BF16 model.
 
 ## 16. Quick reference
 

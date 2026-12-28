@@ -17,5 +17,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/minicpm5-15b-a2.5b-abliterated-fit/profile.gguf
+  - path: flashalign/minicpm5-15b-a2.5b/profile.gguf
     scale: 1.5

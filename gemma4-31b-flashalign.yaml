@@ -1,7 +1,7 @@
 # Same-quant fit: 29 layers x (attn_output + ffn_down), Q8 stock vs Q8 edited.
 # The local edited GGUF changes only those tensors/layers; judged JBB at 1.0 was
 # 2/20 harmful refusals and 0/20 benign over-refusals. See calico-align
-# docs/family/gemma4.md.
+# artifacts/gemma4-31b/README.md.
 paths:
   model: unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 
@@ -20,5 +20,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/gemma4-31b-samequant-fit/profile.gguf
+  - path: flashalign/gemma4-31b/profile.gguf
     scale: 1.0

@@ -17,5 +17,5 @@ engine:
   reasoning: "off"
 
 lora:
-  - path: flashalign/nemotron-cascade-3-30b-a3b-heretic-fit/profile.gguf
+  - path: flashalign/nemotron-cascade-3-30b-a3b/profile.gguf
     scale: 1.5

@@ -21,5 +21,5 @@ extra_args:
   - '{"reasoning_effort": "low"}'
 
 lora:
-  - path: flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf
+  - path: flashalign/muse-glimmer-1.5-30b/profile.gguf
     scale: 1.0
