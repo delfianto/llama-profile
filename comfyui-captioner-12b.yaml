@@ -7,10 +7,6 @@ compute:
 inference:
   context_size: 4096
 
-server:
-  host: 127.0.0.1
-  port: 8091
-
 sampling:
   temperature: 0.0
 
