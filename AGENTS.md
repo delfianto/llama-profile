@@ -113,8 +113,8 @@ bases/
   comfyui.yaml                      ComfyUI service shared inference defaults
   comfyui-captioner.yaml            shared captioner defaults (deterministic, LoRA schema)
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
-qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b,
-              qwen4-35b-a3b, bonsai-2.5-27b
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
+bonsai/       bonsai-2.5-27b.yaml
 ornith/       ornith-1.5-{9b,35b-a3b}.yaml
 gpt/          gpt-oss-20b.yaml
 muse/         muse-glimmer-{30b,1.5-30b}.yaml
@@ -227,7 +227,7 @@ the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector.
 | `ornith/ornith-1.5-35b-a3b.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
 | `minicpm/minicpm5-15b-a2.5b.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
 | `lfm/lfm3-1.7b.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
-| `qwen/bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
+| `bonsai/bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
 | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 
 ### Additional roleplay and direct models
@@ -251,8 +251,8 @@ schema-only and intentionally has no profile inventory.
 
 1. Confirm the GGUF is under `/srv/models/org/file.gguf`.
 2. Create `<purpose-or-model>.yaml` in the matching top-level folder
-   (`gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`,
-   `nemotron/`, `rp/`, or `comfyui/`). Include only overrides and the relative
+   (`gemma/`, `qwen/`, `bonsai/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
+   `minicpm/`, `nemotron/`, `rp/`, or `comfyui/`). Include only overrides and the relative
    `extends: [../bases/<family>.yaml]` chain.
 3. Use `paths.model: org/file.gguf`, not an absolute path.
 4. Use the hardware table above for a sensible device and context.
@@ -265,7 +265,7 @@ Naming conventions currently in use:
 - `comfyui/` — workflow services; filenames drop the folder prefix
   (`assistant-e2b.yaml`, `captioner-*.yaml`).
 - `rp/` — roleplay and creative finetunes (`gemma4-*`, `thedrummer-*`, `uyu-*`).
-- `gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
+- `gemma/`, `qwen/`, `bonsai/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
   `minicpm/`, `nemotron/` — stock/FlashAlign model runners by family.
 - `bases/` — shared layers; filenames drop the `base-` prefix (`gemma4.yaml`,
   `dual-gpu.yaml`, `comfyui-captioner.yaml`), keeping `base.yaml` as the root.
@@ -603,7 +603,7 @@ Before committing:
 A quick all-profile parse check:
 
 ```sh
-for f in bases/*.yaml gemma/*.yaml qwen/*.yaml ornith/*.yaml gpt/*.yaml \
+for f in bases/*.yaml gemma/*.yaml qwen/*.yaml bonsai/*.yaml ornith/*.yaml gpt/*.yaml \
          muse/*.yaml llama/*.yaml lfm/*.yaml minicpm/*.yaml nemotron/*.yaml \
          rp/*.yaml comfyui/*.yaml; do
   case "$f" in bases/base.yaml) continue;; esac

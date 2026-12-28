@@ -29,8 +29,8 @@ bases/
   comfyui.yaml                             ComfyUI service defaults
   comfyui-captioner.yaml                   ComfyUI captioner defaults
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
-qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b,
-              qwen4-35b-a3b, bonsai-2.5-27b
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
+bonsai/       bonsai-2.5-27b.yaml
 ornith/       ornith-1.5-{9b,35b-a3b}.yaml
 gpt/          gpt-oss-20b.yaml
 muse/         muse-glimmer-{30b,1.5-30b}.yaml
@@ -64,7 +64,7 @@ profiles survive moving the model root. This store is flat by publisher; a
 nested `org/repo/file.gguf` still resolves. A bare filename is searched
 recursively.
 
-Profiles live in top-level family or purpose folders (`gemma/`, `qwen/`,
+Profiles live in top-level family or purpose folders (`gemma/`, `qwen/`, `bonsai/`,
 `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`, `nemotron/`,
 `comfyui/`, `rp/`). Shared layers live under `bases/`; redundant prefixes
 (`base-`, `comfyui-`) are dropped inside those folders.
@@ -409,7 +409,7 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `muse/muse-glimmer-30b.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
 | `muse/muse-glimmer-1.5-30b.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
 | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
-| `qwen/bonsai-2.5-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `bonsai/bonsai-2.5-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 
 `gpt/gpt-oss-20b.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
 and the 22-site Heretic non-ARA output fit at 1.25.
