@@ -79,8 +79,8 @@ Follow these rules unless the operator explicitly asks otherwise.
 | CPU / RAM | Ryzen 9 9950X, 16 cores / 32 threads; ~60 GiB usable |
 | Interconnect | PCIe host bridge, no NVLink |
 | Default chat proxy | `127.0.0.1:8080` |
-| Vision services | captioners do not pin a port in their YAML; pass `--port` at launch |
-| ComfyUI prompt service | `127.0.0.1:8093` |
+| Vision / assistant services | no port pinned in ComfyUI YAML; pass `--port` at launch |
+| ComfyUI prompt service | launcher-selected port (`--port`) |
 | FlashAlign adapter symlink | `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts` |
 | gguf-py for fitting/conversion | `/srv/build/llama-cpp-build/arch/src/build/llama.cpp-git/src/llama.cpp-git/gguf-py` |
 | CalicoAlign code/artifacts (AGPL) | `/srv/appdata/calico-align` |
@@ -103,6 +103,8 @@ expected.
 base.yaml                         machine defaults (paths, compute, engine, sampling)
 base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
 base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY, fit_target 1024)
+base-comfyui.yaml                 ComfyUI service device defaults (GPU1)
+base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
 base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
 base-muse-glimmer.yaml            Muse-Glimmer family dual-GPU defaults
 base-ornith.yaml                  Ornith family MTP/reasoning defaults
@@ -167,14 +169,14 @@ override; `base` means it inherits 32768.
 
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
-| `comfyui-assistant.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | 8093 | Prompt assistant; `prompts/prompt-assistant.md` |
+| `comfyui-assistant.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
 | `comfyui-captioner-e2b.yaml` | Gemma 4 E2B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 | `comfyui-captioner-e4b.yaml` | Gemma 4 E4B Aggressive + f16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 | `comfyui-captioner-12b.yaml` | Gemma 4 12B Balanced + BF16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 | `comfyui-captioner-26b-a4b.yaml` | Gemma 4 26B A4B Balanced + BF16 projector | gpu1 | — | Captioner; `prompts/lora-captioner.md` |
 
-Captioners do not pin a port; choose one at launch (or add a `server:` block
-locally). Only one service can bind 8093 at a time.
+ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
+block locally). Only one service can bind a given port at a time.
 
 ### Gemma 4 chat and FlashAlign
 
@@ -639,7 +641,7 @@ git rev-parse --show-object-format
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
 | Context shorter than configured | `engine.parallel` > 1 divides the window. Keep 1. |
-| Port already in use | 8080 chat, 8093 assistant. Captioners use the wrapper/CLI port. Stop the other profile. |
+| Port already in use | 8080 chat; ComfyUI profiles use the wrapper/CLI port. Stop the other profile. |
 | `llama run` fails with a `--conversation` error | Known wrapper/engine mismatch. Use `llama serve`. |
 | `calico-align` converter refuses | Output exists, checksum mismatch, bad rank/orthonormality, or model architecture mismatch. |
 | Fit aborts on `degenerate delta` | Same-quant unchanged layer. Current fitter skips exact-zero deltas; for older copies, skip or use `--min-captured`. |

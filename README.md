@@ -19,6 +19,8 @@ VRAM to leave free, and which sampler settings each model wants.
 base.yaml                            machine layer: paths, compute, engine, sampling
 base-gemma4.yaml                     Gemma 4 FA family defaults
 base-gemma4-rp.yaml                  Gemma 4 roleplay family defaults
+base-comfyui.yaml                    ComfyUI service defaults
+base-comfyui-captioner.yaml          ComfyUI captioner defaults
 base-qwen3.8.yaml                    Qwen3.8/Bonsai family defaults
 base-muse-glimmer.yaml               Muse-Glimmer family defaults
 base-ornith.yaml                     Ornith family defaults
@@ -448,8 +450,7 @@ Why the profiles look the way they do:
 - 12B-class Q4 fits one card; 26–31B needs a layer split across both; 35B-A3B
   stays on the 4080 by parking MoE experts on the CPU with `n_cpu_moe: 28`.
 - Captioners and prompt services run on the 3060 while chat keeps the 4080.
-  Ports keep chat (8080) and the prompt assistant (8093) apart; captioner
-  profiles leave the port to the launcher.
+  Chat uses 8080; ComfyUI service profiles leave the port to the launcher.
 
 Day-to-day commands:
 
@@ -466,8 +467,8 @@ llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
 # Captioner pinned to the 3060; leaves the 4080 for the desktop and chat
 llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 
-# ComfyUI prompt assistant on 8093, prompt read from prompts/prompt-assistant.md
-llama serve --config /srv/appdata/llama/comfyui-assistant.yaml
+# ComfyUI prompt assistant; prompt read from prompts/prompt-assistant.md
+llama serve --config /srv/appdata/llama/comfyui-assistant.yaml --port 8093
 
 # Interactive REPL on the two-GPU 27B
 llama run --config /srv/appdata/llama/qwen3.8-27b-hauhaucs.yaml
@@ -571,7 +572,7 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 | Loads but decoding is slow | Check `n_gpu_layers`/`gpu_layers` actually offloaded; confirm the CUDA backend is installed (`llama-server --list-devices`); CPU experts from `n_cpu_moe` cost throughput by design. |
 | Context is shorter than configured | `parallel` > 1 divides `context_size` across slots. Set it to 1. |
 | Flag rejected after an upgrade | llama.cpp renamed or removed it. Compare `llama config <profile> --args` with `llama-server --help`; migrate via `extra_args_remove`. |
-| Port already in use | Change `server.port` (8080 base, 8093 assistant here); captioner profiles do not pin a port. |
+| Port already in use | Change `server.port` (8080 base) or pass `--port`; ComfyUI profiles do not pin a port. |
 | YAML boolean surprises | Quote `"on"`, `"off"`, and numbers inside `extra_args`. |
 | Environment override ignored | Expected — `base.yaml` outranks `LLAMA_*` variables. Edit the YAML or use `--device`. |
 

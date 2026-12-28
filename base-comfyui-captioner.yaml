@@ -1,0 +1,8 @@
+# Shared ComfyUI captioner defaults (GPU1, deterministic, LoRA caption schema).
+extends: [base-comfyui.yaml]
+
+sampling:
+  temperature: 0.0
+
+prompt:
+  system_file: prompts/lora-captioner.md

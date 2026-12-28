@@ -1,0 +1,5 @@
+# Shared ComfyUI service defaults: GPU1 worker; launch port is set by the caller.
+extends: [base.yaml]
+
+compute:
+  device: gpu1

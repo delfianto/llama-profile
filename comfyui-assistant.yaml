@@ -1,20 +1,16 @@
 # Prompt-assistant service for the ComfyUI workflow.
-# The service fixes CUDA order by UUID: physical GPU0, then physical GPU1.
+extends: [base-comfyui.yaml]
+
 paths:
   model: hauhaucs/Gemma-4-E2B-Uncensored-HauhauCS-Aggressive-Q4_K_P.gguf
 
 compute:
-  device: gpu1
   gpu_layers: auto
 
 inference:
   context_size: 4096
   batch_size: 512
   threads: 8
-
-server:
-  host: 127.0.0.1
-  port: 8093
 
 prompt:
   system_file: prompts/prompt-assistant.md
