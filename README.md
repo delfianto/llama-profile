@@ -378,6 +378,12 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `nemotron-cascade-3-30b-a3b-flashalign.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
 | `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 
+Several FlashAlign runners enable native speculative decoding directly in
+their YAML (`speculative: type: draft-mtp` for Gemma 4 assistant heads and
+embedded Qwen/Qwen4/Ornith/Bonsai MTP; `type: draft-dflash2` for LFM3 and
+Muse-Glimmer-1.5-30B). See each `calico-align/artifacts/<model>/README.md`
+for the exact heads, prompt-test results, and acceptance numbers.
+
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
 

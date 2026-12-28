@@ -22,6 +22,11 @@ engine:
   n_cpu_moe: 30
   reasoning: "off"
 
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+
 lora:
   - path: flashalign/qwen4-35b-a3b/profile.gguf
     scale: 0.7

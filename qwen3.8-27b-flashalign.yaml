@@ -17,6 +17,11 @@ engine:
   ubatch_size: 256
   reasoning: "off"
 
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+
 lora:
   - path: flashalign/qwen3.8-27b/profile.gguf
     scale: 0.4

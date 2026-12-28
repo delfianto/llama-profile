@@ -1,6 +1,6 @@
-# Base Qwen3.8-27B ternary Q2_0 (Bonsai 2.5) with existing Qwen3.8 adapter test.
+# Ternary-Bonsai-2.5-27B Q2_0-mtp with Qwen3.8 adapter and embedded MTP.
 paths:
-  model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0.gguf
+  model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
 
 compute:
   device: gpu0
@@ -16,6 +16,11 @@ engine:
 
 sampling:
   min_p: 0.0
+
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
 
 lora:
   - path: flashalign/qwen3.8-27b/profile.gguf

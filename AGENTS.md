@@ -180,23 +180,23 @@ a time.
 | `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
-| `gemma4-e2b-flashalign.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Default scale 0.5 |
+| `gemma4-e2b-flashalign.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma4-e2b-flashalign-synthetic.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
-| `gemma4-e4b-flashalign.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5 |
-| `gemma4-12b-flashalign.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5 |
-| `gemma4-26b-a4b-flashalign.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts |
-| `gemma4-31b-flashalign.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0 |
-| `qwen3.8-27b-flashalign.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off |
-| `qwen4-35b-a3b-flashalign.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off |
+| `gemma4-e4b-flashalign.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma4-12b-flashalign.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma4-26b-a4b-flashalign.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
+| `gemma4-31b-flashalign.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
+| `qwen3.8-27b-flashalign.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
+| `qwen4-35b-a3b-flashalign.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
 | `llama-3.1-8b-flashalign.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse-glimmer-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
-| `muse-glimmer-1.5-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low` |
-| `qwen3.5-9b-flashalign.yaml` | Stock mradermacher Qwen3.5-9B + fit | gpu0 | 16384 | Scale 1.0, reasoning off |
-| `ornith-1.5-9b-flashalign.yaml` | Stock mradermacher Ornith-1.5-9B + fit | gpu0 | 16384 | Scale 1.0, reasoning off |
-| `ornith-1.5-35b-a3b-flashalign.yaml` | Stock mradermacher Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off |
+| `muse-glimmer-1.5-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
+| `qwen3.5-9b-flashalign.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith-1.5-9b-flashalign.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith-1.5-35b-a3b-flashalign.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
 | `minicpm5-15b-a2.5b-flashalign.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
-| `lfm3-1.7b-flashalign.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25 |
-| `bonsai-2.5-27b-flashalign.yaml` | Ternary-Bonsai-2.5-27B Q2_0 + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0` |
+| `lfm3-1.7b-flashalign.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
+| `bonsai-2.5-27b-flashalign.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
 | `nemotron-cascade-3-30b-a3b-flashalign.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 
 ### Other chat profiles
