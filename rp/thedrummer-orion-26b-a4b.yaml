@@ -1,0 +1,11 @@
+# TheDrummer Orion 26B-A4B roleplay finetune.
+extends: [../bases/rp.yaml]
+
+paths:
+  model: bartowski/TheDrummer_Orion-26B-A4B-v1-Q4_K_M.gguf
+
+sampling:
+  temperature: 0.9
+
+vision:
+  projector: unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf

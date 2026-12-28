@@ -1,0 +1,25 @@
+# Stock Gemma 4 E2B + local rank-1 FlashAlign fit. Default scale 0.5.
+# Override per request, e.g. "lora": [{"id": 0, "scale": 0.0}] for stock.
+extends: [../bases/gemma4.yaml]
+
+paths:
+  model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
+
+sampling:
+  max_tokens: 512
+  top_k: 64
+
+engine:
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  cache_ram: 2048
+
+speculative:
+  model: unsloth/mtp-gemma-4-E2B-it-Q8_0.gguf
+
+lora:
+  - path: flashalign/gemma4-e2b/profile.gguf
+    scale: 0.5
+
+vision:
+  projector: unsloth/gemma-4-E2B-it-mmproj-F16.gguf

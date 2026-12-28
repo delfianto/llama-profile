@@ -1,0 +1,15 @@
+# Stock LFM3-1.7B Q8_0 + local 43-site FlashAlign fit; DFlash2 draft.
+extends: [../bases/base.yaml]
+
+paths:
+  model: liquidai/LFM3-1.7B-Q8_0.gguf
+
+speculative:
+  type: draft-dflash2
+  model: fyrby/LFM3-1.7B-MTP-head-dflash2-Q4_0.gguf
+  draft_max: 7
+  draft_p_min: 0.0
+
+lora:
+  - path: flashalign/lfm3-1.7b/profile.gguf
+    scale: 1.25

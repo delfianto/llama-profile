@@ -1,0 +1,18 @@
+# Stock Gemma 4 12B + local rank-1 FlashAlign fit. Default scale 0.5.
+extends: [../bases/gemma4.yaml]
+
+paths:
+  model: unsloth/gemma-4-12b-it-UD-Q4_K_XL.gguf
+
+inference:
+  batch_size: 1024
+
+speculative:
+  model: unsloth/mtp-gemma-4-12b-it-Q8_0.gguf
+
+lora:
+  - path: flashalign/gemma4-12b/profile.gguf
+    scale: 0.5
+
+vision:
+  projector: unsloth/gemma-4-12b-it-mmproj-F16.gguf

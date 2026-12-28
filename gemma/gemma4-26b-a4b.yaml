@@ -1,0 +1,15 @@
+# Stock Gemma 4 26B-A4B + 90-site FlashAlign fit incl. routed experts. Default scale 1.2.
+extends: [../bases/gemma4-dual.yaml]
+
+paths:
+  model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+
+speculative:
+  model: unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf
+
+lora:
+  - path: flashalign/gemma4-26b-a4b/profile.gguf
+    scale: 1.2
+
+vision:
+  projector: unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf

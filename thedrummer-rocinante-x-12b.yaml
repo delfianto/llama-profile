@@ -1,5 +1,0 @@
-# TheDrummer Rocinante X 12B roleplay finetune (single GPU0).
-extends: [base-rp-single.yaml]
-
-paths:
-  model: bartowski/TheDrummer_Rocinante-X-12B-v1-Q4_K_M.gguf

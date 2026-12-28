@@ -1,8 +1,0 @@
-# Shared defaults for Qwen3.8-27B profiles and the Ternary-Bonsai Q2_0 runner
-# (which reuses the Qwen3.8 adapter and embedded MTP settings).
-extends: [base-dual-gpu.yaml]
-
-speculative:
-  type: draft-mtp
-  draft_max: 2
-  draft_p_min: 0.0

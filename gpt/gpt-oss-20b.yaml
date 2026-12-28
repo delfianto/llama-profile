@@ -1,0 +1,13 @@
+# Stock OpenAI GPT-OSS-20B MXFP4 + local 22-site Heretic output fit.
+extends: [../bases/base.yaml]
+
+paths:
+  model: bartowski/openai_gpt-oss-20b-MXFP4.gguf
+
+extra_args:
+  - --chat-template-kwargs
+  - '{"reasoning_effort": "low"}'
+
+lora:
+  - path: flashalign/gpt-oss-20b/profile.gguf
+    scale: 1.25

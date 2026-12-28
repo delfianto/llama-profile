@@ -1,8 +1,0 @@
-# Gemma 4 LuneLight v1.1 31B roleplay finetune.
-extends: [base-rp.yaml]
-
-paths:
-  model: zerofata/G4-LuneLight-v1.1-31B-Q4_K_M.gguf
-
-sampling:
-  temperature: 0.95

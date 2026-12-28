@@ -1,8 +1,0 @@
-# Gemma 4 MeroMero v2 31B roleplay finetune.
-extends: [base-rp.yaml]
-
-paths:
-  model: zerofata/G4-MeroMero-v2-31B-Q4_K_M.gguf
-
-sampling:
-  temperature: 0.9

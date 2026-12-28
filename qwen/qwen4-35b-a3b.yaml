@@ -1,0 +1,22 @@
+# Stock Qwen4-35B-A3B + local 78-site FlashAlign fit; embedded MTP.
+# n_cpu_moe keeps 30 layers' MoE experts in RAM; both GPUs hold the rest.
+extends: [../bases/dual-gpu.yaml]
+
+paths:
+  model: unsloth/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+
+inference:
+  context_size: 16384
+
+engine:
+  n_cpu_moe: 30
+  reasoning: "off"
+
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+
+lora:
+  - path: flashalign/qwen4-35b-a3b/profile.gguf
+    scale: 0.7

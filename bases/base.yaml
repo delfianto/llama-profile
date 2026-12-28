@@ -1,0 +1,43 @@
+# Shared machine-layer inference defaults.
+#
+# Profiles extend this layer through the base chain in `bases/`, e.g.
+# `extends: [../bases/gemma4.yaml]`. A profile overrides individual
+# keys; anything it omits is inherited. Disable with --no-base, substitute with
+# --base FILE, or point at another layer with `extends:`.
+#
+# For a positional model without --config, point at this layer explicitly:
+#   llama serve /srv/models/org/model.gguf --base /srv/appdata/llama/bases/base.yaml
+#
+# Paths are relative to this file. Models are addressed relative to models_dir,
+# so profiles use `unsloth/file.gguf`, never an absolute path.
+
+paths:
+  bin_dir: /usr/bin
+  models_dir: /srv/models
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+  flash_attention: true
+  mlock: false
+
+inference:
+  context_size: 32768
+  batch_size: 2048
+  threads: 16
+
+engine:
+  load_mode: mmap+mlock
+  ubatch_size: 512
+  batch_threads: 16
+  cache_type_k: q4_0
+  cache_type_v: q4_0
+  jinja: true
+  parallel: 1
+
+sampling:
+  temperature: 0.7
+  top_k: 40
+  top_p: 0.95
+  min_p: 0.05
+  repeat_penalty: 1.1

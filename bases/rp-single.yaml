@@ -1,0 +1,13 @@
+# Shared single-GPU roleplay defaults: GPU0, 64k context, q8_0 KV, DRY.
+extends: [rp.yaml]
+
+compute:
+  device: gpu0
+  gpu_layers: 999
+  tensor_split: null
+
+inference:
+  batch_size: 2048
+
+engine:
+  ubatch_size: 512

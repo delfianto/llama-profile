@@ -1,21 +1,21 @@
 # =============================================================================
 # llama.rs configuration reference for this machine
 # =============================================================================
-# Verified against llama.cpp b11434 (commit 5e03bdd870) and llama.rs 0.2.2.
+# Verified against the local llama.cpp build and llama.rs 0.3.0.
 # This file is a commented reference, not an active model profile. It loads as
 # an empty profile (`extends: []` disables base discovery) and selects no model.
 #
-# Machine defaults live in base.yaml beside this file and are discovered
-# automatically by every model profile in this directory. Other model profiles
-# live beside this file; this file is the schema reference, not a profile list.
+# Machine defaults live in bases/base.yaml. Profiles live in top-level family
+# or purpose folders and extend their base chain with relative paths; this file
+# is the schema reference, not a profile list.
 #
 # Run:
-#   llama serve --config <profile>.yaml     # uses sibling base.yaml
-#   llama run   --config <profile>.yaml
-#   llama serve some-model.gguf            # applies models_dir/base.yaml
-#   llama config <profile>.yaml             # merged YAML, model, engine
-#   llama config <profile>.yaml --args      # engine argv for copy/paste
-#   llama config <profile>.yaml --no-base   # profile alone
+#   llama serve --config gemma/gemma4-12b.yaml       # uses its extends chain
+#   llama run   --config rp/thedrummer-rocinante-x-12b.yaml
+#   llama serve some-model.gguf --base bases/base.yaml
+#   llama config gemma/gemma4-12b.yaml                # merged YAML, model, engine
+#   llama config gemma/gemma4-12b.yaml --args         # engine argv for copy/paste
+#   llama config gemma/gemma4-12b.yaml --no-base      # no sibling base discovery
 #
 # MACHINE SNAPSHOT:
 #   CPU: AMD Ryzen 9 9950X, 16 physical cores / 32 logical CPUs, one NUMA node.
@@ -30,7 +30,8 @@
 # PRECEDENCE (low to high):
 #   built-in defaults
 #   environment variables
-#   base.yaml (sibling file, --base FILE, $LLAMA_CONFIG_DIR/base.yaml, extends)
+#   base chain via extends: [../bases/...], --base FILE, or
+#   $LLAMA_CONFIG_DIR/base.yaml
 #   model profile (--config FILE)
 #   positional MODEL and CLI --device
 #
@@ -134,8 +135,9 @@
 #   --cache-type-k. Repeated child flags are preserved. extra_args_remove drops
 #   inherited flags. An explicit `extra_args: []` clears the inherited list.
 #   `extends:` accepts one path or a list; relative paths resolve from the
-#   declaring file; cycles are rejected. Family bases extend `base.yaml`
-#   (for example `extends: [base-gemma4.yaml]` in a model profile).
+#   declaring file; cycles are rejected. Family bases in `bases/` extend
+#   `base.yaml` (for example `extends: [gemma4.yaml]`); model profiles
+#   use `extends: [../bases/gemma4.yaml]`.
 #
 # ENGINE ARGUMENT NOTES:
 #   Every extra_args item is ONE argv element, not a shell command. Use two items

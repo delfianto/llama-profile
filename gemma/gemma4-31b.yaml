@@ -1,0 +1,15 @@
+# Stock Gemma 4 31B + 58-site same-quant FlashAlign fit. Default scale 1.0.
+extends: [../bases/gemma4-dual.yaml]
+
+paths:
+  model: unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
+
+speculative:
+  model: unsloth/mtp-gemma-4-31B-it-Q8_0.gguf
+
+lora:
+  - path: flashalign/gemma4-31b/profile.gguf
+    scale: 1.0
+
+vision:
+  projector: unsloth/gemma-4-31B-it-mmproj-F16.gguf

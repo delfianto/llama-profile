@@ -1,0 +1,17 @@
+# Stock Muse-Glimmer-30B + local 98-site FlashAlign fit.
+# ATEM template defaults to high reasoning; keep reasoning_strength low.
+extends: [../bases/dual-gpu.yaml]
+
+paths:
+  model: unsloth/Muse-Glimmer-30B-UD-Q4_K_XL.gguf
+
+inference:
+  context_size: 16384
+
+extra_args:
+  - --chat-template-kwargs
+  - '{"reasoning_strength": "low"}'
+
+lora:
+  - path: flashalign/muse-glimmer-30b/profile.gguf
+    scale: 0.4

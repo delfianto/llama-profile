@@ -2,7 +2,7 @@
 
 Portable model profiles for [llama.rs](https://github.com/delfianto/llama.rs),
 an Ollama-like wrapper around llama.cpp: one YAML file per model, one
-`base.yaml` for the machine, and a `llama config` command that prints exactly
+`bases/base.yaml` for the machine, and a `llama config` command that prints exactly
 what will run before a single weight is loaded.
 
 The engine binaries these profiles are tuned for come from
@@ -16,22 +16,34 @@ VRAM to leave free, and which sampler settings each model wants.
 ## Layout
 
 ```text
-base.yaml                            machine layer: paths, compute, engine, sampling
-base-gemma4.yaml                     Gemma 4 FA family defaults
-base-rp.yaml                         roleplay dual-GPU defaults (64k, q8_0 KV, DRY)
-base-rp-single.yaml                  roleplay single-GPU defaults (GPU0, 64k, q8_0 KV, DRY)
-base-dual-gpu.yaml                   dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
-base-gemma4-dual.yaml                Gemma 4 FlashAlign dual-GPU defaults
-base-ornith-dual.yaml                Ornith 35B dual-GPU defaults
-base-comfyui.yaml                    ComfyUI service defaults
-base-comfyui-captioner.yaml          ComfyUI captioner defaults
-base-qwen3.8.yaml                    Qwen3.8/Bonsai family defaults
-base-ornith.yaml                     Ornith family defaults
-<model>.yaml                         one profile per model; family + model differences
-example.yaml                         full commented schema; loads as an empty profile
-prompts/                             shared system prompts
-  lora-captioner.md                  LoRA dataset caption schema
-  prompt-assistant.md                ComfyUI prompt assistant
+bases/
+  base.yaml                                machine layer: paths, compute, engine, sampling
+  gemma4.yaml                              Gemma 4 FlashAlign family defaults
+  gemma4-dual.yaml                         Gemma 4 FlashAlign dual-GPU defaults
+  rp.yaml                                  roleplay dual-GPU defaults (64k, q8_0 KV, DRY)
+  rp-single.yaml                           roleplay single-GPU defaults (GPU0, 64k, q8_0 KV, DRY)
+  dual-gpu.yaml                            dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
+  ornith.yaml                              Ornith family defaults
+  ornith-dual.yaml                         Ornith 35B dual-GPU defaults
+  qwen3.8.yaml                             Qwen3.8/Bonsai family defaults
+  comfyui.yaml                             ComfyUI service defaults
+  comfyui-captioner.yaml                   ComfyUI captioner defaults
+gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b,
+              qwen4-35b-a3b, bonsai-2.5-27b
+ornith/       ornith-1.5-{9b,35b-a3b}.yaml
+gpt/          gpt-oss-20b.yaml
+muse/         muse-glimmer-{30b,1.5-30b}.yaml
+llama/        llama-3.1-8b.yaml
+lfm/          lfm3-1.7b.yaml
+minicpm/      minicpm5-15b-a2.5b.yaml
+nemotron/     nemotron-cascade-3-30b-a3b.yaml
+comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
+rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
+example.yaml  full commented schema; inert reference
+prompts/      shared system prompts
+  lora-captioner.md                        LoRA dataset caption schema
+  prompt-assistant.md                      ComfyUI prompt assistant
 LICENSE
 ```
 
@@ -52,13 +64,15 @@ profiles survive moving the model root. This store is flat by publisher; a
 nested `org/repo/file.gguf` still resolves. A bare filename is searched
 recursively.
 
-Profile names follow purpose first (`comfyui-*` workflow services,
-`thedrummer-*` finetunes) and model family otherwise.
+Profiles live in top-level family or purpose folders (`gemma/`, `qwen/`,
+`ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`, `nemotron/`,
+`comfyui/`, `rp/`). Shared layers live under `bases/`; redundant prefixes
+(`base-`, `comfyui-`) are dropped inside those folders.
 
 ## Requirements
 
-- `llama` (llama.rs) 0.2.x on `PATH`; profiles verified with 0.2.2. Install
-  from [llama.rs releases](https://github.com/delfianto/llama.rs/releases/latest).
+- `llama` (llama.rs) 0.2.x or newer on `PATH`; profiles verified with 0.3.0.
+  Install from [llama.rs releases](https://github.com/delfianto/llama.rs/releases/latest).
 - llama.cpp binaries (`llama-server`, `llama-cli`) in `paths.bin_dir` or on
   `PATH`, built from
   [llama.cpp-build](https://github.com/delfianto/llama.cpp-build)
@@ -78,22 +92,22 @@ cd ~/llama-profile
 
 # 1. Point the machine layer at this box.
 #    Only paths.bin_dir, paths.models_dir and compute.device usually need edits.
-$EDITOR base.yaml
+$EDITOR bases/base.yaml
 
 # 2. Inspect before launching. --args prints the engine command line.
-llama config gemma4-12b.yaml
-llama config gemma4-12b.yaml --args
+llama config gemma/gemma4-12b.yaml
+llama config gemma/gemma4-12b.yaml --args
 
 # 3. Serve.
-llama serve --config gemma4-12b.yaml
+llama serve --config gemma/gemma4-12b.yaml
 
 # Or an interactive REPL.
-llama run --config thedrummer-rocinante-x-12b.yaml
+llama run --config rp/thedrummer-rocinante-x-12b.yaml
 ```
 
-`--config` takes a relative or absolute path. Every profile discovers the
-`base.yaml` sitting beside it, so cloning the whole directory is what keeps the
-layering working.
+`--config` takes a relative or absolute path. Profiles extend their base chain
+with relative paths such as `extends: [../bases/gemma4.yaml]`, so cloning the
+whole directory keeps the layering working.
 
 ## How a profile is assembled
 
@@ -101,15 +115,15 @@ Lowest to highest precedence:
 
 1. Built-in defaults.
 2. Environment variables (`LLAMA_*`).
-3. `base.yaml` — sibling discovery, `--base FILE`, `$LLAMA_CONFIG_DIR/base.yaml`,
-   or `extends:`.
+3. `bases/base.yaml` — via the profile's `extends:` chain, a sibling base, `--base FILE`,
+   or `$LLAMA_CONFIG_DIR/bases/base.yaml`.
 4. The model profile (`--config FILE`).
 5. Positional `MODEL` and CLI `--device`.
 
 Two consequences worth remembering:
 
 - **YAML beats the environment.** `LLAMA_CTX_SIZE=8192` will not override
-  `inference.context_size` in `base.yaml`. Change the YAML, or use a CLI flag
+  `inference.context_size` in `bases/base.yaml`. Change the YAML, or use a CLI flag
   that exists for the value (`--device` is the only per-run override here).
 - **CLI beats the profile.** `llama serve --config foo.yaml --device gpu0`
   pins the device for that run without editing the file.
@@ -117,17 +131,17 @@ Two consequences worth remembering:
 Discovery and substitution:
 
 ```bash
-llama serve --config profile.yaml              # base.yaml discovered beside it
-llama serve --config profile.yaml --no-base    # profile alone
+llama serve --config gemma/gemma4-12b.yaml   # uses its extends chain
+llama serve --config profile.yaml --no-base          # no sibling base discovery
 llama serve --config profile.yaml --base other.yaml
-llama serve model.gguf --base /srv/appdata/llama/base.yaml
+llama serve model.gguf --base /srv/appdata/llama/bases/base.yaml
 ```
 
 Relative `bin_dir`, `models_dir`, `model_dir`, `prompt.system_file` and
 `prompt.chat_template_file` resolve from the file that declares them, not from
 the current directory.
 
-## `base.yaml` — the machine layer
+## `bases/base.yaml` — the machine layer
 
 This is the only file that should contain machine-specific facts. Everything
 else inherits it and overrides individual keys.
@@ -196,7 +210,7 @@ same list with extra commentary and the old-flag migration table.
 | --- | --- |
 | `model` | Preferred selector. `org/file.gguf` resolves under `models_dir`; a nested `org/repo/file.gguf` also resolves; bare filenames are searched recursively. |
 | `model_dir` + `model_file` | Legacy pair: absolute directory plus filename. Use `model` for new profiles. |
-| `models_dir`, `bin_dir` | Machine roots; inherit from `base.yaml` unless a profile needs a different tree. |
+| `models_dir`, `bin_dir` | Machine roots; inherit from `bases/base.yaml` unless a profile needs a different tree. |
 
 ### `compute`
 
@@ -261,6 +275,10 @@ without a draft head first, then compare tokens/s and acceptance.
 | `projector` | `--mmproj`. Must match the model family; a projector from another Gemma variant loads but produces bad captions. |
 | `offload` | `false` emits `--no-mmproj-offload`, keeping the projector on CPU to save VRAM. |
 
+All Gemma 4 profiles (stock chat, FlashAlign, roleplay finetunes, and ComfyUI
+services) wire their matching stock `unsloth/gemma-4-*-mmproj-F16.gguf`
+projector.
+
 ### `lora`
 
 ```yaml
@@ -299,8 +317,10 @@ or aligned behavior per request.
 | `stop` | Stop strings for the `llama run` REPL; not a server setting. |
 
 Shared prompts live in `prompts/`; each `system_file` path is relative to the
-profile that declares it. All captioner profiles use
-`prompts/lora-captioner.md`.
+file that declares it. `bases/comfyui-captioner.yaml` references
+`../prompts/lora-captioner.md`, and
+`comfyui/assistant-e2b.yaml` references
+`../prompts/prompt-assistant.md`.
 
 ### `extra_args` / `extra_args_remove`
 
@@ -361,7 +381,7 @@ calico-align/
 ```
 
 FlashAlign runner profiles use plain model-name filenames (for example
-`gemma4-31b.yaml`). They inherit shared defaults from `base.yaml` and only
+`gemma/gemma4-31b.yaml`). They inherit shared defaults from `bases/base.yaml` and only
 override settings that actually differ for that model/speculative config.
 
 The artifact directory name is the target model name only. Detailed fit target,
@@ -372,26 +392,26 @@ runner/default-scale notes, and licence declarations live in each artifact's
 
 | Profile | Adapter | Default scale |
 | --- | --- | ---: |
-| `gemma4-e2b.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
-| `gemma4-e4b.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
-| `gemma4-12b.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
-| `gemma4-26b-a4b.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
-| `gemma4-31b.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
-| `gpt-oss-20b.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
-| `llama-3.1-8b.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
-| `qwen3.8-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
-| `qwen3.5-9b.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
-| `qwen4-35b-a3b.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
-| `ornith-1.5-9b.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
-| `ornith-1.5-35b-a3b.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
-| `minicpm5-15b-a2.5b.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |
-| `lfm3-1.7b.yaml` | `flashalign/lfm3-1.7b/profile.gguf` | 1.25 |
-| `muse-glimmer-30b.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
-| `muse-glimmer-1.5-30b.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
-| `nemotron-cascade-3-30b-a3b.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
-| `bonsai-2.5-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `gemma/gemma4-e2b.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
+| `gemma/gemma4-e4b.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
+| `gemma/gemma4-12b.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
+| `gemma/gemma4-26b-a4b.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
+| `gemma/gemma4-31b.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
+| `gpt/gpt-oss-20b.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
+| `llama/llama-3.1-8b.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
+| `qwen/qwen3.8-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `qwen/qwen3.5-9b.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
+| `qwen/qwen4-35b-a3b.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
+| `ornith/ornith-1.5-9b.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
+| `ornith/ornith-1.5-35b-a3b.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
+| `minicpm/minicpm5-15b-a2.5b.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |
+| `lfm/lfm3-1.7b.yaml` | `flashalign/lfm3-1.7b/profile.gguf` | 1.25 |
+| `muse/muse-glimmer-30b.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
+| `muse/muse-glimmer-1.5-30b.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
+| `nemotron/nemotron-cascade-3-30b-a3b.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
+| `qwen/bonsai-2.5-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 
-`gpt-oss-20b.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
+`gpt/gpt-oss-20b.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
 and the 22-site Heretic non-ARA output fit at 1.25.
 
 Several FlashAlign runners enable native speculative decoding directly in
@@ -436,7 +456,7 @@ adapter artifacts are AGPL-3.0-only and are not vendored in this MIT repository.
 ## Example: this machine
 
 The profiles here were written on, and are tuned for, the following box. They
-are a worked example, not a requirement — change `base.yaml` and the device
+are a worked example, not a requirement — change `bases/base.yaml` and the device
 lines for your own hardware.
 
 ```text
@@ -456,7 +476,7 @@ Why the profiles look the way they do:
 - 12B-class Q4 fits GPU0 alone; 26–31B needs a layer split across both cards
   (14:9); 35B-A3B uses `n_cpu_moe` for experts that do not fit on GPU.
 - Roleplay profiles use a shared 64k-context base with q8_0 KV and DRY 0.8
-  (`base-rp.yaml` / `base-rp-single.yaml`); Skyfall uses q4_0 KV to fit 64k on
+  (`bases/rp.yaml` / `bases/rp-single.yaml`); Skyfall uses q4_0 KV to fit 64k on
   its dense 31B weights.
 - Captioners run on the 4080 (GPU0) for dataset prep when no training job is
   active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
@@ -469,25 +489,25 @@ Day-to-day commands:
 
 ```bash
 # 26B A4B + MTP, both cards, engine-placed
-llama serve --config /srv/appdata/llama/gemma4-26b-a4b.yaml
+llama serve --config /srv/appdata/llama/gemma/gemma4-26b-a4b.yaml
 
 # 12B chat on the 4080
-llama serve --config /srv/appdata/llama/gemma4-12b.yaml
+llama serve --config /srv/appdata/llama/gemma/gemma4-12b.yaml
 
 # FlashAlign E2B: aligned at 0.5 by default, stock on request
-llama serve --config /srv/appdata/llama/gemma4-e2b.yaml
+llama serve --config /srv/appdata/llama/gemma/gemma4-e2b.yaml
 
 # Captioner on GPU0 for dataset preparation (no training running)
-llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
+llama serve --config /srv/appdata/llama/comfyui/captioner-26b-a4b.yaml
 
 # ComfyUI prompt assistant; prompt read from prompts/prompt-assistant.md
-llama serve --config /srv/appdata/llama/comfyui-assistant-e2b.yaml --port 8093
+llama serve --config /srv/appdata/llama/comfyui/assistant-e2b.yaml --port 8093
 
 # Interactive REPL on the two-GPU 27B
-llama run --config /srv/appdata/llama/qwen3.8-27b.yaml
+llama run --config /srv/appdata/llama/qwen/qwen3.8-27b.yaml
 
 # Inspect the merged config and exact argv before launching
-llama config /srv/appdata/llama/gemma4-26b-a4b.yaml --args
+llama config /srv/appdata/llama/gemma/gemma4-26b-a4b.yaml --args
 ```
 
 `llama config ... --args` on the 26B A4B profile prints:
@@ -499,6 +519,7 @@ llama config /srv/appdata/llama/gemma4-26b-a4b.yaml --args
   --cache-type-k q4_0 --cache-type-v q4_0 --parallel 1 --reasoning off --jinja \
   --spec-type draft-mtp --model-draft /srv/models/unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf \
   --spec-draft-n-max 1 --spec-draft-p-min 0 --spec-draft-type-k q4_0 --spec-draft-type-v q4_0 \
+  --mmproj /srv/models/unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf \
   --lora-scaled /srv/appdata/calico-align/artifacts/gemma4-26b-a4b/profile.gguf:1.2 \
   --temp 0.7 --top-k 40 --repeat-penalty 1.1 --top-p 0.95 --min-p 0.05
 ```
@@ -514,9 +535,13 @@ curl http://127.0.0.1:8080/v1/chat/completions \
 
 ## Adding a profile
 
-Create `<name>.yaml` and list only what differs from `base.yaml`:
+Create `<family>/<name>.yaml` (or in `rp/` or `comfyui/`) with the matching
+`extends` path and only what differs from the base chain:
 
 ```yaml
+# Relative base path from the profile's top-level folder.
+extends: [../bases/gemma4.yaml]
+
 # What the model is and which file to load.
 paths:
   model: unsloth/new-model-UD-Q4_K_XL.gguf
@@ -540,8 +565,6 @@ sampling:
 engine:
   split_mode: layer
   ubatch_size: 256
-  fit: true
-  fit_target: 768
 
 # Optional typed sections:
 # speculative: {type: draft-mtp, model: org/mtp.gguf, draft_max: 1}
@@ -552,13 +575,13 @@ engine:
 Then:
 
 ```bash
-llama config new-model.yaml            # merged YAML
-llama config new-model.yaml --args     # engine argv
-llama serve --config new-model.yaml
+llama config gemma/new-model.yaml            # merged YAML
+llama config gemma/new-model.yaml --args     # engine argv
+llama serve --config gemma/new-model.yaml
 ```
 
 Keep one model per file. A profile that needs a flag the schema lacks belongs in
-`extra_args`, not in `base.yaml`.
+`extra_args`, not in `bases/base.yaml`.
 
 ## Merge rules
 
@@ -568,10 +591,11 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 - `extra_args` merges by flag; `extra_args_remove` drops inherited flags by
   name.
 - `extends: [file.yaml, ...]` adds explicit layers below the current file.
-  Relative paths resolve from the declaring file; cycles are rejected. Family
-  bases use `extends: [base.yaml]`; profiles set e.g.
-  `extends: [base-gemma4.yaml]`, so the effective order is `base.yaml` →
-  `base-gemma4.yaml` → profile.
+  Relative paths resolve from the declaring file; cycles are rejected. Bases in
+  `bases/` extend sibling files (for example `extends: [base.yaml]` and
+  `extends: [gemma4.yaml]`); profiles set e.g.
+  `extends: [../bases/gemma4.yaml]`, so the effective order is
+  `bases/base.yaml` → `bases/gemma4.yaml` → profile.
 - `extends: []` disables base discovery — that is how `example.yaml` stays an
   inert reference.
 
@@ -579,7 +603,7 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 
 | Symptom | Likely cause and fix |
 | --- | --- |
-| `profile does not select a model` | Add `paths.model` or pass a positional GGUF. `base.yaml` alone is not runnable. |
+| `profile does not select a model` | Add `paths.model` or pass a positional GGUF. `bases/base.yaml` alone is not runnable. |
 | Model file not found | `paths.models_dir` points at the wrong root. Profiles use `org/file.gguf`, not absolute paths. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check for another running profile using the GPUs. |
 | OOM on the second card only | The `tensor_split` share favors it too much. Rebalance toward the larger card. |
@@ -588,7 +612,7 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 | Flag rejected after an upgrade | llama.cpp renamed or removed it. Compare `llama config <profile> --args` with `llama-server --help`; migrate via `extra_args_remove`. |
 | Port already in use | Change `server.port` (8080 base) or pass `--port`; ComfyUI profiles do not pin a port. |
 | YAML boolean surprises | Quote `"on"`, `"off"`, and numbers inside `extra_args`. |
-| Environment override ignored | Expected — `base.yaml` outranks `LLAMA_*` variables. Edit the YAML or use `--device`. |
+| Environment override ignored | Expected — `bases/base.yaml` outranks `LLAMA_*` variables. Edit the YAML or use `--device`. |
 
 Weights, logs, and local backups are not tracked. See `.gitignore`.
 

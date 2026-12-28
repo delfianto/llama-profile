@@ -1,0 +1,10 @@
+# TheDrummer Skyfall 31B v4.2 roleplay finetune (llama-dense 31B).
+# Uses q4_0 KV to fit 64k context on the 16 GB + 12 GB pair.
+extends: [../bases/rp.yaml]
+
+paths:
+  model: bartowski/TheDrummer_Skyfall-31B-v4.2-Q4_K_M.gguf
+
+engine:
+  cache_type_k: q4_0
+  cache_type_v: q4_0

@@ -1,0 +1,12 @@
+# TheDrummer Amuse-Glummer 30B v1 (RP/creative Muse-Glimmer 1.5 finetune).
+# Muse template defaults reasoning_effort to medium; xhigh is not recommended.
+extends: [../bases/rp.yaml]
+
+paths:
+  model: bartowski/TheDrummer_Amuse-Glummer-30B-v1-Q4_K_M.gguf
+
+speculative:
+  type: draft-dflash2
+  model: fermenteddairy/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf
+  draft_max: 7
+  draft_p_min: 0.0

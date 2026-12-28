@@ -100,24 +100,42 @@ expected.
 ## 4. Repository layout
 
 ```text
-base.yaml                         machine defaults (paths, compute, engine, sampling)
-base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
-base-rp.yaml                       dual-GPU roleplay defaults (64k, q8_0 KV, DRY, top_k 64)
-base-rp-single.yaml                single-GPU roleplay defaults (GPU0, 64k, q8_0 KV, DRY)
-base-dual-gpu.yaml                 dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
-base-gemma4-dual.yaml              Gemma 4 FlashAlign dual-GPU defaults
-base-ornith-dual.yaml              Ornith 35B dual-GPU defaults
-base-comfyui.yaml                 ComfyUI service shared inference defaults
-base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
-base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
-base-ornith.yaml                  Ornith family MTP/reasoning defaults
-<model>.yaml                      one runnable profile per model/service; uses extends: [base-*.yaml]
+bases/
+  base.yaml                         machine defaults (paths, compute, engine, sampling)
+  gemma4.yaml                       Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
+  gemma4-dual.yaml                  Gemma 4 FlashAlign dual-GPU defaults
+  rp.yaml                           dual-GPU roleplay defaults (64k, q8_0 KV, DRY, top_k 64)
+  rp-single.yaml                    single-GPU roleplay defaults (GPU0, 64k, q8_0 KV, DRY)
+  dual-gpu.yaml                     dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
+  ornith.yaml                       Ornith family MTP/reasoning defaults
+  ornith-dual.yaml                  Ornith 35B dual-GPU defaults
+  qwen3.8.yaml                      Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
+  comfyui.yaml                      ComfyUI service shared inference defaults
+  comfyui-captioner.yaml            shared captioner defaults (deterministic, LoRA schema)
+gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b,
+              qwen4-35b-a3b, bonsai-2.5-27b
+ornith/       ornith-1.5-{9b,35b-a3b}.yaml
+gpt/          gpt-oss-20b.yaml
+muse/         muse-glimmer-{30b,1.5-30b}.yaml
+llama/        llama-3.1-8b.yaml
+lfm/          lfm3-1.7b.yaml
+minicpm/      minicpm5-15b-a2.5b.yaml
+nemotron/     nemotron-cascade-3-30b-a3b.yaml
+comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
+rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
 prompts/
-  lora-captioner.md               shared LoRA dataset caption prompt
-  prompt-assistant.md             ComfyUI prompt-assistant prompt
-LICENSE                           MIT for this repository's code
-README.md                         user-facing technical reference
+  lora-captioner.md                 shared LoRA dataset caption prompt
+  prompt-assistant.md               ComfyUI prompt-assistant prompt
+example.yaml                        schema-only reference; no profile inventory
+LICENSE                             MIT for this repository's code
+README.md                           user-facing technical reference
 ```
+
+Profiles extend their base chain with relative paths
+(`extends: [../bases/<family>.yaml]`); bases in `bases/` extend sibling layers
+such as `base.yaml` and `gemma4.yaml`. Redundant prefixes (`base-`, `comfyui-`)
+are removed inside `bases/` and `comfyui/`.
 
 The companion `/srv/appdata/calico-align` repository holds the FlashAlign code
 and artifacts previously stored in `flashalign/`: `artifacts/` (adapter bundles),
@@ -134,20 +152,21 @@ Precedence, low to high:
 
 1. Built-in defaults.
 2. Environment variables (`LLAMA_*`).
-3. `base.yaml` discovered beside the profile, `--base FILE`, or `extends:`.
+3. `bases/base.yaml` — via the profile's `extends:` chain, a sibling base,
+   `--base FILE`, or `$LLAMA_CONFIG_DIR/bases/base.yaml`.
 4. The model profile.
 5. Positional model and CLI `--device`.
 
 Important consequences:
 
 - **YAML beats the environment.** `LLAMA_CTX_SIZE=8192` does not override
-  `inference.context_size` in `base.yaml`. Edit the YAML or use a supported CLI
+  `inference.context_size` in `bases/base.yaml`. Edit the YAML or use a supported CLI
   flag.
-- `llama serve --config profile.yaml` automatically layers the sibling
-  `base.yaml` when no `extends:` is present. Family bases use
-  `extends: [base.yaml]` and profiles use `extends: [base-<family>.yaml]` so
-  the machine layer, family layer and model profile compose in that order.
-  `--no-base` disables base discovery.
+- Profiles use explicit relative chains such as `extends: [../bases/gemma4.yaml]`;
+  bases in `bases/` extend sibling files (`extends: [base.yaml]`,
+  `extends: [gemma4.yaml]`), so machine, family and model layers compose in that
+  order. A sibling `base.yaml` is still auto-discovered when present; `--no-base`
+  disables that discovery.
 - `extra_args` is one argv element per list item. It is not a shell command.
   Quote `"on"`, `"off"`, and numbers.
 - `server.host` / `server.port` configure the wrapper's public proxy. They are
@@ -159,7 +178,7 @@ Important consequences:
 - `engine.parallel: 1` keeps the whole context for one request; more slots
   divide the context.
 
-The machine layer is `base.yaml`: `gpu0`, 999 GPU layers, flash attention,
+The machine layer is `bases/base.yaml`: `gpu0`, 999 GPU layers, flash attention,
 `mmap+mlock`, 32k context, 2048 batch, 16 threads, q4_0 KV, jinja, parallel 1,
 temperature 0.7 / top_k 40 / top_p 0.95 / min_p 0.05.
 
@@ -172,53 +191,56 @@ override; `base` means it inherits 32768.
 
 | Profile | Model | Device | Port | Purpose |
 | --- | --- | --- | ---: | --- |
-| `comfyui-assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
-| `comfyui-captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
-| `comfyui-captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui/assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` |
+| `comfyui/captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui/captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui/captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
+| `comfyui/captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` |
 
 ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
 block locally). Only one service can bind a given port at a time.
 
-### Gemma 4 chat and FlashAlign
+All Gemma 4 profiles — chat, FlashAlign, roleplay finetunes, and ComfyUI — wire
+the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector.
+
+### Chat, FlashAlign, and roleplay
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
-| `gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 1.0/min_p 0.0, q8_0 KV, DRY 0.8 |
-| `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
-| `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
-| `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
-| `gemma4-e2b.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-e4b.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-12b.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-26b-a4b.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
-| `gemma4-31b.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
-| `qwen3.8-27b.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
-| `qwen4-35b-a3b.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
-| `gpt-oss-20b.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
-| `llama-3.1-8b.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
-| `muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
-| `muse-glimmer-1.5-30b.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
-| `qwen3.5-9b.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith-1.5-9b.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith-1.5-35b-a3b.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
-| `minicpm5-15b-a2.5b.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
-| `lfm3-1.7b.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
-| `bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
-| `nemotron-cascade-3-30b-a3b.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
+| `rp/gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 1.0/min_p 0.0, q8_0 KV, DRY 0.8 |
+| `rp/gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
+| `rp/gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
+| `rp/gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
+| `gemma/gemma4-e2b.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma/gemma4-e4b.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma/gemma4-12b.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma/gemma4-26b-a4b.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
+| `gemma/gemma4-31b.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
+| `qwen/qwen3.8-27b.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
+| `qwen/qwen4-35b-a3b.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
+| `gpt/gpt-oss-20b.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
+| `llama/llama-3.1-8b.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
+| `muse/muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
+| `muse/muse-glimmer-1.5-30b.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
+| `qwen/qwen3.5-9b.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith/ornith-1.5-9b.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith/ornith-1.5-35b-a3b.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
+| `minicpm/minicpm5-15b-a2.5b.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
+| `lfm/lfm3-1.7b.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
+| `qwen/bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
+| `nemotron/nemotron-cascade-3-30b-a3b.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 
-### Other chat profiles
+### Additional roleplay and direct models
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
-| `thedrummer-amuse-glummer-30b.yaml` | TheDrummer Amuse-Glummer 30B v1 | gpu0,gpu1 14,9 | 65536 | Muse-Glimmer 1.5 RP tune, q8_0 KV, DRY 0.8, DFlash2 |
-| `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
-| `thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
-| `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
-| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
-| `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |
-| `qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
+| `rp/thedrummer-amuse-glummer-30b.yaml` | TheDrummer Amuse-Glummer 30B v1 | gpu0,gpu1 14,9 | 65536 | Muse-Glimmer 1.5 RP tune, q8_0 KV, DRY 0.8, DFlash2 |
+| `rp/thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
+| `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
+| `rp/thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
+| `rp/thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
+| `rp/uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |
+| `qwen/qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
 
 Adding or removing a profile: update this inventory table. `example.yaml` is
 schema-only and intentionally has no profile inventory.
@@ -228,22 +250,27 @@ schema-only and intentionally has no profile inventory.
 ### Add a model profile
 
 1. Confirm the GGUF is under `/srv/models/org/file.gguf`.
-2. Create `<purpose-or-model>.yaml` in the repo root. Include only overrides.
+2. Create `<purpose-or-model>.yaml` in the matching top-level folder
+   (`gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`,
+   `nemotron/`, `rp/`, or `comfyui/`). Include only overrides and the relative
+   `extends: [../bases/<family>.yaml]` chain.
 3. Use `paths.model: org/file.gguf`, not an absolute path.
 4. Use the hardware table above for a sensible device and context.
-5. Add it to the active list in `example.yaml`.
-6. Add it to the inventory in this file.
-7. Run `llama config <file>` and `llama config <file> --args`.
-8. Commit and push.
+5. Add it to the inventory in this file and README if it belongs there.
+6. Run `llama config <folder>/<file>.yaml` and with `--args`.
+7. Commit and push.
 
 Naming conventions currently in use:
 
-- `comfyui-*` — services driven by the ComfyUI workflow.
-- `thedrummer-*` — TheDrummer finetunes.
-- `gemma4-*` — Gemma 4 chat and FlashAlign runners.
-- `qwen*` — Qwen runners.
-- `calico-align/artifacts/gemma4-*-fit/` — local fitted adapters; runner YAML
-  still refers to them as `flashalign/gemma4-*-fit/profile.gguf` via the symlink.
+- `comfyui/` — workflow services; filenames drop the folder prefix
+  (`assistant-e2b.yaml`, `captioner-*.yaml`).
+- `rp/` — roleplay and creative finetunes (`gemma4-*`, `thedrummer-*`, `uyu-*`).
+- `gemma/`, `qwen/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
+  `minicpm/`, `nemotron/` — stock/FlashAlign model runners by family.
+- `bases/` — shared layers; filenames drop the `base-` prefix (`gemma4.yaml`,
+  `dual-gpu.yaml`, `comfyui-captioner.yaml`), keeping `base.yaml` as the root.
+- `calico-align/artifacts/<model>/` — local fitted adapters; runner YAML refers
+  to them as `flashalign/<model>/profile.gguf` via the symlink.
 - `prompts/lora-captioner.md`, `prompts/prompt-assistant.md` — purpose-first
   prompt names.
 
@@ -259,19 +286,19 @@ Naming conventions currently in use:
 
 ### Rename a profile
 
-1. `git mv old.yaml new.yaml`.
-2. Update `example.yaml`, this file, `README.md`, the CalicoAlign docs under
-   `/srv/appdata/calico-align/docs/` if an adapter or fitter reference moves,
+1. `git mv old.yaml new.yaml` (keep it inside its top-level folder).
+2. Update this file, `README.md`, the CalicoAlign docs under
+   `/srv/appdata/calico-align/docs/` if an adapter or runner reference moves,
    and any runner that references it.
-3. Update any `prompt.system_file` or `lora.path` if the move affects a
-   relative path.
-4. `llama config new.yaml --args`.
+3. Update any `prompt.system_file` or relative `extends` path if the move
+   affects it.
+4. `llama config <folder>/new.yaml --args`.
 5. Commit with a message that states the rename.
 
 ### Remove a profile
 
-1. `git rm <profile>.yaml`.
-2. Remove it from `example.yaml` and this file.
+1. `git rm <folder>/<profile>.yaml`.
+2. Remove it from this file.
 3. Remove its adapter only if no remaining profile uses it.
 4. Search for the filename before committing:
    `grep -rn '<profile>' . --exclude-dir=.git`.
@@ -285,10 +312,12 @@ base". Generic profiles in this repo intentionally have no header comment.
 
 ## 8. Prompts
 
-- All four `comfyui-captioner-*` profiles use `prompts/lora-captioner.md`.
-- `comfyui-assistant-e2b.yaml` uses `prompts/prompt-assistant.md`.
-- `prompt.system_file` is relative to the declaring profile (repo root), so
-  these paths are `prompts/...`.
+- All four `comfyui/captioner-*` profiles inherit `prompts/lora-captioner.md`
+  from `bases/comfyui-captioner.yaml`.
+- `comfyui/assistant-e2b.yaml` uses `prompts/prompt-assistant.md`.
+- `prompt.system_file` is relative to the file that declares it:
+  `../prompts/lora-captioner.md` in the base layer and
+  `../prompts/prompt-assistant.md` in the assistant profile.
 
 Editing rules:
 
@@ -351,7 +380,7 @@ notes; the catalog is in
 | `nemotron-cascade-3-30b-a3b/` | Nemotron Cascade 3 30B-A3B | 1.5 |
 
 FlashAlign runners use plain model-name YAML files; shared defaults come from
-`base.yaml`, so these profiles only override model-specific settings
+`bases/base.yaml`, so these profiles only override model-specific settings
 (device/split, context/batch/ubatch, reasoning/template flags, speculative
 head, and lora scale).
 
@@ -461,8 +490,8 @@ points:
 ### Inspect
 
 ```sh
-llama config gemma4-26b-a4b.yaml
-llama config gemma4-26b-a4b.yaml --args
+llama config gemma/gemma4-26b-a4b.yaml
+llama config gemma/gemma4-26b-a4b.yaml --args
 ```
 
 `--args` is the source of truth for the engine argv. It omits the wrapper's
@@ -471,7 +500,7 @@ public `server.host`/`server.port` and canonicalizes symlinks.
 ### Serve
 
 ```sh
-llama serve --config gemma4-26b-a4b.yaml
+llama serve --config gemma/gemma4-26b-a4b.yaml
 ```
 
 The wrapper starts the engine on a private port and a public proxy on 8080
@@ -516,7 +545,7 @@ There must be no server left before starting another sweep or using both GPUs.
 ### Sweep
 
 ```sh
-/srv/appdata/calico-align/scripts/sweep-model.sh gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
+/srv/appdata/calico-align/scripts/sweep-model.sh gemma/gemma4-e4b.yaml /tmp/opencode/sweep-e4b.json
 ```
 
 The helper refuses to start if another `llama-server` is running, waits for
@@ -574,8 +603,10 @@ Before committing:
 A quick all-profile parse check:
 
 ```sh
-for f in *.yaml; do
-  case "$f" in base.yaml|example.yaml) continue;; esac
+for f in bases/*.yaml gemma/*.yaml qwen/*.yaml ornith/*.yaml gpt/*.yaml \
+         muse/*.yaml llama/*.yaml lfm/*.yaml minicpm/*.yaml nemotron/*.yaml \
+         rp/*.yaml comfyui/*.yaml; do
+  case "$f" in bases/base.yaml) continue;; esac
   llama config "$f" --args >/dev/null || echo "FAIL $f"
 done
 ```
@@ -637,9 +668,9 @@ git rev-parse --show-object-format
 
 | Symptom | Cause / fix |
 | --- | --- |
-| `profile does not select a model` | `base.yaml` or `example.yaml` without a model. Use a runnable profile. |
+| `profile does not select a model` | `bases/base.yaml` or `example.yaml` without a model. Use a runnable profile. |
 | Model not found | `paths.models_dir` wrong or path not flattened under `/srv/models`. |
-| Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-sc117.yaml` and `uyu-2-28b.yaml` are affected. |
+| Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen/qwen3.6-35b-a3b-sc117.yaml` and `rp/uyu-2-28b.yaml` are affected. |
 | Adapter not found through `flashalign/...` | `/srv/models/flashalign` symlink missing. Recreate it. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; check for another running profile using the GPUs. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
@@ -649,7 +680,7 @@ git rev-parse --show-object-format
 | `calico-align` converter refuses | Output exists, checksum mismatch, bad rank/orthonormality, or model architecture mismatch. |
 | Fit aborts on `degenerate delta` | Same-quant unchanged layer. Current fitter skips exact-zero deltas; for older copies, skip or use `--min-captured`. |
 | `llama config` shows an absolute adapter path | Expected: it canonicalizes the `flashalign` symlink. |
-| Environment variable ignored | `base.yaml` outranks `LLAMA_*`. Edit YAML or use a CLI flag. |
+| Environment variable ignored | `bases/base.yaml` outranks `LLAMA_*`. Edit YAML or use a CLI flag. |
 | Server left after a test | `pkill -x llama-server`; verify with `pgrep`. |
 
 ## 15. Current state and sensible next work
@@ -667,8 +698,8 @@ git rev-parse --show-object-format
   and install `/srv/build/llama-cpp-build/arch/pkg/*.pkg.tar.zst` after patch
   changes (pkgrel 5 adds Nemotron-H Mamba `ssm_out`). Verify `llama config`
   after any package or artifact-path change.
-- Remaining local candidates and blocked models (GPT-OSS-20B, Nanbeige4.3-3B,
-  GLM-4.7-Flash, LFM2.5-24B-A2B, etc.) are tracked in
+- Remaining candidates and blocked models (Nanbeige4.3-3B, GLM-4.7-Flash,
+  LFM2.5-24B-A2B, etc.) are tracked in
   `/srv/appdata/calico-align/docs/candidates.md`.
 - Some unrelated older profiles may reference missing local model files
   (`sc117/`, `mente-ai/` cleanup); validate any profile before serving.
