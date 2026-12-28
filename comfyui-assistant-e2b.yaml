@@ -26,6 +26,4 @@ engine:
   split_mode: none
   ubatch_size: 256
   batch_threads: 8
-  fit: true
-  fit_target: 1024
   reasoning: "off"

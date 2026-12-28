@@ -102,7 +102,7 @@ expected.
 ```text
 base.yaml                         machine defaults (paths, compute, engine, sampling)
 base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
-base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY, fit_target 1024)
+base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY)
 base-comfyui.yaml                 ComfyUI service shared inference defaults
 base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
 base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
@@ -549,7 +549,7 @@ nvidia-smi
 ```
 
 The 4080 is shared with the desktop. Prefer `gpu1` for background services;
-keep a `fit_target` margin when using both cards.
+do not add `fit_target` headroom by default; both GPUs are dedicated to inference when running.
 
 ## 11. Validation checklist
 
@@ -638,7 +638,7 @@ git rev-parse --show-object-format
 | Model not found | `paths.models_dir` wrong or path not flattened under `/srv/models`. |
 | Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-sc117.yaml` and `uyu-2-28b.yaml` are affected. |
 | Adapter not found through `flashalign/...` | `/srv/models/flashalign` symlink missing. Recreate it. |
-| OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
+| OOM at load | Lower `ubatch_size`, then `context_size`; check for another running profile using the GPUs. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
 | Context shorter than configured | `engine.parallel` > 1 divides the window. Keep 1. |
 | Port already in use | 8080 chat; ComfyUI profiles use the wrapper/CLI port. Stop the other profile. |

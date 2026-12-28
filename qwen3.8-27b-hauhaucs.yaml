@@ -18,5 +18,3 @@ sampling:
 
 engine:
   split_mode: layer
-  fit: true
-  fit_target: 1536

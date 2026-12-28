@@ -16,5 +16,3 @@ sampling:
 engine:
   split_mode: layer
   ubatch_size: 256
-  fit: true
-  fit_target: 768

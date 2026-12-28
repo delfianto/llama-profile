@@ -233,7 +233,7 @@ same list with extra commentary and the old-flag migration table.
 | `parallel` | `--parallel`. Server slots; divides the context window. |
 | `jinja` | `--jinja`. |
 | `fit` | `--fit on|off`. Lets the engine adjust unset placement parameters to land inside device memory. Paired with `fit_target`. |
-| `fit_target` | `--fit-target MiB`. Headroom to leave free per device; one value is broadcast. 768–1536 MiB on the shared 4080, larger on a card dedicated to captioning. |
+| `fit_target` | `--fit-target MiB`. Optional headroom to leave free per device; current profiles leave it unset and use full device memory. |
 | `cache_ram` | `--cache-ram MiB`. Host-side prompt/checkpoint cache; 0 disables. Useful for repeated system prompts. |
 | `n_cpu_moe` | `--n-cpu-moe N`. Keeps the MoE expert weights of the first N layers on CPU while attention and shared weights stay on the GPU. This is how a 35B-A3B fits on one 16 GiB card. |
 | `reasoning` | `-rea/--reasoning on|off|auto`. Enables or suppresses thinking output. Captioners and prompt services use `"off"`; reasoning models use `auto`. |
@@ -445,7 +445,7 @@ Backends   CUDA (preferred) and Vulkan
 Why the profiles look the way they do:
 
 - The 4080 is the desktop card. Profiles that must not disturb it either pin to
-  `gpu1` (captioning, prompt services) or keep a 768–1536 MiB `fit_target` so
+  `gpu1` (prompt assistant) or leave `fit_target` unset so
   the engine does not fill the card to the edge.
 - 12B-class Q4 fits one card; 26–31B needs a layer split across both; 35B-A3B
   stays on the 4080 by parking MoE experts on the CPU with `n_cpu_moe: 28`.
@@ -568,7 +568,7 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 | --- | --- |
 | `profile does not select a model` | Add `paths.model` or pass a positional GGUF. `base.yaml` alone is not runnable. |
 | Model file not found | `paths.models_dir` points at the wrong root. Profiles use `org/file.gguf`, not absolute paths. |
-| OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; make sure the desktop is not using the 4080's VRAM. |
+| OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check for another running profile using the GPUs. |
 | OOM on the second card only | The `tensor_split` share favors it too much. Rebalance toward the larger card. |
 | Loads but decoding is slow | Check `n_gpu_layers`/`gpu_layers` actually offloaded; confirm the CUDA backend is installed (`llama-server --list-devices`); CPU experts from `n_cpu_moe` cost throughput by design. |
 | Context is shorter than configured | `parallel` > 1 divides `context_size` across slots. Set it to 1. |
