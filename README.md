@@ -351,11 +351,11 @@ calico-align/
     gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter profile
     gemma4-26b-a4b-trevor-fit/    90-site 26B-A4B fit incl. routed experts
     gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
-    qwen35-27b-abliterated-fit/   Qwen3.8-27B fit, 62 sites
-    qwen35-9b-abliterated-fit/    Qwen3.5-9B fit, 62 sites
-    qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit, 67 sites
-    qwen35-ornith-1.5-9b-abliterated-fit/ Ornith-1.5-9B fit, 42 sites
-    qwen4exp-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit, 78 sites
+    qwen3.8-27b-abliterated-fit/   Qwen3.8-27B fit, 62 sites
+    qwen3.5-9b-abliterated-fit/    Qwen3.5-9B fit, 62 sites
+    ornith-1.5-35b-a3b-abliterated-fit/ Ornith-1.5-35B-A3B fit, 67 sites
+    ornith-1.5-9b-abliterated-fit/ Ornith-1.5-9B fit, 42 sites
+    qwen4-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit, 78 sites
     llama-3.1-8b-abliterated-fit/ Llama 3.1 8B fit, 64 sites
     muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit, 98 sites
     muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit, 13 sites
@@ -374,17 +374,17 @@ calico-align/
 | `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b-abliterated-fit/profile.gguf` | 0.5 |
 | `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-trevor-fit/profile.gguf` | 1.2 |
 | `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 1.0 |
-| `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
-| `qwen3.5-9b-flashalign.yaml` | `flashalign/qwen35-9b-abliterated-fit/profile.gguf` | 1.0 |
-| `ornith-1.5-9b-flashalign.yaml` | `flashalign/qwen35-ornith-1.5-9b-abliterated-fit/profile.gguf` | 1.0 |
-| `ornith-1.5-35b-a3b-flashalign.yaml` | `flashalign/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/profile.gguf` | 0.45 |
-| `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4exp-35b-a3b-abliterated-fit/profile.gguf` | 0.7 |
+| `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen3.8-27b-abliterated-fit/profile.gguf` | 0.4 |
+| `qwen3.5-9b-flashalign.yaml` | `flashalign/qwen3.5-9b-abliterated-fit/profile.gguf` | 1.0 |
+| `ornith-1.5-9b-flashalign.yaml` | `flashalign/ornith-1.5-9b-abliterated-fit/profile.gguf` | 1.0 |
+| `ornith-1.5-35b-a3b-flashalign.yaml` | `flashalign/ornith-1.5-35b-a3b-abliterated-fit/profile.gguf` | 0.45 |
+| `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4-35b-a3b-abliterated-fit/profile.gguf` | 0.7 |
 | `minicpm5-15b-a2.5b-flashalign.yaml` | `flashalign/minicpm5-15b-a2.5b-abliterated-fit/profile.gguf` | 1.5 |
 | `lfm3-1.7b-flashalign.yaml` | `flashalign/lfm3-1.7b-abliterated-fit/profile.gguf` | 1.25 |
 | `llama-3.1-8b-flashalign.yaml` | `flashalign/llama-3.1-8b-abliterated-fit/profile.gguf` | 1.0 |
 | `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b-abliterated-fit/profile.gguf` | 0.4 |
 | `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf` | 1.0 |
-| `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
+| `bonsai-2.5-27b-flashalign.yaml` | `flashalign/qwen3.8-27b-abliterated-fit/profile.gguf` | 0.4 |
 | `nemotron-cascade-3-30b-a3b-flashalign.yaml` | `flashalign/nemotron-cascade-3-30b-a3b-heretic-fit/profile.gguf` | 1.5 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a

@@ -323,14 +323,14 @@ engine.
 | `calico-align/artifacts/gemma4-26b-a4b-v1/` | Stock Unsloth 26B-A4B | 2816 | 50 (25×2) | Aevonix starter reference | - |
 | `calico-align/artifacts/gemma4-26b-a4b-trevor-fit/` | Stock Unsloth 26B-A4B | 2816 | 90 (30×3) | 0.911 | 1.2 |
 | `calico-align/artifacts/gemma4-31b-samequant-fit/` | Stock Unsloth 31B | 5376 | 58 (29×2) | 0.809 | 1.0 |
-| `calico-align/artifacts/qwen35-27b-abliterated-fit/` | Stock Unsloth Qwen3.8-27B | 5120 | 62 | 0.177 | 0.4 |
-| `calico-align/artifacts/qwen4exp-35b-a3b-abliterated-fit/` | Stock Unsloth Qwen4-35B-A3B | 2048 | 78 | 0.479 | 0.7 |
+| `calico-align/artifacts/qwen3.8-27b-abliterated-fit/` | Stock Unsloth Qwen3.8-27B | 5120 | 62 | 0.177 | 0.4 |
+| `calico-align/artifacts/qwen4-35b-a3b-abliterated-fit/` | Stock Unsloth Qwen4-35B-A3B | 2048 | 78 | 0.479 | 0.7 |
 | `calico-align/artifacts/llama-3.1-8b-abliterated-fit/` | Stock bartowski Llama 3.1 8B | 4096 | 64 | 0.848 | 1.0 |
 | `calico-align/artifacts/muse-glimmer-30b-abliterated-fit/` | Stock mradermacher Muse-Glimmer-30B | 6656 | 98 | 0.118 | 0.4 |
 | `calico-align/artifacts/muse-glimmer-1.5-30b-abliterated-fit/` | Stock Unsloth Muse-Glimmer-1.5-30B | 6656 | 13 | 0.665 | 1.0 |
-| `calico-align/artifacts/qwen35-9b-abliterated-fit/` | Stock mradermacher Qwen3.5-9B | 4096 | 62 | 0.229 | 1.0 |
-| `calico-align/artifacts/qwen35-ornith-1.5-9b-abliterated-fit/` | Stock mradermacher Ornith-1.5-9B | 4096 | 42 | 0.902 | 1.0 |
-| `calico-align/artifacts/qwen35moe-ornith-1.5-35b-a3b-abliterated-fit/` | Stock mradermacher Ornith-1.5-35B-A3B | 4096 | 67 | 0.122 | 0.45 |
+| `calico-align/artifacts/qwen3.5-9b-abliterated-fit/` | Stock mradermacher Qwen3.5-9B | 4096 | 62 | 0.229 | 1.0 |
+| `calico-align/artifacts/ornith-1.5-9b-abliterated-fit/` | Stock mradermacher Ornith-1.5-9B | 4096 | 42 | 0.902 | 1.0 |
+| `calico-align/artifacts/ornith-1.5-35b-a3b-abliterated-fit/` | Stock mradermacher Ornith-1.5-35B-A3B | 4096 | 67 | 0.122 | 0.45 |
 | `calico-align/artifacts/minicpm5-15b-a2.5b-abliterated-fit/` | Stock mradermacher MiniCPM5-15B-A2.5B | 4096 | 24 | 0.109 | 1.5 |
 | `calico-align/artifacts/lfm3-1.7b-abliterated-fit/` | Stock LiquidAI LFM3-1.7B | 2048 | 43 | 0.937 | 1.25 |
 | `calico-align/artifacts/nemotron-cascade-3-30b-a3b-heretic-fit/` | Stock mradermacher Nemotron-Cascade-3-30B-A3B | 2688 | 61 | 0.087 | 1.5 |
