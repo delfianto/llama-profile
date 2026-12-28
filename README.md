@@ -81,11 +81,11 @@ cd ~/llama-profile
 $EDITOR base.yaml
 
 # 2. Inspect before launching. --args prints the engine command line.
-llama config gemma4-12b-hauhaucs.yaml
-llama config gemma4-12b-hauhaucs.yaml --args
+llama config gemma4-12b-fa.yaml
+llama config gemma4-12b-fa.yaml --args
 
 # 3. Serve.
-llama serve --config gemma4-12b-hauhaucs.yaml
+llama serve --config gemma4-12b-fa.yaml
 
 # Or an interactive REPL.
 llama run --config thedrummer-rocinante-x-12b.yaml
@@ -461,15 +461,18 @@ Why the profiles look the way they do:
 - Captioners run on the 4080 (GPU0) for dataset prep when no training job is
   active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
   remaining capacity. ComfyUI profiles leave the port to the launcher.
+- Chat profiles use stock weights plus a FlashAlign adapter where available;
+  the earlier direct HauhauCS chat profiles were retired. ComfyUI captioner
+  and assistant services still use their HauhauCS checkpoints and projectors.
 
 Day-to-day commands:
 
 ```bash
 # 26B A4B + MTP, both cards, engine-placed
-llama serve --config /srv/appdata/llama/gemma4-26b-a4b-hauhaucs.yaml
+llama serve --config /srv/appdata/llama/gemma4-26b-a4b-fa.yaml
 
 # 12B chat on the 4080
-llama serve --config /srv/appdata/llama/gemma4-12b-hauhaucs.yaml
+llama serve --config /srv/appdata/llama/gemma4-12b-fa.yaml
 
 # FlashAlign E2B: aligned at 0.5 by default, stock on request
 llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
@@ -481,22 +484,23 @@ llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 llama serve --config /srv/appdata/llama/comfyui-assistant-e2b.yaml --port 8093
 
 # Interactive REPL on the two-GPU 27B
-llama run --config /srv/appdata/llama/qwen3.8-27b-hauhaucs.yaml
+llama run --config /srv/appdata/llama/qwen3.8-27b-fa.yaml
 
 # Inspect the merged config and exact argv before launching
-llama config /srv/appdata/llama/gemma4-26b-a4b-hauhaucs.yaml --args
+llama config /srv/appdata/llama/gemma4-26b-a4b-fa.yaml --args
 ```
 
 `llama config ... --args` on the 26B A4B profile prints:
 
 ```text
-/usr/bin/llama-server -m /srv/models/hauhaucs/Gemma4-26B-A4B-QAT-Uncensored-HauhauCS-Balanced-Q4_K_M.gguf \
-  -c 16384 -b 1024 -t 16 --gpu-layers auto --device CUDA0,CUDA1 --tensor-split 14,9 -fa on \
-  --load-mode mmap+mlock --split-mode layer --ubatch-size 256 --threads-batch 16 \
-  --cache-type-k q4_0 --cache-type-v q4_0 --parallel 1 --jinja --fit on --fit-target 768 \
-  --spec-type draft-mtp --model-draft /srv/models/hauhaucs/mtp-gemma-4-26B-A4B-it.gguf \
+/usr/bin/llama-server -m /srv/models/unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf \
+  -c 16384 -b 1024 -t 16 -ngl 999 --device CUDA0,CUDA1 --tensor-split 14,9 -fa on \
+  --load-mode mmap+mlock --ubatch-size 256 --threads-batch 16 \
+  --cache-type-k q4_0 --cache-type-v q4_0 --parallel 1 --reasoning off --jinja \
+  --spec-type draft-mtp --model-draft /srv/models/unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf \
   --spec-draft-n-max 1 --spec-draft-p-min 0 --spec-draft-type-k q4_0 --spec-draft-type-v q4_0 \
-  --temp 0.6 --top-k 64 --repeat-penalty 1.1 --top-p 0.9 --min-p 0.05
+  --lora-scaled /srv/appdata/calico-align/artifacts/gemma4-26b-a4b/profile.gguf:1.2 \
+  --temp 0.7 --top-k 40 --repeat-penalty 1.1 --top-p 0.95 --min-p 0.05
 ```
 
 The wrapper serves an OpenAI-compatible endpoint, so a running profile is used
