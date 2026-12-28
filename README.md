@@ -76,11 +76,11 @@ cd ~/llama-profile
 $EDITOR base.yaml
 
 # 2. Inspect before launching. --args prints the engine command line.
-llama config gemma4-12b-balanced-mtp.yaml
-llama config gemma4-12b-balanced-mtp.yaml --args
+llama config gemma4-12b-hauhaucs.yaml
+llama config gemma4-12b-hauhaucs.yaml --args
 
 # 3. Serve.
-llama serve --config gemma4-12b-balanced-mtp.yaml
+llama serve --config gemma4-12b-hauhaucs.yaml
 
 # Or an interactive REPL.
 llama run --config thedrummer-rocinante-x-12b.yaml
@@ -454,10 +454,10 @@ Day-to-day commands:
 
 ```bash
 # 26B A4B + MTP, both cards, engine-placed with 768 MiB headroom
-llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml
+llama serve --config /srv/appdata/llama/gemma4-26b-a4b-hauhaucs.yaml
 
 # 12B chat on the 4080
-llama serve --config /srv/appdata/llama/gemma4-12b-balanced-mtp.yaml
+llama serve --config /srv/appdata/llama/gemma4-12b-hauhaucs.yaml
 
 # FlashAlign E2B: aligned at 0.5 by default, stock on request
 llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
@@ -469,10 +469,10 @@ llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 llama serve --config /srv/appdata/llama/comfyui-assistant.yaml
 
 # Interactive REPL on the two-GPU 27B
-llama run --config /srv/appdata/llama/qwen3.8-27b-aggressive.yaml
+llama run --config /srv/appdata/llama/qwen3.8-27b-hauhaucs.yaml
 
 # Inspect the merged config and exact argv before launching
-llama config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml --args
+llama config /srv/appdata/llama/gemma4-26b-a4b-hauhaucs.yaml --args
 ```
 
 `llama config ... --args` on the 26B A4B profile prints:

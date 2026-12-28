@@ -1,4 +1,4 @@
-# HauhauCS Qwen3.8-27B uncensored/aggressive profile; embedded MTP.
+# HauhauCS Qwen3.8-27B uncensored profile; embedded MTP.
 extends: [base-qwen3.8.yaml]
 
 paths:

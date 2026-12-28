@@ -180,9 +180,9 @@ a time.
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
-| `gemma4-e2b-aggressive.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu0 | base | Plain chat |
-| `gemma4-12b-balanced-mtp.yaml` | Gemma 4 12B Balanced + MTP | gpu0 | 8192 | MTP, `draft_max: 1` |
-| `gemma4-26b-a4b-balanced-mtp.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP, fit 768 |
+| `gemma4-e2b-hauhaucs.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu0 | base | Plain chat |
+| `gemma4-12b-hauhaucs.yaml` | Gemma 4 12B Balanced + MTP | gpu0 | 8192 | MTP, `draft_max: 1` |
+| `gemma4-26b-a4b-hauhaucs.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP, fit 768 |
 | `gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 1.0, q8_0 KV, DRY 0.8 |
 | `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
@@ -214,8 +214,8 @@ a time.
 | `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 16384 | Base sampling |
 | `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 11,10 | 16384 | fit 1024 |
 | `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 4096 | temp 0.8 |
-| `qwen3.6-35b-a3b-apex-quality.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
-| `qwen3.8-27b-aggressive.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, fit 1536, temp 1.0 |
+| `qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
+| `qwen3.8-27b-hauhaucs.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, fit 1536, temp 1.0 |
 
 Adding or removing a profile: update `example.yaml` and this inventory table.
 
@@ -634,7 +634,7 @@ git rev-parse --show-object-format
 | --- | --- |
 | `profile does not select a model` | `base.yaml` or `example.yaml` without a model. Use a runnable profile. |
 | Model not found | `paths.models_dir` wrong or path not flattened under `/srv/models`. |
-| Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-apex-quality.yaml` and `uyu-2-28b.yaml` are affected. |
+| Previously working profile now says `Model not found` | Check for external model-store cleanup. On 2026-12-13 `sc117/` and `mente-ai/` disappeared; `qwen3.6-35b-a3b-sc117.yaml` and `uyu-2-28b.yaml` are affected. |
 | Adapter not found through `flashalign/...` | `/srv/models/flashalign` symlink missing. Recreate it. |
 | OOM at load | Lower `ubatch_size`, then `context_size`; raise `fit_target`; check desktop VRAM on gpu0. |
 | OOM on one GPU only | `tensor_split` is unbalanced; move share toward the larger card. |
