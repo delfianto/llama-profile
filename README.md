@@ -19,6 +19,9 @@ VRAM to leave free, and which sampler settings each model wants.
 base.yaml                            machine layer: paths, compute, engine, sampling
 base-gemma4.yaml                     Gemma 4 FA family defaults
 base-gemma4-rp.yaml                  Gemma 4 roleplay family defaults
+base-dual-gpu.yaml                   dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
+base-gemma4-dual.yaml                Gemma 4 FlashAlign dual-GPU defaults
+base-ornith-dual.yaml                Ornith 35B dual-GPU defaults
 base-comfyui.yaml                    ComfyUI service defaults
 base-comfyui-captioner.yaml          ComfyUI captioner defaults
 base-qwen3.8.yaml                    Qwen3.8/Bonsai family defaults

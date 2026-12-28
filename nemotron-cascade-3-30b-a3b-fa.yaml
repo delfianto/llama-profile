@@ -1,17 +1,13 @@
 # Stock Nemotron-Cascade-3-30B-A3B IQ4_XS + local 61-site FlashAlign fit.
+extends: [base-dual-gpu.yaml]
+
 paths:
   model: mradermacher/Nemotron-Labs-Cascade-3-30B-A3B.IQ4_XS.gguf
 
-compute:
-  device: gpu0,gpu1
-  tensor_split: 14,9
-
 inference:
   context_size: 16384
-  batch_size: 1024
 
 engine:
-  ubatch_size: 256
   reasoning: "off"
 
 lora:

@@ -4,6 +4,10 @@ extends: [base-qwen3.8.yaml]
 paths:
   model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
 
+compute:
+  device: gpu0
+  tensor_split: null
+
 inference:
   context_size: 16384
 

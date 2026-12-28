@@ -1,14 +1,5 @@
 # Shared dual-GPU defaults for Muse-Glimmer 30B profiles.
-extends: [base.yaml]
-
-compute:
-  device: gpu0,gpu1
-  tensor_split: 14,9
+extends: [base-dual-gpu.yaml]
 
 inference:
   context_size: 16384
-  batch_size: 1024
-
-engine:
-  split_mode: layer
-  ubatch_size: 256

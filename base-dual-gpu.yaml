@@ -1,0 +1,12 @@
+# Shared dual-GPU defaults: both cards, 14:9 tensor split, 1024 batch / 256 ubatch.
+extends: [base.yaml]
+
+compute:
+  device: gpu0,gpu1
+  tensor_split: 14,9
+
+inference:
+  batch_size: 1024
+
+engine:
+  ubatch_size: 256

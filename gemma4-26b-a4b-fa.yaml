@@ -1,19 +1,8 @@
 # Stock Gemma 4 26B-A4B + 90-site FlashAlign fit incl. routed experts. Default scale 1.2.
-extends: [base-gemma4.yaml]
+extends: [base-gemma4-dual.yaml]
 
 paths:
   model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
-
-compute:
-  device: gpu0,gpu1
-  tensor_split: 14,9
-
-inference:
-  batch_size: 1024
-
-engine:
-  split_mode: layer
-  ubatch_size: 256
 
 speculative:
   model: unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf

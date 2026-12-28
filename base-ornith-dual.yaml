@@ -1,0 +1,13 @@
+# Shared dual-GPU defaults for Ornith 35B profiles.
+extends: [base-ornith.yaml]
+
+compute:
+  device: gpu0,gpu1
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  ubatch_size: 256

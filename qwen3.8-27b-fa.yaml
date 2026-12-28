@@ -4,15 +4,10 @@ extends: [base-qwen3.8.yaml]
 paths:
   model: unsloth/Qwen3.8-27B-UD-Q4_K_XL.gguf
 
-compute:
-  device: gpu0,gpu1
-  tensor_split: 14,9
-
 inference:
   context_size: 16384
 
 engine:
-  split_mode: layer
   reasoning: "off"
 
 lora:

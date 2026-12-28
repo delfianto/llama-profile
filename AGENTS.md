@@ -103,6 +103,9 @@ expected.
 base.yaml                         machine defaults (paths, compute, engine, sampling)
 base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
 base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY)
+base-dual-gpu.yaml                 dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
+base-gemma4-dual.yaml              Gemma 4 FlashAlign dual-GPU defaults
+base-ornith-dual.yaml              Ornith 35B dual-GPU defaults
 base-comfyui.yaml                 ComfyUI service shared inference defaults
 base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
 base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
