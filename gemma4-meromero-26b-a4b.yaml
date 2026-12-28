@@ -1,5 +1,5 @@
 # Gemma 4 MeroMero 26B-A4B roleplay finetune.
-extends: [base-gemma4-rp.yaml]
+extends: [base-rp.yaml]
 
 paths:
   model: zerofata/G4-MeroMero-26B-A4B-Q4_K_M.gguf

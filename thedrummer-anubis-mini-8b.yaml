@@ -1,2 +1,5 @@
+# TheDrummer Anubis Mini 8B roleplay finetune (single GPU0).
+extends: [base-rp-single.yaml]
+
 paths:
   model: bartowski/TheDrummer_Anubis-Mini-8B-v1-Q4_K_M.gguf

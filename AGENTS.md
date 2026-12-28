@@ -102,7 +102,8 @@ expected.
 ```text
 base.yaml                         machine defaults (paths, compute, engine, sampling)
 base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
-base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY)
+base-rp.yaml                       dual-GPU roleplay defaults (64k, q8_0 KV, DRY, top_k 64)
+base-rp-single.yaml                single-GPU roleplay defaults (GPU0, 64k, q8_0 KV, DRY)
 base-dual-gpu.yaml                 dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
 base-gemma4-dual.yaml              Gemma 4 FlashAlign dual-GPU defaults
 base-ornith-dual.yaml              Ornith 35B dual-GPU defaults
@@ -187,11 +188,11 @@ block locally). Only one service can bind a given port at a time.
 | --- | --- | --- | ---: | --- |
 | `gemma4-e2b-hauhaucs.yaml` | Gemma 4 E2B Aggressive Q4_K_P | gpu0 | base | Plain chat |
 | `gemma4-12b-hauhaucs.yaml` | Gemma 4 12B Balanced + MTP | gpu0 | 8192 | MTP, `draft_max: 1` |
-| `gemma4-26b-a4b-hauhaucs.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP, fit 768 |
-| `gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 1.0, q8_0 KV, DRY 0.8 |
-| `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
-| `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
-| `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
+| `gemma4-26b-a4b-hauhaucs.yaml` | Gemma 4 26B A4B Balanced + MTP | gpu0,gpu1 14,9 | 16384 | MTP |
+| `gemma4-irrlicht-untied-26b-a4b.yaml` | Gemma 4 Irrlicht Untied 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 1.0/min_p 0.0, q8_0 KV, DRY 0.8 |
+| `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
+| `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | 65536 | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
+| `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | 65536 | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
 | `gemma4-e2b-fa.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma4-e4b-fa.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
 | `gemma4-12b-fa.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
@@ -214,13 +215,13 @@ block locally). Only one service can bind a given port at a time.
 
 | Profile | Model | Device | ctx | Notes |
 | --- | --- | --- | ---: | --- |
-| `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | base | Base sampling |
-| `thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | base | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
-| `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 16384 | Base sampling |
-| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | Dense RP; 64k context |
-| `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 4096 | temp 0.8 |
+| `thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
+| `thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8 |
+| `thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
+| `thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
+| `uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |
 | `qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
-| `qwen3.8-27b-hauhaucs.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, fit 1536, temp 1.0 |
+| `qwen3.8-27b-hauhaucs.yaml` | Qwen 3.8 27B Aggressive | gpu0,gpu1 11,10 | base | MTP, temp 1.0 |
 
 Adding or removing a profile: update `example.yaml` and this inventory table.
 

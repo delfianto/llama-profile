@@ -1,14 +1,8 @@
-# Uyu 2 28B roleplay finetune.
-extends: [base-dual-gpu.yaml]
+# Uyu 2 28B roleplay finetune (Gemma 4 dense 60L; model not present locally).
+extends: [base-rp.yaml]
 
 paths:
   model: mente-ai/uyu-2-28b-Q4_K_M.gguf
-
-compute:
-  gpu_layers: auto
-
-inference:
-  context_size: 4096
 
 sampling:
   temperature: 0.8

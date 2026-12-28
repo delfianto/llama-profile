@@ -1,5 +1,5 @@
 # TheDrummer Orion 26B-A4B roleplay finetune.
-extends: [base-gemma4-rp.yaml]
+extends: [base-rp.yaml]
 
 paths:
   model: bartowski/TheDrummer_Orion-26B-A4B-v1-Q4_K_M.gguf

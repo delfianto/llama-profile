@@ -18,7 +18,8 @@ VRAM to leave free, and which sampler settings each model wants.
 ```text
 base.yaml                            machine layer: paths, compute, engine, sampling
 base-gemma4.yaml                     Gemma 4 FA family defaults
-base-gemma4-rp.yaml                  Gemma 4 roleplay family defaults
+base-rp.yaml                         roleplay dual-GPU defaults (64k, q8_0 KV, DRY)
+base-rp-single.yaml                  roleplay single-GPU defaults (GPU0, 64k, q8_0 KV, DRY)
 base-dual-gpu.yaml                   dual-GPU defaults (14:9 split, batch 1024, ubatch 256)
 base-gemma4-dual.yaml                Gemma 4 FlashAlign dual-GPU defaults
 base-ornith-dual.yaml                Ornith 35B dual-GPU defaults
@@ -438,7 +439,7 @@ lines for your own hardware.
 ```text
 CPU        AMD Ryzen 9 9950X, 16 cores / 32 threads, one NUMA node
 RAM        ~60 GiB usable; other applications move this number
-GPU0       RTX 4080, 16 GiB — also drives the desktop
+GPU0       RTX 4080, 16 GiB — dedicated to inference
 GPU1       RTX 3060, 12 GiB
 Topology   PCIe host bridge (PHB), no NVLink; cross-card traffic is not free
 Storage    /srv/models, with this repo at /srv/appdata/llama
@@ -447,11 +448,13 @@ Backends   CUDA (preferred) and Vulkan
 
 Why the profiles look the way they do:
 
-- The 4080 is the desktop card. Profiles that must not disturb it either pin to
-  `gpu1` (prompt assistant) or leave `fit_target` unset so
-  the engine does not fill the card to the edge.
-- 12B-class Q4 fits one card; 26–31B needs a layer split across both; 35B-A3B
-  stays on the 4080 by parking MoE experts on the CPU with `n_cpu_moe: 28`.
+- Both GPUs are dedicated to inference with no display/desktop load; profiles
+  use memory automatically rather than reserving `fit_target` headroom.
+- 12B-class Q4 fits GPU0 alone; 26–31B needs a layer split across both cards
+  (14:9); 35B-A3B uses `n_cpu_moe` for experts that do not fit on GPU.
+- Roleplay profiles use a shared 64k-context base with q8_0 KV and DRY 0.8
+  (`base-rp.yaml` / `base-rp-single.yaml`); Skyfall uses q4_0 KV to fit 64k on
+  its dense 31B weights.
 - Captioners run on the 4080 (GPU0) for dataset prep when no training job is
   active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
   remaining capacity. ComfyUI profiles leave the port to the launcher.
@@ -459,7 +462,7 @@ Why the profiles look the way they do:
 Day-to-day commands:
 
 ```bash
-# 26B A4B + MTP, both cards, engine-placed with 768 MiB headroom
+# 26B A4B + MTP, both cards, engine-placed
 llama serve --config /srv/appdata/llama/gemma4-26b-a4b-hauhaucs.yaml
 
 # 12B chat on the 4080

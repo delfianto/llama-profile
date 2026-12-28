@@ -1,4 +1,5 @@
-# Shared dual-GPU roleplay tuning for Gemma 4 RP finetunes.
+# Shared dual-GPU roleplay/creative defaults: 14:9 split, GPU-placed layers,
+# 64k context, q8_0 KV, and DRY anti-repetition.
 extends: [base-dual-gpu.yaml]
 
 compute:
