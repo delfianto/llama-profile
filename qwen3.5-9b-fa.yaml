@@ -1,17 +1,8 @@
-# Stock Qwen3.5-9B Q4_K_M MTP-preserved target with local 62-site fit; embedded MTP.
+# Stock Qwen3.5-9B-MTP + local 62-site FlashAlign fit; embedded MTP.
 paths:
   model: unsloth/Qwen3.5-9B-MTP-Q4_K_M.gguf
 
-compute:
-  device: gpu0
-  gpu_layers: 999
-
-inference:
-  context_size: 32768
-  batch_size: 2048
-
 engine:
-  ubatch_size: 512
   reasoning: "off"
 
 speculative:

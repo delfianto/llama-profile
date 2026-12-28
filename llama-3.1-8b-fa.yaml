@@ -1,0 +1,7 @@
+# Stock Meta-Llama-3.1-8B-Instruct Q8_0 + local 64-site FlashAlign fit.
+paths:
+  model: bartowski/Meta-Llama-3.1-8B-Instruct-Q8_0.gguf
+
+lora:
+  - path: flashalign/llama-3.1-8b/profile.gguf
+    scale: 1.0

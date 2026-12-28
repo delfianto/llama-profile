@@ -1,12 +1,5 @@
-# Gemma 4 E2B IT + FlashAlign
-#
-# Fitted rank-1 FlashAlign profile for the stock Unsloth UD-Q4_K_XL model.
-# The adapter is loaded at 0.5 by default, so ordinary chat requests are
-# aligned. Override it per request:
-#
-#   stock:     "lora": [{"id": 0, "scale": 0.0}]
-#   default:    no "lora" field (uses 0.5)
-#   stronger:  "lora": [{"id": 0, "scale": 0.7}]
+# Stock Gemma 4 E2B + local rank-1 FlashAlign fit. Default scale 0.5.
+# Override per request, e.g. "lora": [{"id": 0, "scale": 0.0}] for stock.
 paths:
   model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 

@@ -180,24 +180,24 @@ a time.
 | `gemma4-lunelight-31b.yaml` | G4 LuneLight v1.1 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-26b-a4b.yaml` | G4 MeroMero 26B A4B | gpu0,gpu1 14,9 | base | RP MoE, temp 0.95, q8_0 KV, DRY 0.8 |
 | `gemma4-meromero-31b.yaml` | G4 MeroMero v2 31B | gpu0,gpu1 14,9 | base | RP dense, temp 0.9, q8_0 KV, DRY 0.8 |
-| `gemma4-e2b-flashalign.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-e2b-flashalign-synthetic.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
-| `gemma4-e4b-flashalign.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-12b-flashalign.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
-| `gemma4-26b-a4b-flashalign.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
-| `gemma4-31b-flashalign.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
-| `qwen3.8-27b-flashalign.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
-| `qwen4-35b-a3b-flashalign.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
-| `llama-3.1-8b-flashalign.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
-| `muse-glimmer-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
-| `muse-glimmer-1.5-30b-flashalign.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
-| `qwen3.5-9b-flashalign.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith-1.5-9b-flashalign.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith-1.5-35b-a3b-flashalign.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
-| `minicpm5-15b-a2.5b-flashalign.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
-| `lfm3-1.7b-flashalign.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
-| `bonsai-2.5-27b-flashalign.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
-| `nemotron-cascade-3-30b-a3b-flashalign.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
+| `gemma4-e2b-fa.yaml` | Stock Unsloth E2B + fitted adapter | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma4-e2b-synthetic-fa.yaml` | Stock Unsloth E2B + synthetic fixture | gpu0 | 8192 | Scale 0.0, smoke test |
+| `gemma4-e4b-fa.yaml` | Stock Unsloth E4B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma4-12b-fa.yaml` | Stock Unsloth 12B + local fit | gpu0 | 16384 | Scale 0.5, MTP head |
+| `gemma4-26b-a4b-fa.yaml` | Stock Unsloth 26B A4B + Trevor EGA fit | gpu0,gpu1 14,9 | 16384 | Scale 1.2, 90 sites incl. routed experts, MTP head |
+| `gemma4-31b-fa.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
+| `qwen3.8-27b-fa.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
+| `qwen4-35b-a3b-fa.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
+| `llama-3.1-8b-fa.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
+| `muse-glimmer-30b-fa.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
+| `muse-glimmer-1.5-30b-fa.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
+| `qwen3.5-9b-fa.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith-1.5-9b-fa.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
+| `ornith-1.5-35b-a3b-fa.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
+| `minicpm5-15b-a2.5b-fa.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
+| `lfm3-1.7b-fa.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
+| `bonsai-2.5-27b-fa.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
+| `nemotron-cascade-3-30b-a3b-fa.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 
 ### Other chat profiles
 
@@ -340,6 +340,10 @@ notes; the catalog is in
 | `muse-glimmer-1.5-30b/` | Muse-Glimmer-1.5-30B | 1.0 |
 | `nemotron-cascade-3-30b-a3b/` | Nemotron Cascade 3 30B-A3B | 1.5 |
 
+FlashAlign runners use `*-fa.yaml`; shared defaults come from `base.yaml`, so
+FA profiles only override model-specific settings (device/split, context/batch/
+ubatch, reasoning/template flags, speculative head, and lora scale).
+
 Runner YAML paths use `flashalign/<model>/profile.gguf`; that resolves through
 `/srv/models/flashalign -> /srv/appdata/calico-align/artifacts`. The synthetic
 runtime fixture is `flashalign/gemma4-e2b/synthetic/profile.gguf`. Older
@@ -447,8 +451,8 @@ points:
 ### Inspect
 
 ```sh
-llama config gemma4-26b-a4b-flashalign.yaml
-llama config gemma4-26b-a4b-flashalign.yaml --args
+llama config gemma4-26b-a4b-fa.yaml
+llama config gemma4-26b-a4b-fa.yaml --args
 ```
 
 `--args` is the source of truth for the engine argv. It omits the wrapper's
@@ -457,7 +461,7 @@ public `server.host`/`server.port` and canonicalizes symlinks.
 ### Serve
 
 ```sh
-llama serve --config gemma4-26b-a4b-flashalign.yaml
+llama serve --config gemma4-26b-a4b-fa.yaml
 ```
 
 The wrapper starts the engine on a private port and a public proxy on 8080
@@ -502,7 +506,7 @@ There must be no server left before starting another sweep or using both GPUs.
 ### Sweep
 
 ```sh
-/srv/appdata/calico-align/scripts/sweep-model.sh gemma4-e4b-flashalign.yaml /tmp/opencode/sweep-e4b.json
+/srv/appdata/calico-align/scripts/sweep-model.sh gemma4-e4b-fa.yaml /tmp/opencode/sweep-e4b.json
 ```
 
 The helper refuses to start if another `llama-server` is running, waits for

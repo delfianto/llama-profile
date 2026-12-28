@@ -1,0 +1,15 @@
+# Stock MiniCPM5-15B-A2.5B + local 24-site FlashAlign fit.
+paths:
+  model: mradermacher/MiniCPM5-15B-A2.5B.Q4_K_M.gguf
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  ubatch_size: 256
+  reasoning: "off"
+
+lora:
+  - path: flashalign/minicpm5-15b-a2.5b/profile.gguf
+    scale: 1.5

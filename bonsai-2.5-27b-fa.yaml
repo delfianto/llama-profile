@@ -1,10 +1,6 @@
-# Ternary-Bonsai-2.5-27B Q2_0-mtp with Qwen3.8 adapter and embedded MTP.
+# Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 FlashAlign fit; embedded MTP.
 paths:
   model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
-
-compute:
-  device: gpu0
-  gpu_layers: 999
 
 inference:
   context_size: 16384

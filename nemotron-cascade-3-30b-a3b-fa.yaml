@@ -1,12 +1,10 @@
-# Stock mradermacher Nemotron-Labs-Cascade-3-30B-A3B IQ4_XS with local
-# 61-site output fit from the synthetic0x Heretic edit.
+# Stock Nemotron-Cascade-3-30B-A3B IQ4_XS + local 61-site FlashAlign fit.
 paths:
   model: mradermacher/Nemotron-Labs-Cascade-3-30B-A3B.IQ4_XS.gguf
 
 compute:
   device: gpu0,gpu1
   tensor_split: 14,9
-  gpu_layers: 999
 
 inference:
   context_size: 16384

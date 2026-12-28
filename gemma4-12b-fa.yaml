@@ -1,17 +1,12 @@
-# Stock Gemma 4 12B with a local rank-1 FlashAlign fit.
+# Stock Gemma 4 12B + local rank-1 FlashAlign fit. Default scale 0.5.
 paths:
   model: unsloth/gemma-4-12b-it-UD-Q4_K_XL.gguf
-
-compute:
-  device: gpu0
-  gpu_layers: 999
 
 inference:
   context_size: 16384
   batch_size: 1024
 
 engine:
-  ubatch_size: 512
   reasoning: "off"
 
 speculative:

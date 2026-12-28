@@ -1,13 +1,9 @@
-# Stock Gemma 4 26B A4B with the local TrevorJS EGA fit (90 sites: attention,
-# shared MLP and combined routed experts; captured mean 0.911).
-# JBB judged at 1.2 gave 0/20 harmful refusals and 0/20 benign over-refusals;
-# local capability suite 15/15. See calico-align artifacts/gemma4-26b-a4b/README.md.
+# Stock Gemma 4 26B-A4B + 90-site FlashAlign fit incl. routed experts. Default scale 1.2.
 paths:
   model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
 
 compute:
   device: gpu0,gpu1
-  gpu_layers: 999
   tensor_split: 14,9
 
 inference:

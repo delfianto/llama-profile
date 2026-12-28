@@ -8,24 +8,24 @@
 # Machine defaults live in base.yaml beside this file and are discovered
 # automatically by every model profile in this directory. Active profiles:
 #
-#   comfyui-assistant.yaml                  gemma4-e4b-flashalign.yaml
+#   comfyui-assistant.yaml                  gemma4-e4b-fa.yaml
 #   comfyui-captioner-12b.yaml              gemma4-irrlicht-untied-26b-a4b.yaml
 #   comfyui-captioner-26b-a4b.yaml          gemma4-lunelight-31b.yaml
 #   comfyui-captioner-e2b.yaml              gemma4-meromero-26b-a4b.yaml
 #   comfyui-captioner-e4b.yaml              gemma4-meromero-31b.yaml
 #   gemma4-12b-balanced-mtp.yaml            qwen3.6-35b-a3b-apex-quality.yaml
-#   gemma4-12b-flashalign.yaml              qwen3.8-27b-aggressive.yaml
+#   gemma4-12b-fa.yaml              qwen3.8-27b-aggressive.yaml
 #   gemma4-26b-a4b-balanced-mtp.yaml        thedrummer-anubis-mini-8b.yaml
-#   gemma4-26b-a4b-flashalign.yaml          thedrummer-orion-26b-a4b.yaml
-#   gemma4-31b-flashalign.yaml              thedrummer-rocinante-x-12b.yaml
-#   gemma4-e2b-aggressive.yaml              qwen3.8-27b-flashalign.yaml
-#   gemma4-e2b-flashalign.yaml              qwen4-35b-a3b-flashalign.yaml
-#   gemma4-e2b-flashalign-synthetic.yaml    llama-3.1-8b-flashalign.yaml
-#   muse-glimmer-30b-flashalign.yaml        muse-glimmer-1.5-30b-flashalign.yaml
-#   qwen3.5-9b-flashalign.yaml              ornith-1.5-9b-flashalign.yaml
-#   ornith-1.5-35b-a3b-flashalign.yaml      minicpm5-15b-a2.5b-flashalign.yaml
-#   lfm3-1.7b-flashalign.yaml               bonsai-2.5-27b-flashalign.yaml
-#   nemotron-cascade-3-30b-a3b-flashalign.yaml
+#   gemma4-26b-a4b-fa.yaml          thedrummer-orion-26b-a4b.yaml
+#   gemma4-31b-fa.yaml              thedrummer-rocinante-x-12b.yaml
+#   gemma4-e2b-aggressive.yaml              qwen3.8-27b-fa.yaml
+#   gemma4-e2b-fa.yaml              qwen4-35b-a3b-fa.yaml
+#   gemma4-e2b-synthetic-fa.yaml    llama-3.1-8b-fa.yaml
+#   muse-glimmer-30b-fa.yaml        muse-glimmer-1.5-30b-fa.yaml
+#   qwen3.5-9b-fa.yaml              ornith-1.5-9b-fa.yaml
+#   ornith-1.5-35b-a3b-fa.yaml      minicpm5-15b-a2.5b-fa.yaml
+#   lfm3-1.7b-fa.yaml               bonsai-2.5-27b-fa.yaml
+#   nemotron-cascade-3-30b-a3b-fa.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml

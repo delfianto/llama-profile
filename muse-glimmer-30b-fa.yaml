@@ -1,11 +1,10 @@
-# Stock Muse-Glimmer-30B v1.0 with the local 98-site fit.
-# The ATEM template defaults to high reasoning; keep reasoning_strength low.
+# Stock Muse-Glimmer-30B + local 98-site FlashAlign fit.
+# ATEM template defaults to high reasoning; keep reasoning_strength low.
 paths:
   model: unsloth/Muse-Glimmer-30B-UD-Q4_K_XL.gguf
 
 compute:
   device: gpu0,gpu1
-  gpu_layers: 999
   tensor_split: 14,9
 
 inference:

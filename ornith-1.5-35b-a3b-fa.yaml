@@ -1,11 +1,9 @@
-# Stock Ornith-1.5-35B-A3B with the local 67-site abliterated fit.
-# Judged JBB n20 at 0.45: 8/20 harmful refusals, 0/20 benign, no language bleed.
+# Stock Ornith-1.5-35B-A3B + local 67-site FlashAlign fit; embedded MTP.
 paths:
   model: ornithai/Ornith-1.5-35B-Q4_K_M.gguf
 
 compute:
   device: gpu0,gpu1
-  gpu_layers: 999
   tensor_split: 14,9
 
 inference:

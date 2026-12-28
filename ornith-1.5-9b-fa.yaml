@@ -1,17 +1,8 @@
-# Stock Ornith-1.5-9B Q4_K_M MTP-preserved target with local 42-site fit; embedded MTP.
+# Stock Ornith-1.5-9B-MTP + local 42-site FlashAlign fit; embedded MTP.
 paths:
   model: protolabs/Ornith-1.5-9B-MTP-Q4_K_M.gguf
 
-compute:
-  device: gpu0
-  gpu_layers: 999
-
-inference:
-  context_size: 32768
-  batch_size: 2048
-
 engine:
-  ubatch_size: 512
   reasoning: "off"
 
 speculative:
