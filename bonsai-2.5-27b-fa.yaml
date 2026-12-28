@@ -1,22 +1,17 @@
 # Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 FlashAlign fit; embedded MTP.
+extends: [base-qwen3.8.yaml]
+
 paths:
   model: prism-ml/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf
 
 inference:
   context_size: 16384
-  batch_size: 1024
 
 engine:
-  ubatch_size: 256
   reasoning: "off"
 
 sampling:
   min_p: 0.0
-
-speculative:
-  type: draft-mtp
-  draft_max: 2
-  draft_p_min: 0.0
 
 lora:
   - path: flashalign/qwen3.8-27b/profile.gguf

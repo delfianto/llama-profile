@@ -101,8 +101,12 @@ expected.
 
 ```text
 base.yaml                         machine defaults (paths, compute, engine, sampling)
-<model>.yaml                      one runnable profile per model/service
-example.yaml                      commented schema; `extends: []`, not runnable
+base-gemma4.yaml                  Gemma 4 FlashAlign family defaults (16384 ctx, reasoning off, MTP)
+base-gemma4-rp.yaml               Gemma 4 roleplay dual-GPU defaults (q8_0 KV, DRY, fit_target 1024)
+base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
+base-muse-glimmer.yaml            Muse-Glimmer family dual-GPU defaults
+base-ornith.yaml                  Ornith family MTP/reasoning defaults
+<model>.yaml                      one runnable profile per model/service; uses extends: [base-*.yaml]
 prompts/
   lora-captioner.md               shared LoRA dataset caption prompt
   prompt-assistant.md             ComfyUI prompt-assistant prompt
@@ -115,9 +119,9 @@ and artifacts previously stored in `flashalign/`: `artifacts/` (adapter bundles)
 `src/calico_align/` (converter/fitter/probe/benchmark/capability/scale tooling), `scripts/`
 (sweep helper), `docs/` (profiles, refit, notices), and its own `licenses/`.
 
-`example.yaml` lists the active profiles. Keep that list in sync when adding or
-removing a profile. The README intentionally does not contain a per-profile
-catalog; this file does.
+`example.yaml` is a schema reference only, not a profile inventory. The README
+and this file list the active runner families; keep them in sync when adding or
+removing a profile.
 
 ## 5. How a profile works
 
@@ -135,7 +139,10 @@ Important consequences:
   `inference.context_size` in `base.yaml`. Edit the YAML or use a supported CLI
   flag.
 - `llama serve --config profile.yaml` automatically layers the sibling
-  `base.yaml`. `--no-base` disables it.
+  `base.yaml` when no `extends:` is present. Family bases use
+  `extends: [base.yaml]` and profiles use `extends: [base-<family>.yaml]` so
+  the machine layer, family layer and model profile compose in that order.
+  `--no-base` disables base discovery.
 - `extra_args` is one argv element per list item. It is not a shell command.
   Quote `"on"`, `"off"`, and numbers.
 - `server.host` / `server.port` configure the wrapper's public proxy. They are

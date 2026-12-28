@@ -1,21 +1,14 @@
 # Stock Gemma 4 E4B + local rank-1 FlashAlign fit. Default scale 0.5.
+extends: [base-gemma4.yaml]
+
 paths:
   model: unsloth/gemma-4-E4B-it-UD-Q4_K_XL.gguf
 
 inference:
-  context_size: 16384
   batch_size: 1024
 
-engine:
-  reasoning: "off"
-
 speculative:
-  type: draft-mtp
   model: unsloth/mtp-gemma-4-E4B-it-Q8_0.gguf
-  draft_max: 1
-  draft_p_min: 0.0
-  draft_cache_type_k: q4_0
-  draft_cache_type_v: q4_0
 
 lora:
   - path: flashalign/gemma4-e4b/profile.gguf

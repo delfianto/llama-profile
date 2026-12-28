@@ -1,14 +1,8 @@
 # Stock Ornith-1.5-9B-MTP + local 42-site FlashAlign fit; embedded MTP.
+extends: [base-ornith.yaml]
+
 paths:
   model: protolabs/Ornith-1.5-9B-MTP-Q4_K_M.gguf
-
-engine:
-  reasoning: "off"
-
-speculative:
-  type: draft-mtp
-  draft_max: 2
-  draft_p_min: 0.0
 
 lora:
   - path: flashalign/ornith-1.5-9b/profile.gguf

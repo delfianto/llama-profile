@@ -1,4 +1,6 @@
 # Stock Qwen3.8-27B + local 62-site FlashAlign fit; embedded MTP.
+extends: [base-qwen3.8.yaml]
+
 paths:
   model: unsloth/Qwen3.8-27B-UD-Q4_K_XL.gguf
 
@@ -8,17 +10,10 @@ compute:
 
 inference:
   context_size: 16384
-  batch_size: 1024
 
 engine:
   split_mode: layer
-  ubatch_size: 256
   reasoning: "off"
-
-speculative:
-  type: draft-mtp
-  draft_max: 2
-  draft_p_min: 0.0
 
 lora:
   - path: flashalign/qwen3.8-27b/profile.gguf

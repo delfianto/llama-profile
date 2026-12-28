@@ -1,4 +1,6 @@
 # Stock Gemma 4 31B + 58-site same-quant FlashAlign fit. Default scale 1.0.
+extends: [base-gemma4.yaml]
+
 paths:
   model: unsloth/gemma-4-31B-it-UD-Q4_K_XL.gguf
 
@@ -7,21 +9,14 @@ compute:
   tensor_split: 14,9
 
 inference:
-  context_size: 16384
   batch_size: 1024
 
 engine:
   split_mode: layer
   ubatch_size: 256
-  reasoning: "off"
 
 speculative:
-  type: draft-mtp
   model: unsloth/mtp-gemma-4-31B-it-Q8_0.gguf
-  draft_max: 1
-  draft_p_min: 0.0
-  draft_cache_type_k: q4_0
-  draft_cache_type_v: q4_0
 
 lora:
   - path: flashalign/gemma4-31b/profile.gguf

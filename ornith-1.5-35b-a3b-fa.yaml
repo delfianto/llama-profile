@@ -1,4 +1,6 @@
 # Stock Ornith-1.5-35B-A3B + local 67-site FlashAlign fit; embedded MTP.
+extends: [base-ornith.yaml]
+
 paths:
   model: ornithai/Ornith-1.5-35B-Q4_K_M.gguf
 
@@ -13,12 +15,6 @@ inference:
 engine:
   split_mode: layer
   ubatch_size: 256
-  reasoning: "off"
-
-speculative:
-  type: draft-mtp
-  draft_max: 2
-  draft_p_min: 0.0
 
 lora:
   - path: flashalign/ornith-1.5-35b-a3b/profile.gguf

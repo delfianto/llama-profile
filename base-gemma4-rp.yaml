@@ -1,0 +1,29 @@
+# Shared dual-GPU roleplay tuning for Gemma 4 RP finetunes.
+extends: [base.yaml]
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: auto
+  tensor_split: 14,9
+
+inference:
+  batch_size: 1024
+
+sampling:
+  top_k: 64
+  repeat_penalty: 1.0
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  cache_ram: 2048
+  fit: true
+  fit_target: 1024
+
+extra_args:
+  - --dry-multiplier
+  - "0.8"
+  - --dry-penalty-last-n
+  - "1024"

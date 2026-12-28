@@ -17,7 +17,12 @@ VRAM to leave free, and which sampler settings each model wants.
 
 ```text
 base.yaml                            machine layer: paths, compute, engine, sampling
-<model>.yaml                         one profile per model; only the differences
+base-gemma4.yaml                     Gemma 4 FA family defaults
+base-gemma4-rp.yaml                  Gemma 4 roleplay family defaults
+base-qwen3.8.yaml                    Qwen3.8/Bonsai family defaults
+base-muse-glimmer.yaml               Muse-Glimmer family defaults
+base-ornith.yaml                     Ornith family defaults
+<model>.yaml                         one profile per model; family + model differences
 example.yaml                         full commented schema; loads as an empty profile
 prompts/                             shared system prompts
   lora-captioner.md                  LoRA dataset caption schema
@@ -547,7 +552,10 @@ Keep one model per file. A profile that needs a flag the schema lacks belongs in
 - `extra_args` merges by flag; `extra_args_remove` drops inherited flags by
   name.
 - `extends: [file.yaml, ...]` adds explicit layers below the current file.
-  Relative paths resolve from the declaring file; cycles are rejected.
+  Relative paths resolve from the declaring file; cycles are rejected. Family
+  bases use `extends: [base.yaml]`; profiles set e.g.
+  `extends: [base-gemma4.yaml]`, so the effective order is `base.yaml` →
+  `base-gemma4.yaml` → profile.
 - `extends: []` disables base discovery — that is how `example.yaml` stays an
   inert reference.
 

@@ -134,7 +134,8 @@
 #   --cache-type-k. Repeated child flags are preserved. extra_args_remove drops
 #   inherited flags. An explicit `extra_args: []` clears the inherited list.
 #   `extends:` accepts one path or a list; relative paths resolve from the
-#   declaring file; cycles are rejected.
+#   declaring file; cycles are rejected. Family bases extend `base.yaml`
+#   (for example `extends: [base-gemma4.yaml]` in a model profile).
 #
 # ENGINE ARGUMENT NOTES:
 #   Every extra_args item is ONE argv element, not a shell command. Use two items
