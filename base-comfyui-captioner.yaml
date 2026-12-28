@@ -1,6 +1,12 @@
 # Shared ComfyUI captioner defaults (GPU1, deterministic, LoRA caption schema).
 extends: [base-comfyui.yaml]
 
+inference:
+  threads: 12
+
+engine:
+  ubatch_size: 512
+
 sampling:
   temperature: 0.0
 

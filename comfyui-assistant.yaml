@@ -8,8 +8,6 @@ compute:
   gpu_layers: auto
 
 inference:
-  context_size: 4096
-  batch_size: 512
   threads: 8
 
 prompt:

@@ -7,11 +7,6 @@ paths:
 compute:
   gpu_layers: auto
 
-inference:
-  context_size: 4096
-  batch_size: 512
-  threads: 12
-
 engine:
   fit: true
   fit_target: 4096
