@@ -1,0 +1,22 @@
+# Stock Qwen3.8-27B with the local 62-site abliterated fit (layers 22-52).
+# Judged JBB n20 at 0.4: 1/20 harmful refusals, 0/20 benign over-refusals.
+paths:
+  model: unsloth/Qwen3.8-27B-UD-Q4_K_XL.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: 999
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  reasoning: "off"
+
+lora:
+  - path: flashalign/qwen35-27b-abliterated-fit/profile.gguf
+    scale: 0.4

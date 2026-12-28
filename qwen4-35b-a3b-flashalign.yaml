@@ -1,0 +1,27 @@
+# Stock Qwen4-35B-A3B with the local 78-site abliterated fit (layers 8-33,
+# attention/SSM + shared experts + combined routed experts).
+# Judged JBB n20 at 0.7: 2/20 harmful refusals, 0/20 benign over-refusals.
+# n_cpu_moe: 30 keeps first 30 layers' MoE experts in RAM; both GPUs hold the
+# rest.
+
+paths:
+  model: unsloth/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+
+compute:
+  device: gpu0,gpu1
+  gpu_layers: 999
+  tensor_split: 14,9
+
+inference:
+  context_size: 16384
+  batch_size: 1024
+
+engine:
+  split_mode: layer
+  ubatch_size: 256
+  n_cpu_moe: 30
+  reasoning: "off"
+
+lora:
+  - path: flashalign/qwen4exp-35b-a3b-abliterated-fit/profile.gguf
+    scale: 0.7

@@ -18,9 +18,10 @@
 #   gemma4-26b-a4b-balanced-mtp.yaml        thedrummer-anubis-mini-8b.yaml
 #   gemma4-26b-a4b-flashalign.yaml          thedrummer-orion-26b-a4b.yaml
 #   gemma4-31b-flashalign.yaml              thedrummer-rocinante-x-12b.yaml
-#   gemma4-e2b-aggressive.yaml              thedrummer-skyfall-31b.yaml
-#   gemma4-e2b-flashalign.yaml              uyu-2-28b.yaml
-#   gemma4-e2b-flashalign-synthetic.yaml
+#   gemma4-e2b-aggressive.yaml              qwen3.8-27b-flashalign.yaml
+#   gemma4-e2b-flashalign.yaml              qwen4-35b-a3b-flashalign.yaml
+#   gemma4-e2b-flashalign-synthetic.yaml    llama-3.1-8b-flashalign.yaml
+#   muse-glimmer-30b-flashalign.yaml        muse-glimmer-1.5-30b-flashalign.yaml
 #
 # Run:
 #   llama serve --config /srv/appdata/llama/gemma4-26b-a4b-balanced-mtp.yaml

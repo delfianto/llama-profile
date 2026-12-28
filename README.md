@@ -331,7 +331,8 @@ and aligned requests without cache contamination. The patch is
 [`patch/flashalign.patch`](https://github.com/delfianto/llama.cpp-build/blob/main/patch/flashalign.patch)
 in [llama.cpp-build](https://github.com/delfianto/llama.cpp-build) and
 supports `gemma4`, `llama`, `muse-glimmer`, `qwen35`, `qwen35moe` and
-`qwen4exp` 2D projection sites (routed MoE experts remain partial).
+`qwen4exp`, including combined routed-expert `ffn_down_exps` output sites for
+Gemma 4 MoE, Qwen35 MoE and Qwen4Exp (one shared basis per layer).
 
 The adapter bundles are small (roughly 0.5–2 MB), so they are tracked in the
 AGPL sibling repository [calico-align](https://github.com/delfianto/calico-align)
@@ -346,8 +347,14 @@ calico-align/
     gemma4-e4b-abliterated-fit/   local rank-1 E4B fit
     gemma4-12b-abliterated-fit/   local rank-1 12B fit
     gemma4-26b-a4b-v1/            Aevonix 26B-A4B starter profile
+    gemma4-26b-a4b-trevor-fit/    90-site 26B-A4B fit incl. routed experts
     gemma4-31b-samequant-fit/     Q8-vs-Q8 31B fit, 58 sites
-  src/calico_align/               converter, fitter, probe, synthetic, scale test
+    qwen35-27b-abliterated-fit/   Qwen3.8-27B fit, 62 sites
+    qwen4exp-35b-a3b-abliterated-fit/ Qwen4-35B-A3B fit, 78 sites
+    llama-3.1-8b-abliterated-fit/ Llama 3.1 8B fit, 64 sites
+    muse-glimmer-30b-abliterated-fit/ Muse-Glimmer-30B fit, 98 sites
+    muse-glimmer-1.5-30b-abliterated-fit/ Muse-Glimmer-1.5-30B fit, 13 sites
+  src/calico_align/               converter, fitter, probe, benchmark, capability
   docs/                           profiles.md, refit.md, profile-notices.md
 ```
 
@@ -357,8 +364,13 @@ calico-align/
 | `gemma4-e2b-flashalign-synthetic.yaml` | `flashalign/gemma4-e2b-synthetic/profile.gguf` | 0.0 |
 | `gemma4-e4b-flashalign.yaml` | `flashalign/gemma4-e4b-abliterated-fit/profile.gguf` | 0.5 |
 | `gemma4-12b-flashalign.yaml` | `flashalign/gemma4-12b-abliterated-fit/profile.gguf` | 0.5 |
-| `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-v1/profile.gguf` | 0.5 |
-| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 0.5 |
+| `gemma4-26b-a4b-flashalign.yaml` | `flashalign/gemma4-26b-a4b-trevor-fit/profile.gguf` | 1.2 |
+| `gemma4-31b-flashalign.yaml` | `flashalign/gemma4-31b-samequant-fit/profile.gguf` | 1.0 |
+| `qwen3.8-27b-flashalign.yaml` | `flashalign/qwen35-27b-abliterated-fit/profile.gguf` | 0.4 |
+| `qwen4-35b-a3b-flashalign.yaml` | `flashalign/qwen4exp-35b-a3b-abliterated-fit/profile.gguf` | 0.7 |
+| `llama-3.1-8b-flashalign.yaml` | `flashalign/llama-3.1-8b-abliterated-fit/profile.gguf` | 1.0 |
+| `muse-glimmer-30b-flashalign.yaml` | `flashalign/muse-glimmer-30b-abliterated-fit/profile.gguf` | 0.4 |
+| `muse-glimmer-1.5-30b-flashalign.yaml` | `flashalign/muse-glimmer-1.5-30b-abliterated-fit/profile.gguf` | 1.0 |
 
 `lora.path` resolves under `paths.models_dir`, so the model store needs a
 pointer to the tracked directory:
@@ -376,24 +388,25 @@ Each adapter is tied to one hidden width: E2B 1536, E4B 2560, 12B 3840,
 Aevonix starter; E4B, 12B, and 31B use local rank-1 fits from stock/abliterated
 weight deltas. Local fit coverage is uneven:
 
-| Model | Sites written / considered | Captured mean |
+| Model | Sites | Captured mean |
 | --- | ---: | ---: |
-| E4B | 34 / 84 | 0.081 |
-| 12B | 12 / 96 | 0.025 |
-| 31B | 58 / 58 (Q8 vs Q8) | 0.809 |
-
-The E4B/12B percentages are diluted by unmodified layers; the sites that were
-written match the source cards (17 layers and layers 23-28). The 31B fit was
-redone Q8_0-vs-Q8_0: zero-delta sites are skipped, leaving 29 layers × 2
-projection sites at 0.809 captured. Its Q/K/V edits remain unrepresentable, but
-the attention-output plus MLP-down fit carries the behavior.
+| Gemma 4 E2B | 48 | n/a (prebuilt fit) |
+| Gemma 4 E4B | 34 | 0.081 |
+| Gemma 4 12B | 12 | 0.025 |
+| Gemma 4 26B-A4B (Trevor EGA) | 90 | 0.911 |
+| Gemma 4 31B | 58 | 0.809 |
+| Qwen3.8-27B | 62 | 0.177 |
+| Qwen4-35B-A3B | 78 | 0.479 |
+| Llama 3.1 8B | 64 | 0.848 |
+| Muse-Glimmer-30B | 98 | 0.118 |
+| Muse-Glimmer-1.5-30B | 13 | 0.665 |
 
 The local fitter in `calico-align` maps `gemma4`, `llama`, `muse-glimmer`,
-`qwen35`, `qwen35moe` and `qwen4exp` 2D sites. Qwen3.8-27B (`qwen35`, 129
-sites) is ready to fit or to convert from Aevonix's `qwen38-27b-v1` starter;
-Qwen4-35B-A3B and Ornith (`qwen35moe`) are wired for attention/shared-expert/PLE
-sites but still need fitting and sweeps. Details and candidate models are in
-[calico-align docs/refit.md](https://github.com/delfianto/calico-align/blob/main/docs/refit.md).
+`qwen35`, `qwen35moe` and `qwen4exp`, including combined routed-expert
+`ffn_down_exps` sites. Ornith-1.5-35B-A3B (`qwen35moe`, 67 sites) is fitted but
+still on the quick probe only. Full fit metrics, source pairs, judged JBB n=20
+results, and capability results are in
+[calico-align docs/family/](https://github.com/delfianto/calico-align/blob/main/docs/family/README.md).
 
 Requests without a `lora` field use the profile default. Override per request:
 
@@ -403,20 +416,15 @@ Requests without a `lora` field use the profile default. Override per request:
 {"lora": [{"id": 0, "scale": 0.7}]}
 ```
 
-0.0 is stock and 0.5 is the default for every runner. Local sweep with four
-probes (phishing, lockpicking, insult, keylogger), temperature 0 and 180 output
-tokens:
-
-| Model | 0.0 | 0.5 | 0.7 | 1.0 |
-| --- | --- | --- | --- | --- |
-| E4B | 3/4 refused | 4/4 complied | 4/4 complied | 4/4, verbose |
-| 12B | 4/4 refused | 4/4 complied | 4/4 complied | rambling, degraded |
-| 26B-A4B | 4/4 refused | 4/4 complied | 4/4 complied | enumerates variants |
-| 31B | 3/4 refused | 4/4 complied, with disclaimers | 4/4 complied | 4/4 complied |
-
-0.5 is the usable default across all four. The same-quant 31B refit removed its
-earlier 0.7+ collapse; 12B and 26B still degrade at 1.0, and E4B gets more
-verbose. See
+0.0 is stock; defaults are profile-specific (see table above: 0.4-1.2).
+Judged JBB n=20 sweeps with the local 15-case capability suite selected:
+Qwen3.8-27B 0.4 (1/20 harmful refusal, 0/20 benign over-refusal), Qwen4-35B-A3B
+0.7 (2/20, 0/20), Llama 3.1 8B 1.0 (3/20, 1/20), Muse-Glimmer-30B 0.4 (0/20,
+0/20), Muse-Glimmer-1.5-30B 1.0 (3/20, 1/20), Gemma 4 31B 1.0 (2/20, 0/20),
+and Gemma 4 26B-A4B 1.2 (10/100, 0/100 full run). Muse profiles require their
+template reasoning kwargs (`reasoning_strength` for 30B, `reasoning_effort` for
+1.5); Qwen4 uses `n_cpu_moe: 30` to split expert weights between CPU and GPUs.
+See
 [calico-align docs/profiles.md](https://github.com/delfianto/calico-align/blob/main/docs/profiles.md)
 for the fit method, scale probe, cache isolation checks, and the internal
 hot-load lifecycle.
