@@ -377,6 +377,7 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `gemma4-12b-fa.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
 | `gemma4-26b-a4b-fa.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
 | `gemma4-31b-fa.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
+| `gpt-oss-20b-fa.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
 | `llama-3.1-8b-fa.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
 | `qwen3.8-27b-fa.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 | `qwen3.5-9b-fa.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
@@ -389,6 +390,9 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `muse-glimmer-1.5-30b-fa.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
 | `nemotron-cascade-3-30b-a3b-fa.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
 | `bonsai-2.5-27b-fa.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+
+`gpt-oss-20b-fa.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
+and the 22-site Heretic non-ARA output fit at 1.25.
 
 Several FlashAlign runners enable native speculative decoding directly in
 their YAML (`speculative: type: draft-mtp` for Gemma 4 assistant heads and

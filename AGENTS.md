@@ -199,6 +199,7 @@ block locally). Only one service can bind a given port at a time.
 | `gemma4-31b-fa.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
 | `qwen3.8-27b-fa.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
 | `qwen4-35b-a3b-fa.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
+| `gpt-oss-20b-fa.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
 | `llama-3.1-8b-fa.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse-glimmer-30b-fa.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
 | `muse-glimmer-1.5-30b-fa.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
