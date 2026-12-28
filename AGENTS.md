@@ -110,7 +110,6 @@ base-ornith-dual.yaml              Ornith 35B dual-GPU defaults
 base-comfyui.yaml                 ComfyUI service shared inference defaults
 base-comfyui-captioner.yaml       shared captioner defaults (deterministic, LoRA schema)
 base-qwen3.8.yaml                 Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
-base-muse-glimmer.yaml            Muse-Glimmer family dual-GPU defaults
 base-ornith.yaml                  Ornith family MTP/reasoning defaults
 <model>.yaml                      one runnable profile per model/service; uses extends: [base-*.yaml]
 prompts/

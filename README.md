@@ -26,7 +26,6 @@ base-ornith-dual.yaml                Ornith 35B dual-GPU defaults
 base-comfyui.yaml                    ComfyUI service defaults
 base-comfyui-captioner.yaml          ComfyUI captioner defaults
 base-qwen3.8.yaml                    Qwen3.8/Bonsai family defaults
-base-muse-glimmer.yaml               Muse-Glimmer family defaults
 base-ornith.yaml                     Ornith family defaults
 <model>.yaml                         one profile per model; family + model differences
 example.yaml                         full commented schema; loads as an empty profile

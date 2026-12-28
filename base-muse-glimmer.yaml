@@ -1,5 +1,0 @@
-# Shared dual-GPU defaults for Muse-Glimmer 30B profiles.
-extends: [base-dual-gpu.yaml]
-
-inference:
-  context_size: 16384
