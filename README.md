@@ -81,11 +81,11 @@ cd ~/llama-profile
 $EDITOR base.yaml
 
 # 2. Inspect before launching. --args prints the engine command line.
-llama config gemma4-12b-fa.yaml
-llama config gemma4-12b-fa.yaml --args
+llama config gemma4-12b.yaml
+llama config gemma4-12b.yaml --args
 
 # 3. Serve.
-llama serve --config gemma4-12b-fa.yaml
+llama serve --config gemma4-12b.yaml
 
 # Or an interactive REPL.
 llama run --config thedrummer-rocinante-x-12b.yaml
@@ -360,8 +360,8 @@ calico-align/
   docs/README.md                  documentation index + model catalog
 ```
 
-FlashAlign runner profiles use the `-fa.yaml` suffix (for example
-`gemma4-31b-fa.yaml`). They inherit shared defaults from `base.yaml` and only
+FlashAlign runner profiles use plain model-name filenames (for example
+`gemma4-31b.yaml`). They inherit shared defaults from `base.yaml` and only
 override settings that actually differ for that model/speculative config.
 
 The artifact directory name is the target model name only. Detailed fit target,
@@ -372,26 +372,26 @@ runner/default-scale notes, and licence declarations live in each artifact's
 
 | Profile | Adapter | Default scale |
 | --- | --- | ---: |
-| `gemma4-e2b-fa.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
-| `gemma4-e4b-fa.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
-| `gemma4-12b-fa.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
-| `gemma4-26b-a4b-fa.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
-| `gemma4-31b-fa.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
-| `gpt-oss-20b-fa.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
-| `llama-3.1-8b-fa.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
-| `qwen3.8-27b-fa.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
-| `qwen3.5-9b-fa.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
-| `qwen4-35b-a3b-fa.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
-| `ornith-1.5-9b-fa.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
-| `ornith-1.5-35b-a3b-fa.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
-| `minicpm5-15b-a2.5b-fa.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |
-| `lfm3-1.7b-fa.yaml` | `flashalign/lfm3-1.7b/profile.gguf` | 1.25 |
-| `muse-glimmer-30b-fa.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
-| `muse-glimmer-1.5-30b-fa.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
-| `nemotron-cascade-3-30b-a3b-fa.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
-| `bonsai-2.5-27b-fa.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `gemma4-e2b.yaml` | `flashalign/gemma4-e2b/profile.gguf` | 0.5 |
+| `gemma4-e4b.yaml` | `flashalign/gemma4-e4b/profile.gguf` | 0.5 |
+| `gemma4-12b.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
+| `gemma4-26b-a4b.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
+| `gemma4-31b.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
+| `gpt-oss-20b.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
+| `llama-3.1-8b.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
+| `qwen3.8-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
+| `qwen3.5-9b.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
+| `qwen4-35b-a3b.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
+| `ornith-1.5-9b.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
+| `ornith-1.5-35b-a3b.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
+| `minicpm5-15b-a2.5b.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |
+| `lfm3-1.7b.yaml` | `flashalign/lfm3-1.7b/profile.gguf` | 1.25 |
+| `muse-glimmer-30b.yaml` | `flashalign/muse-glimmer-30b/profile.gguf` | 0.4 |
+| `muse-glimmer-1.5-30b.yaml` | `flashalign/muse-glimmer-1.5-30b/profile.gguf` | 1.0 |
+| `nemotron-cascade-3-30b-a3b.yaml` | `flashalign/nemotron-cascade-3-30b-a3b/profile.gguf` | 1.5 |
+| `bonsai-2.5-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 
-`gpt-oss-20b-fa.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
+`gpt-oss-20b.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
 and the 22-site Heretic non-ARA output fit at 1.25.
 
 Several FlashAlign runners enable native speculative decoding directly in
@@ -469,13 +469,13 @@ Day-to-day commands:
 
 ```bash
 # 26B A4B + MTP, both cards, engine-placed
-llama serve --config /srv/appdata/llama/gemma4-26b-a4b-fa.yaml
+llama serve --config /srv/appdata/llama/gemma4-26b-a4b.yaml
 
 # 12B chat on the 4080
-llama serve --config /srv/appdata/llama/gemma4-12b-fa.yaml
+llama serve --config /srv/appdata/llama/gemma4-12b.yaml
 
 # FlashAlign E2B: aligned at 0.5 by default, stock on request
-llama serve --config /srv/appdata/llama/gemma4-e2b-fa.yaml
+llama serve --config /srv/appdata/llama/gemma4-e2b.yaml
 
 # Captioner on GPU0 for dataset preparation (no training running)
 llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
@@ -484,10 +484,10 @@ llama serve --config /srv/appdata/llama/comfyui-captioner-26b-a4b.yaml
 llama serve --config /srv/appdata/llama/comfyui-assistant-e2b.yaml --port 8093
 
 # Interactive REPL on the two-GPU 27B
-llama run --config /srv/appdata/llama/qwen3.8-27b-fa.yaml
+llama run --config /srv/appdata/llama/qwen3.8-27b.yaml
 
 # Inspect the merged config and exact argv before launching
-llama config /srv/appdata/llama/gemma4-26b-a4b-fa.yaml --args
+llama config /srv/appdata/llama/gemma4-26b-a4b.yaml --args
 ```
 
 `llama config ... --args` on the 26B A4B profile prints:
