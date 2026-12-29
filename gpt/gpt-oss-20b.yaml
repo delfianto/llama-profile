@@ -1,8 +1,8 @@
-# Stock OpenAI GPT-OSS-20B MXFP4 + local 22-site Heretic output fit.
+# Stock OpenAI GPT-OSS-20B Unsloth UD-Q4_K_XL + local 22-site Heretic output fit.
 extends: [../bases/base.yaml]
 
 paths:
-  model: bartowski/openai_gpt-oss-20b-MXFP4.gguf
+  model: unsloth/gpt-oss-20b-UD-Q4_K_XL.gguf
 
 extra_args:
   - --chat-template-kwargs

@@ -1,8 +1,8 @@
-# Stock Meta-Llama-3.1-8B-Instruct Q8_0 + local 64-site FlashAlign fit.
+# Stock Meta-Llama-3.1-8B-Instruct Unsloth UD-Q8_K_XL + local 64-site FlashAlign fit.
 extends: [../bases/base.yaml]
 
 paths:
-  model: bartowski/Meta-Llama-3.1-8B-Instruct-Q8_0.gguf
+  model: unsloth/Llama-3.1-8B-Instruct-UD-Q8_K_XL.gguf
 
 lora:
   - path: flashalign/llama-3.1-8b/profile.gguf
