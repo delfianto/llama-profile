@@ -1,0 +1,16 @@
+# Stock KRAFTON Raon-1-nano Q4_K_M + classic rank-1 output fit.
+extends: [../bases/base.yaml]
+
+paths:
+  model: KRAFTON/raon-1-nano-Q4_K_M.gguf
+
+sampling:
+  temperature: 0.7
+  top_p: 0.95
+
+engine:
+  reasoning: "off"
+
+lora:
+  - path: flashalign/raon-1-nano/profile.gguf
+    scale: 2.5
