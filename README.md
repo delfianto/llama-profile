@@ -41,6 +41,7 @@ llama/        llama-3.1-8b.yaml
 lfm/          lfm3-1.7b.yaml
 minicpm/      minicpm5-15b-a2.5b.yaml
 nemotron/     nemotron-cascade-3-30b-a3b.yaml
+nemochonk/    nemochonk-nano-95b-a7b-preview.yaml
 comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
 rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
 example.yaml  full commented schema; inert reference
@@ -69,7 +70,7 @@ recursively.
 
 Profiles live in top-level family or purpose folders (`gemma/`, `qwen/`, `bonsai/`,
 `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`, `nemotron/`,
-`comfyui/`, `rp/`). Shared layers live under `bases/`; redundant prefixes
+`nemochonk/`, `comfyui/`, `rp/`). Shared layers live under `bases/`; redundant prefixes
 (`base-`, `comfyui-`) are dropped inside those folders.
 
 ## Requirements
@@ -428,6 +429,12 @@ runner/default-scale notes, and licence declarations live in each artifact's
 
 `gpt/gpt-oss-20b.yaml` runs GPT-OSS-20B on GPU0 with `reasoning_effort=low`
 and the 22-site Heretic non-ARA output fit at 1.25.
+
+`nemochonk/nemochonk-nano-95b-a7b-preview.yaml` runs stock Unsloth
+NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (no FlashAlign adapter) on both GPUs
+with `n_cpu_moe: 24`, `tensor_split: 32,9`, `load_mode: none`, batch 2048 /
+ubatch 1024, and `reasoning_effort=low`. Tuned on the 4080+3060 host to ~590
+tok/s prompt processing and ~43 tok/s generation on a 926-token prompt.
 
 Several FlashAlign runners enable native speculative decoding directly in
 their YAML (`speculative: type: draft-mtp` for Gemma 4 assistant heads and

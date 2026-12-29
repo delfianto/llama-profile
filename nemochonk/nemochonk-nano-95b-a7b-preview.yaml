@@ -1,0 +1,24 @@
+# Stock Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL; 95B total / A7B MoE.
+# Tuned dual-GPU split: 17 MoE layers stay on CPU (n_cpu_moe 24); the remaining
+# 11 MoE layers plus dense/attention weights are split 6/5 across 4080/3060
+# using the 32:9 layer boundary. load_mode none keeps ~28 GiB host weights in RAM
+# (mmap was slower and more variable); ubatch 1024 favours prompt throughput.
+extends: [../bases/dual-gpu.yaml]
+
+paths:
+  model: unsloth/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf
+
+compute:
+  tensor_split: 32,9
+
+inference:
+  batch_size: 2048
+
+engine:
+  load_mode: none
+  ubatch_size: 1024
+  n_cpu_moe: 24
+
+extra_args:
+  - --chat-template-kwargs
+  - '{"reasoning_effort": "low"}'
