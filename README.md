@@ -33,6 +33,7 @@ qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b, qwe
 bonsai/       bonsai-2.5-27b.yaml
 ornith/       ornith-1.5-{9b,35b-a3b}.yaml
 gpt/          gpt-oss-20b.yaml
+dory/         dory2-4b.yaml
 muse/         muse-glimmer-{30b,1.5-30b}.yaml
 llama/        llama-3.1-8b.yaml
 lfm/          lfm3-1.7b.yaml
@@ -404,6 +405,7 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `gemma/gemma4-12b.yaml` | `flashalign/gemma4-12b/profile.gguf` | 0.5 |
 | `gemma/gemma4-26b-a4b.yaml` | `flashalign/gemma4-26b-a4b/profile.gguf` | 1.2 |
 | `gemma/gemma4-31b.yaml` | `flashalign/gemma4-31b/profile.gguf` | 1.0 |
+| `dory/dory2-4b.yaml` | `flashalign/dory2-4b/profile.gguf` | 3.0 |
 | `gpt/gpt-oss-20b.yaml` | `flashalign/gpt-oss-20b/profile.gguf` | 1.25 |
 | `llama/llama-3.1-8b.yaml` | `flashalign/llama-3.1-8b/profile.gguf` | 1.0 |
 | `qwen/qwen3.8-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |

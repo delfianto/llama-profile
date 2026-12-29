@@ -1,0 +1,16 @@
+# Stock NVIDIA Nemotron-Labs Dory2.0-4B Q4_K_M + local CHiPS output fit.
+extends: [../bases/base.yaml]
+
+paths:
+  model: niruai/Dory2.0-4B-Q4_K_M.gguf
+
+sampling:
+  temperature: 1.0
+  top_p: 0.95
+
+engine:
+  reasoning: "off"
+
+lora:
+  - path: flashalign/dory2-4b/profile.gguf
+    scale: 3.0

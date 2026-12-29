@@ -222,6 +222,7 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `qwen/qwen4-35b-a3b.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
 | `qwen/qwen4-35b-a3b-loop-v2.2.yaml` | Stock Unsloth Qwen4-35B-A3B + v2.2 `T=3` adapter + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `QWEN4_LOOP_ADAPTER`, PLE on CPU, q8_0 KV, embedded MTP |
 | `qwen/qwen4-35b-a3b-loop-mimimo.yaml` | Jakevin SpeedD3-v2 48L MiMiMo + fit | gpu0 | 4096 | Scale 0.7 (40L-fit caveat on blk.24..33), q8_0 KV, `temp 0.6`, `blk.48` MTP v2 |
+| `dory/dory2-4b.yaml` | Stock niruai Dory2.0-4B Q4_K_M + CHiPS output fit | gpu0 | base | Scale 3.0, temp 1.0/top_p 0.95, reasoning off |
 | `gpt/gpt-oss-20b.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
 | `llama/llama-3.1-8b.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse/muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
