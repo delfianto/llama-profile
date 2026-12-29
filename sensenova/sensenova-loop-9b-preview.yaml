@@ -1,0 +1,21 @@
+# Stock SenseNova-Loop-9B Preview Q6_K (converted to current sensenova_loop GGUF layout)
+# + classic 4-pass output fit (rank 4).
+extends: [../bases/base.yaml]
+
+paths:
+  model: AtomicChat/SenseNova-Loop-9B-Preview-Q6_K-sensenova-loop.gguf
+
+inference:
+  context_size: 16384
+
+sampling:
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+
+engine:
+  reasoning: "off"
+
+lora:
+  - path: flashalign/sensenova-loop-9b-preview/profile.gguf
+    scale: 1.5

@@ -224,6 +224,7 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `qwen/qwen4-35b-a3b-loop-mimimo.yaml` | Jakevin SpeedD3-v2 48L MiMiMo + fit | gpu0 | 4096 | Scale 0.7 (40L-fit caveat on blk.24..33), q8_0 KV, `temp 0.6`, `blk.48` MTP v2 |
 | `dory/dory2-4b.yaml` | Stock niruai Dory2.0-4B Q4_K_M + CHiPS output fit | gpu0 | base | Scale 3.0, temp 1.0/top_p 0.95, reasoning off |
 | `raon/raon-1-nano.yaml` | Stock KRAFTON Raon-1-nano Q4_K_M + classic output fit | gpu0 | base | Scale 2.5, reasoning off |
+| `sensenova/sensenova-loop-9b-preview.yaml` | Stock converted Preview Q6_K + rank-4 classic output fit | gpu0 | 16384 | Scale 1.5, temp 0.6/top_p 0.95/top_k 20, reasoning off |
 | `gpt/gpt-oss-20b.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
 | `llama/llama-3.1-8b.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse/muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
