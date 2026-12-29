@@ -1,8 +1,8 @@
-# Stock Ornith-1.5-35B-A3B + local 67-site FlashAlign fit; embedded MTP.
+# Stock bartowski Ornith-1.5-35B-A3B Q4_K_M + local 67-site FlashAlign fit; embedded MTP.
 extends: [../bases/ornith-dual.yaml]
 
 paths:
-  model: ornithai/Ornith-1.5-35B-Q4_K_M.gguf
+  model: bartowski/Ornith-1.5-35B-A3B-Q4_K_M.gguf
 
 lora:
   - path: flashalign/ornith-1.5-35b-a3b/profile.gguf

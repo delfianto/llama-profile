@@ -231,12 +231,12 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `muse/muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |
 | `muse/muse-glimmer-1.5-30b.yaml` | Stock Unsloth Muse-Glimmer-1.5-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, `reasoning_effort=low`, DFlash2 draft |
 | `qwen/qwen3.5-9b.yaml` | Stock Unsloth Qwen3.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith/ornith-1.5-9b.yaml` | Stock protoLabsAI Ornith-1.5-9B-MTP + fit | gpu0 | 32768 | Scale 1.0, reasoning off, embedded MTP |
-| `ornith/ornith-1.5-35b-a3b.yaml` | Stock ornithai Ornith-1.5-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
-| `minicpm/minicpm5-15b-a2.5b.yaml` | Stock mradermacher MiniCPM5-15B-A2.5B + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
-| `lfm/lfm3-1.7b.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
+| `ornith/ornith-1.5-9b.yaml` | Stock bartowski Ornith-1.5-9B Q4_K_M + fit | gpu0 | 32768 | Scale 1.0, reasoning off, external protolabs MTP draft |
+| `ornith/ornith-1.5-35b-a3b.yaml` | Stock bartowski Ornith-1.5-35B-A3B Q4_K_M + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.45, reasoning off, embedded MTP |
+| `minicpm/minicpm5-15b-a2.5b.yaml` | Stock bartowski MiniCPM5-15B-A2.5B Q4_K_M + fit | gpu0 | 16384 | Scale 1.5, reasoning off |
+| `lfm/lfm3-1.7b.yaml` | Stock bartowski LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
 | `bonsai/bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
-| `nemotron/nemotron-cascade-3-30b-a3b.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
+| `nemotron/nemotron-cascade-3-30b-a3b.yaml` | Stock bartowski Nemotron-Cascade-3-30B-A3B Q4_K_M + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
 | `mistral/nemochonk-nano-95b-a7b-preview.yaml` | Stock Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (no adapter) | gpu0,gpu1 32,9 | 32768 | `n_cpu_moe: 24`, `load_mode: none`, batch 2048 / ubatch 1024, `reasoning_effort=low` |
 
 ### Additional roleplay and direct models
@@ -248,6 +248,8 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1.1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8, MTP |
 | `rp/thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
 | `rp/thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
+| `rp/thedrummer-cydonia-24b.yaml` | TheDrummer Cydonia 24B v4.3 | gpu0,gpu1 14,9 | 65536 | Mistral Small 3.2 RP dense, q8_0 KV, DRY 0.8 |
+| `rp/thedrummer-artemis-31b.yaml` | TheDrummer Artemis 31B v1.2 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP dense, temp 1.0, q8_0 KV, DRY 0.8, MTP + projector |
 | `rp/uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |
 | `qwen/qwen3.6-35b-a3b-sc117.yaml` | Qwen 3.6 35B A3B APEX | gpu0 + CPU experts | base | `n_cpu_moe: 28`, native MTP, projector offload off |
 

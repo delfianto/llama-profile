@@ -1,0 +1,6 @@
+# TheDrummer Cydonia 24B v4.3 roleplay finetune (Mistral Small 3.2 24B).
+# Mistral v7 Tekken template; thinking or non-thinking. Dual-GPU 64k q8_0 KV.
+extends: [../bases/rp.yaml]
+
+paths:
+  model: bartowski/TheDrummer_Cydonia-24B-v4.3-Q4_K_M.gguf

@@ -1,0 +1,26 @@
+# TheDrummer Artemis 31B v1.2 roleplay finetune (Gemma 4 31B dense).
+# Gemma 4 template supports thinking or non-thinking; model card recommends
+# standard sampler defaults. Stock Gemma 4 31B MTP head + projector wired.
+# Uses q4_0 KV at 64k to fit 31B weights + stock MTP head + projector.
+extends: [../bases/rp.yaml]
+
+paths:
+  model: bartowski/TheDrummer_Artemis-31B-v1.2-Q4_K_M.gguf
+
+sampling:
+  temperature: 1.0
+
+engine:
+  cache_type_k: q4_0
+  cache_type_v: q4_0
+
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-31B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+
+vision:
+  projector: unsloth/gemma-4-31B-it-mmproj-F16.gguf

@@ -1,7 +1,11 @@
-# Stock Ornith-1.5-9B-MTP + local 42-site FlashAlign fit; embedded MTP.
+# Stock bartowski Ornith-1.5-9B Q4_K_M + local 42-site FlashAlign fit; embedded MTP
+# loaded via the MTP-preserved protolabs file as external draft model.
 extends: [../bases/ornith.yaml]
 
 paths:
+  model: bartowski/Ornith-1.5-9B-Q4_K_M.gguf
+
+speculative:
   model: protolabs/Ornith-1.5-9B-MTP-Q4_K_M.gguf
 
 lora:

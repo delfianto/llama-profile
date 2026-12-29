@@ -1,8 +1,8 @@
-# Stock Nemotron-Cascade-3-30B-A3B IQ4_XS + local 61-site FlashAlign fit.
+# Stock bartowski Nemotron-Cascade-3-30B-A3B Q4_K_M + local 61-site FlashAlign fit.
 extends: [../bases/dual-gpu.yaml]
 
 paths:
-  model: mradermacher/Nemotron-Labs-Cascade-3-30B-A3B.IQ4_XS.gguf
+  model: bartowski/Nemotron-Labs-Cascade-3-30B-A3B-Q4_K_M.gguf
 
 inference:
   context_size: 16384

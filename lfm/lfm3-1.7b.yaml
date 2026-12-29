@@ -1,8 +1,8 @@
-# Stock LFM3-1.7B Q8_0 + local 43-site FlashAlign fit; DFlash2 draft.
+# Stock bartowski LFM3-1.7B Q8_0 + local 43-site FlashAlign fit; DFlash2 draft.
 extends: [../bases/base.yaml]
 
 paths:
-  model: liquidai/LFM3-1.7B-Q8_0.gguf
+  model: bartowski/LFM3-1.7B-Q8_0.gguf
 
 speculative:
   type: draft-dflash2
