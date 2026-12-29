@@ -113,7 +113,7 @@ bases/
   comfyui.yaml                      ComfyUI defaults + Gemma 4 MTP defaults
   comfyui-captioner.yaml            shared captioner defaults (deterministic, LoRA schema)
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
-qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b, qwen4-35b-a3b-loop-{v2.2,mimimo}
 bonsai/       bonsai-2.5-27b.yaml
 ornith/       ornith-1.5-{9b,35b-a3b}.yaml
 gpt/          gpt-oss-20b.yaml
@@ -220,6 +220,8 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `gemma/gemma4-31b.yaml` | Stock Unsloth 31B + Q8/Q8 fit | gpu0,gpu1 14,9 | 16384 | Scale 1.0, MTP head |
 | `qwen/qwen3.8-27b.yaml` | Stock Unsloth Qwen3.8-27B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, reasoning off, embedded MTP |
 | `qwen/qwen4-35b-a3b.yaml` | Stock Unsloth Qwen4-35B-A3B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `n_cpu_moe: 30`, reasoning off, embedded MTP |
+| `qwen/qwen4-35b-a3b-loop-v2.2.yaml` | Stock Unsloth Qwen4-35B-A3B + v2.2 `T=3` adapter + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.7, `QWEN4_LOOP_ADAPTER`, PLE on CPU, q8_0 KV, embedded MTP |
+| `qwen/qwen4-35b-a3b-loop-mimimo.yaml` | Jakevin SpeedD3-v2 48L MiMiMo + fit | gpu0 | 4096 | Scale 0.7 (40L-fit caveat on blk.24..33), q8_0 KV, `temp 0.6`, `blk.48` MTP v2 |
 | `gpt/gpt-oss-20b.yaml` | Stock GPT-OSS-20B MXFP4 + Heretic output fit | gpu0 | 32768 | Scale 1.25, `reasoning_effort=low` |
 | `llama/llama-3.1-8b.yaml` | Stock bartowski Llama 3.1 8B Q8_0 + fit | gpu0 | 32768 | Scale 1.0 |
 | `muse/muse-glimmer-30b.yaml` | Stock Unsloth Muse-Glimmer-30B + fit | gpu0,gpu1 14,9 | 16384 | Scale 0.4, `reasoning_strength=low` |

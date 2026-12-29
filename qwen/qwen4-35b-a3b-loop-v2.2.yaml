@@ -1,0 +1,39 @@
+# Stock Qwen4-35B-A3B + sliderforthewin v2.2 Open-Channel Loop (T=3) + FlashAlign; embedded MTP.
+# Requires patched 126f6a9+39 llama.cpp-git and llama.rs >= 0.3.1 (for env:).
+# Optional runaway-think guard: add QWEN4_ANTI_SPIRAL: "1" under env:.
+# Keeps only per_layer_token_embd (11 GiB) and token_embd on CPU; all 40 trunk layers + MTP run on GPU0/GPU1.
+extends: [../bases/dual-gpu.yaml]
+
+paths:
+  model: unsloth/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf
+
+inference:
+  context_size: 16384
+
+engine:
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  reasoning: auto
+
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+
+sampling:
+  temperature: 0.6
+  top_k: 20
+  top_p: 0.95
+  min_p: 0.0
+  repeat_penalty: 1.0
+
+lora:
+  - path: flashalign/qwen4-35b-a3b/profile.gguf
+    scale: 0.7
+
+env:
+  QWEN4_LOOP_ADAPTER: /srv/models/sliderforthewin/Looped-Qwen4-35B-A3B/qwen4_loop_adapter_v2.2.bin
+
+extra_args:
+  - -ot
+  - 'per_layer_token_embd=CPU,token_embd\.weight=CPU'

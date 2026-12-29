@@ -29,7 +29,7 @@ bases/
   comfyui.yaml                             ComfyUI defaults + Gemma 4 MTP
   comfyui-captioner.yaml                   ComfyUI captioner defaults
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
-qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b
+qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b, qwen4-35b-a3b-loop-{v2.2,mimimo}
 bonsai/       bonsai-2.5-27b.yaml
 ornith/       ornith-1.5-{9b,35b-a3b}.yaml
 gpt/          gpt-oss-20b.yaml
@@ -409,6 +409,8 @@ runner/default-scale notes, and licence declarations live in each artifact's
 | `qwen/qwen3.8-27b.yaml` | `flashalign/qwen3.8-27b/profile.gguf` | 0.4 |
 | `qwen/qwen3.5-9b.yaml` | `flashalign/qwen3.5-9b/profile.gguf` | 1.0 |
 | `qwen/qwen4-35b-a3b.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
+| `qwen/qwen4-35b-a3b-loop-v2.2.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
+| `qwen/qwen4-35b-a3b-loop-mimimo.yaml` | `flashalign/qwen4-35b-a3b/profile.gguf` | 0.7 |
 | `ornith/ornith-1.5-9b.yaml` | `flashalign/ornith-1.5-9b/profile.gguf` | 1.0 |
 | `ornith/ornith-1.5-35b-a3b.yaml` | `flashalign/ornith-1.5-35b-a3b/profile.gguf` | 0.45 |
 | `minicpm/minicpm5-15b-a2.5b.yaml` | `flashalign/minicpm5-15b-a2.5b/profile.gguf` | 1.5 |

@@ -1,0 +1,33 @@
+# Qwen4-35B-A3B-loop-MiMiMo SpeedD3-v2 48L (stock llama.cpp, blk.48 MTP v2) + FlashAlign.
+# Single RTX 4080 fits the 14.3 GiB trunk + q8_0 KV at 4096 ctx (~15.5 GiB used, GPU1 idle);
+# keep temperature 0.6 (greedy 0.0 causes <think> spirals on the iq2_xs/q1_0 quant).
+# Caveat: flashalign/qwen4-35b-a3b/profile.gguf was fitted on stock 40L (blk.8..33); on 48L the
+# inserted Pass-2 blocks shift original L24..39 to blk.32..47, so verify behavior or override scale to 0.0.
+extends: [../bases/base.yaml]
+
+paths:
+  model: jakevin/Qwen4-35B-A3B-loop-MiMiMo-SpeedD3-v2-48L-00001-of-00002.gguf
+
+inference:
+  context_size: 4096
+
+engine:
+  cache_type_k: q8_0
+  cache_type_v: q8_0
+  reasoning: auto
+
+speculative:
+  type: draft-mtp
+  draft_max: 2
+  draft_p_min: 0.0
+
+sampling:
+  temperature: 0.6
+  top_k: 20
+  top_p: 0.95
+  min_p: 0.0
+  repeat_penalty: 1.0
+
+lora:
+  - path: flashalign/qwen4-35b-a3b/profile.gguf
+    scale: 0.7
