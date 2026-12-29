@@ -500,6 +500,9 @@ Why the profiles look the way they do:
 - Roleplay profiles use a shared 64k-context base with q8_0 KV and DRY 0.8
   (`bases/rp.yaml` / `bases/rp-single.yaml`); Skyfall uses q4_0 KV to fit 64k on
   its dense 31B weights.
+- Community/RP checkpoints use bartowski GGUF quants where published
+  (TheDrummer family); zerofata, Irrlicht, and loop merges keep their upstream
+  quantisers where bartowski has no release.
 - Captioners run on the 4080 (GPU0) for dataset prep when no training job is
   active; the prompt assistant stays on the 3060 (GPU1), and chat uses the
   remaining capacity. ComfyUI profiles leave the port to the launcher.

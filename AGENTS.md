@@ -245,7 +245,7 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | --- | --- | --- | ---: | --- |
 | `rp/thedrummer-amuse-glummer-30b.yaml` | TheDrummer Amuse-Glummer 30B v1 | gpu0,gpu1 14,9 | 65536 | Muse-Glimmer 1.5 RP tune, q8_0 KV, DRY 0.8, DFlash2 |
 | `rp/thedrummer-anubis-mini-8b.yaml` | TheDrummer Anubis Mini 8B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
-| `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8, MTP |
+| `rp/thedrummer-orion-26b-a4b.yaml` | TheDrummer Orion 26B A4B v1.1 | gpu0,gpu1 14,9 | 65536 | Gemma 4 RP MoE, temp 0.9, q8_0 KV, DRY 0.8, MTP |
 | `rp/thedrummer-rocinante-x-12b.yaml` | TheDrummer Rocinante X 12B | gpu0 | 65536 | RP dense, q8_0 KV, DRY 0.8 |
 | `rp/thedrummer-skyfall-31b.yaml` | TheDrummer Skyfall 31B v4.2 | gpu0,gpu1 14,9 | 65536 | RP llama-dense, q4_0 KV for 64k, DRY 0.8 |
 | `rp/uyu-2-28b.yaml` | Uyu 2 28B | gpu0,gpu1 14,9 | 65536 | RP base; temp 0.8; model missing locally |
