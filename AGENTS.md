@@ -122,7 +122,7 @@ llama/        llama-3.1-8b.yaml
 lfm/          lfm3-1.7b.yaml
 minicpm/      minicpm5-15b-a2.5b.yaml
 nemotron/     nemotron-cascade-3-30b-a3b.yaml
-nemochonk/    nemochonk-nano-95b-a7b-preview.yaml
+mistral/      nemochonk-nano-95b-a7b-preview.yaml
 comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
 rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
 prompts/
@@ -237,7 +237,7 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 | `lfm/lfm3-1.7b.yaml` | Stock LiquidAI LFM3-1.7B Q8_0 + fit | gpu0 | 32768 | Scale 1.25, DFlash2 draft |
 | `bonsai/bonsai-2.5-27b.yaml` | Ternary-Bonsai-2.5-27B Q2_0-mtp + Qwen3.8 fit | gpu0 | 16384 | Scale 0.4, `min_p: 0.0`, embedded MTP |
 | `nemotron/nemotron-cascade-3-30b-a3b.yaml` | Stock mradermacher Nemotron-Cascade-3-30B-A3B IQ4_XS + fit | gpu0,gpu1 14,9 | 16384 | Scale 1.5, reasoning off |
-| `nemochonk/nemochonk-nano-95b-a7b-preview.yaml` | Stock Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (no adapter) | gpu0,gpu1 32,9 | 32768 | `n_cpu_moe: 24`, `load_mode: none`, batch 2048 / ubatch 1024, `reasoning_effort=low` |
+| `mistral/nemochonk-nano-95b-a7b-preview.yaml` | Stock Unsloth NemoChonk-Nano-95B-A7B-Preview UD-Q4_K_XL (no adapter) | gpu0,gpu1 32,9 | 32768 | `n_cpu_moe: 24`, `load_mode: none`, batch 2048 / ubatch 1024, `reasoning_effort=low` |
 
 ### Additional roleplay and direct models
 
@@ -261,7 +261,7 @@ schema-only and intentionally has no profile inventory.
 1. Confirm the GGUF is under `/srv/models/org/file.gguf`.
 2. Create `<purpose-or-model>.yaml` in the matching top-level folder
    (`gemma/`, `qwen/`, `bonsai/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
-   `minicpm/`, `nemotron/`, `nemochonk/`, `rp/`, or `comfyui/`). Include only overrides and the relative
+   `minicpm/`, `nemotron/`, `mistral/`, `rp/`, or `comfyui/`). Include only overrides and the relative
    `extends: [../bases/<family>.yaml]` chain.
 3. Use `paths.model: org/file.gguf`, not an absolute path.
 4. Use the hardware table above for a sensible device and context.
@@ -275,7 +275,7 @@ Naming conventions currently in use:
   (`assistant-e2b.yaml`, `captioner-*.yaml`).
 - `rp/` — roleplay and creative finetunes (`gemma4-*`, `thedrummer-*`, `uyu-*`).
 - `gemma/`, `qwen/`, `bonsai/`, `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`,
-  `minicpm/`, `nemotron/`, `nemochonk/` — stock/FlashAlign model runners by family.
+  `minicpm/`, `nemotron/`, `mistral/` — stock/FlashAlign model runners by family.
 - `bases/` — shared layers; filenames drop the `base-` prefix (`gemma4.yaml`,
   `dual-gpu.yaml`, `comfyui-captioner.yaml`), keeping `base.yaml` as the root.
 - `calico-align/artifacts/<model>/` — local fitted adapters; runner YAML refers
@@ -614,7 +614,7 @@ A quick all-profile parse check:
 ```sh
 for f in bases/*.yaml gemma/*.yaml qwen/*.yaml bonsai/*.yaml ornith/*.yaml gpt/*.yaml \
          muse/*.yaml llama/*.yaml lfm/*.yaml minicpm/*.yaml nemotron/*.yaml \
-         nemochonk/*.yaml rp/*.yaml comfyui/*.yaml; do
+         mistral/*.yaml rp/*.yaml comfyui/*.yaml; do
   case "$f" in bases/base.yaml) continue;; esac
   llama config "$f" --args >/dev/null || echo "FAIL $f"
 done
