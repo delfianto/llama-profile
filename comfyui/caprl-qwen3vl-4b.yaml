@@ -1,0 +1,8 @@
+# Dense visual descriptions from the caption-trained CapRL checkpoint.
+extends: [../bases/captioner.yaml]
+
+paths:
+  model: captioner/CapRL-Qwen3VL-4B-Q8_0.gguf
+
+vision:
+  projector: captioner/CapRL-Qwen3VL-4B-mmproj-f16.gguf

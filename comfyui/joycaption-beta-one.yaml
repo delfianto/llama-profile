@@ -1,0 +1,11 @@
+# Diffusion training captions using the upstream JoyCaption chat template.
+extends: [../bases/captioner.yaml]
+
+paths:
+  model: captioner/Llama-Joycaption-Beta-One-Hf-Llava-Q8_0.gguf
+
+compute:
+  device: gpu0
+
+vision:
+  projector: captioner/llama-joycaption-beta-one-llava-mmproj-model-f16.gguf

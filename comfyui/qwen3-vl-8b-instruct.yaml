@@ -1,0 +1,8 @@
+# General vision-language model for captioning with custom instructions.
+extends: [../bases/captioner.yaml]
+
+paths:
+  model: captioner/Qwen3VL-8B-Instruct-Q4_K_M.gguf
+
+vision:
+  projector: captioner/mmproj-Qwen3VL-8B-Instruct-F16.gguf

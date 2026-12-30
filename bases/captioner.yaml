@@ -1,0 +1,21 @@
+# Single-GPU defaults for local dataset captioning.
+extends: [base.yaml]
+
+compute:
+  device: gpu1
+
+inference:
+  context_size: 4096
+  batch_size: 256
+  threads: 8
+
+engine:
+  load_mode: mmap
+  ubatch_size: 128
+  batch_threads: 8
+  reasoning: "off"
+
+sampling:
+  temperature: 0.0
+  max_tokens: 512
+  repeat_penalty: 1.0

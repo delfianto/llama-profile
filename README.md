@@ -28,6 +28,7 @@ bases/
   qwen3.8.yaml                             Qwen3.8/Bonsai family defaults
   comfyui.yaml                             ComfyUI defaults + Gemma 4 MTP
   comfyui-captioner.yaml                   ComfyUI captioner defaults
+  captioner.yaml                           single-GPU dataset captioning defaults
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
 qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b, qwen4-35b-a3b-loop-{v2.2,mimimo}
 bonsai/       bonsai-2.5-27b.yaml
@@ -42,7 +43,7 @@ lfm/          lfm3-1.7b.yaml
 minicpm/      minicpm5-15b-a2.5b.yaml
 nemotron/     nemotron-cascade-3-30b-a3b.yaml
 mistral/      nemochonk-nano-95b-a7b-preview.yaml
-comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
+comfyui/      assistant, captioner profiles, and dataset captioner daemon registry
 rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
 example.yaml  full commented schema; inert reference
 prompts/      shared system prompts
@@ -72,6 +73,34 @@ Profiles live in top-level family or purpose folders (`gemma/`, `qwen/`, `bonsai
 `ornith/`, `gpt/`, `muse/`, `llama/`, `lfm/`, `minicpm/`, `nemotron/`,
 `mistral/`, `comfyui/`, `rp/`). Shared layers live under `bases/`; redundant prefixes
 (`base-`, `comfyui-`) are dropped inside those folders.
+
+## Dataset captioners
+
+The captioning weights and projectors live in `/srv/models/captioner`. The six
+profiles use 4,096-token contexts and one inference slot. JoyCaption and Gemma
+use the RTX 4080. CapRL, OpenCaption, ToriiGate, and Qwen use the RTX 3060.
+
+| Profile | Use |
+|---|---|
+| `joycaption-beta-one` | Diffusion training captions |
+| `caprl-qwen3vl-4b` | Dense visual descriptions |
+| `toriigate-0.5` | Illustration and anime captions |
+| `opencaption-4b` | Scene composition and fine visual detail |
+| `qwen3-vl-8b-instruct` | Captioning with custom instructions |
+| `gemma4-12b-heretic` | Captioning and image-aware review with custom instructions |
+
+Run one profile directly or start the separate on-demand registry on port
+8095. Use a profile ID as the `model` in a multimodal
+`/v1/chat/completions` request and provide the caption instructions in the
+user message. [ToriiGate prompt formats](https://huggingface.co/Minthy/ToriiGate-0.5/blob/main/scripts/prompts.py)
+
+```sh
+llama serve --config /srv/appdata/llama/comfyui/joycaption-beta-one.yaml
+llama daemon --config /srv/appdata/llama/comfyui/daemon.yaml
+```
+
+The Florence bundles use their Transformers loaders, and the WD and Camie
+models use ONNX Runtime.
 
 ## Requirements
 

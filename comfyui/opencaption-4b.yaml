@@ -1,0 +1,8 @@
+# Dense descriptions of composition, objects, and visible details.
+extends: [../bases/captioner.yaml]
+
+paths:
+  model: captioner/OpenCaption-4B-VL-SFT-v1.0.Q8_0.gguf
+
+vision:
+  projector: captioner/OpenCaption-4B-VL-SFT-v1.0.mmproj-f16.gguf

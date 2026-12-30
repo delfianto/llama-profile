@@ -112,6 +112,7 @@ bases/
   qwen3.8.yaml                      Qwen3.8/Ternary-Bonsai family defaults (batch 1024, ubatch 256, MTP)
   comfyui.yaml                      ComfyUI defaults + Gemma 4 MTP defaults
   comfyui-captioner.yaml            shared captioner defaults (deterministic, LoRA schema)
+  captioner.yaml                    single-GPU dataset captioning defaults
 gemma/        gemma4-{e2b,e4b,12b,26b-a4b,31b}.yaml
 qwen/         qwen3.5-9b, qwen3.6-35b-a3b-sc117, qwen3.8-27b, qwen4-35b-a3b, qwen4-35b-a3b-loop-{v2.2,mimimo}
 bonsai/       bonsai-2.5-27b.yaml
@@ -123,7 +124,7 @@ lfm/          lfm3-1.7b.yaml
 minicpm/      minicpm5-15b-a2.5b.yaml
 nemotron/     nemotron-cascade-3-30b-a3b.yaml
 mistral/      nemochonk-nano-95b-a7b-preview.yaml
-comfyui/      assistant-e2b.yaml, captioner-{e2b,e4b,12b,26b-a4b}.yaml
+comfyui/      assistant, captioner profiles, and dataset captioner daemon registry
 rp/           gemma4-*, thedrummer-*, uyu-2-28b.yaml
 prompts/
   lora-captioner.md                 shared LoRA dataset caption prompt
@@ -205,6 +206,20 @@ All Gemma 4 profiles — chat, FlashAlign, roleplay finetunes, and ComfyUI — w
 the matching stock `unsloth/gemma-4-*-mmproj-F16.gguf` projector and the
 matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 30b.yaml` uses its DFlash2 draft; non-Gemma 4 RP models have no MTP head.
+
+### Dataset captioners
+
+The standalone registry is `comfyui/daemon.yaml`. It points to weights and
+projectors under `/srv/models/captioner` and keeps one worker loaded.
+
+| Profile | GPU |
+|---|---|
+| `comfyui/joycaption-beta-one.yaml` | RTX 4080 |
+| `comfyui/gemma4-12b-heretic.yaml` | RTX 4080 |
+| `comfyui/caprl-qwen3vl-4b.yaml` | RTX 3060 |
+| `comfyui/opencaption-4b.yaml` | RTX 3060 |
+| `comfyui/toriigate-0.5.yaml` | RTX 3060 |
+| `comfyui/qwen3-vl-8b-instruct.yaml` | RTX 3060 |
 
 ### Chat, FlashAlign, and roleplay
 

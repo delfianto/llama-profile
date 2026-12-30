@@ -1,0 +1,32 @@
+# On-demand runtime for local dataset captioning.
+listen: 127.0.0.1:8095
+queue_limit: 8
+max_loaded_models: 1
+startup_timeout_seconds: 120
+shutdown_timeout_seconds: 10
+
+profiles:
+  joycaption-beta-one:
+    config: joycaption-beta-one.yaml
+    min_free_mib: 11000
+    idle_timeout_seconds: 180
+  caprl-qwen3vl-4b:
+    config: caprl-qwen3vl-4b.yaml
+    min_free_mib: 6500
+    idle_timeout_seconds: 180
+  toriigate-0.5:
+    config: toriigate-0.5.yaml
+    min_free_mib: 7500
+    idle_timeout_seconds: 180
+  opencaption-4b:
+    config: opencaption-4b.yaml
+    min_free_mib: 6500
+    idle_timeout_seconds: 180
+  qwen3-vl-8b-instruct:
+    config: qwen3-vl-8b-instruct.yaml
+    min_free_mib: 7500
+    idle_timeout_seconds: 180
+  gemma4-12b-heretic:
+    config: gemma4-12b-heretic.yaml
+    min_free_mib: 11000
+    idle_timeout_seconds: 180
