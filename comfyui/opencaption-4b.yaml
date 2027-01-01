@@ -1,9 +1,6 @@
 # Dense descriptions of composition, objects, and visible details.
 extends: [../bases/captioner.yaml]
 
-inference:
-  context_size: 65536
-
 paths:
   model: captioner/OpenCaption-4B-VL-SFT-v1.0.Q8_0.gguf
 

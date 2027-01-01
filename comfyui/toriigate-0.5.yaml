@@ -1,9 +1,6 @@
 # Illustration captioning. Send the author's caption prompt as a user message.
 extends: [../bases/captioner.yaml]
 
-inference:
-  context_size: 131072
-
 paths:
   model: captioner/ToriiGate-0.5-Q8_0.gguf
 

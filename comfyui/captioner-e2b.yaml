@@ -1,9 +1,6 @@
 # Stock Gemma 4 E2B captioner + f16 projector + FlashAlign fit.
 extends: [../bases/comfyui-captioner.yaml]
 
-inference:
-  context_size: 131072
-
 paths:
   model: unsloth/gemma-4-E2B-it-UD-Q4_K_XL.gguf
 

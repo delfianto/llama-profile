@@ -1,9 +1,6 @@
 # General vision-language model for captioning with custom instructions.
 extends: [../bases/captioner.yaml]
 
-inference:
-  context_size: 65536
-
 paths:
   model: captioner/Qwen3VL-8B-Instruct-Q4_K_M.gguf
 
