@@ -1,6 +1,9 @@
 # General multimodal instruction following with the Heretic checkpoint.
 extends: [../bases/captioner.yaml]
 
+inference:
+  context_size: 131072
+
 paths:
   model: captioner/gemma-4-12B-it-uncensored-heretic-Q4_K_M.gguf
 

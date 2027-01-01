@@ -16,6 +16,7 @@ compute:
   gpu_layers: auto
 
 inference:
+  context_size: 131072
   threads: 8
 
 prompt:

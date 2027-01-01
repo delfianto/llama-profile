@@ -191,13 +191,13 @@ override; `base` means it inherits 32768.
 
 ### ComfyUI services
 
-| Profile | Model | Device | Port | Purpose |
-| --- | --- | --- | ---: | --- |
-| `comfyui/assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu1 | — | Prompt assistant; `prompts/prompt-assistant.md` + MTP |
-| `comfyui/captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
-| `comfyui/captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
-| `comfyui/captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
-| `comfyui/captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| Profile | Model | Device | ctx | Port | Purpose |
+| --- | --- | --- | ---: | ---: | --- |
+| `comfyui/assistant-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu1 | 131072 | — | Prompt assistant; `prompts/prompt-assistant.md` + MTP |
+| `comfyui/captioner-e2b.yaml` | Stock Gemma 4 E2B + adapter (0.5) + f16 projector | gpu0 | 131072 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-e4b.yaml` | Stock Gemma 4 E4B + adapter (0.5) + f16 projector | gpu0 | 131072 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-12b.yaml` | Stock Gemma 4 12B + adapter (0.5) + f16 projector | gpu0 | 131072 | — | Captioner; `prompts/lora-captioner.md` + MTP |
+| `comfyui/captioner-26b-a4b.yaml` | Stock Gemma 4 26B A4B + adapter (1.2) + f16 projector | gpu0 | 32768 | — | Captioner; `prompts/lora-captioner.md` + MTP |
 
 ComfyUI profiles do not pin a port; choose one at launch (or add a `server:`
 block locally). Only one service can bind a given port at a time.
@@ -212,14 +212,14 @@ matching Gemma 4 `draft-mtp` head (`draft_max: 1`). `thedrummer-amuse-glummer-
 The standalone registry is `comfyui/daemon.yaml`. It points to weights and
 projectors under `/srv/models/captioner` and keeps one worker loaded.
 
-| Profile | GPU |
-|---|---|
-| `comfyui/joycaption-beta-one.yaml` | RTX 4080 |
-| `comfyui/gemma4-12b-heretic.yaml` | RTX 4080 |
-| `comfyui/caprl-qwen3vl-4b.yaml` | RTX 3060 |
-| `comfyui/opencaption-4b.yaml` | RTX 3060 |
-| `comfyui/toriigate-0.5.yaml` | RTX 3060 |
-| `comfyui/qwen3-vl-8b-instruct.yaml` | RTX 3060 |
+| Profile | GPU | ctx |
+| --- | --- | ---: |
+| `comfyui/joycaption-beta-one.yaml` | RTX 4080 | 65536 |
+| `comfyui/gemma4-12b-heretic.yaml` | RTX 4080 | 131072 |
+| `comfyui/caprl-qwen3vl-4b.yaml` | RTX 3060 | 65536 |
+| `comfyui/opencaption-4b.yaml` | RTX 3060 | 65536 |
+| `comfyui/toriigate-0.5.yaml` | RTX 3060 | 131072 |
+| `comfyui/qwen3-vl-8b-instruct.yaml` | RTX 3060 | 65536 |
 
 ### Chat, FlashAlign, and roleplay
 
