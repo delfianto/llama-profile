@@ -6,13 +6,14 @@ compute:
 
 inference:
   context_size: 8192
-  batch_size: 256
+  batch_size: 1024
   threads: 8
 
 engine:
   load_mode: mmap
-  ubatch_size: 128
+  ubatch_size: 512
   batch_threads: 8
+  parallel: 2
   reasoning: "off"
 
 sampling:
