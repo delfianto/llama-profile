@@ -1,0 +1,37 @@
+# Stock Gemma 4 26B-A4B (MoE ~3.8B active) + F16 projector + MTP + 90-site FlashAlign fit (scale 1.2).
+# Dual-GPU (RTX 4080 + RTX 3060, 14:9) keeps all layers on GPU (~17.7 GiB total) without CPU spill.
+extends: [../bases/dual-gpu.yaml]
+
+paths:
+  model: unsloth/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf
+
+compute:
+  gpu_layers: 999
+
+vision:
+  projector: unsloth/gemma-4-26B-A4B-it-mmproj-F16.gguf
+
+inference:
+  context_size: 8192
+
+engine:
+  load_mode: mmap
+  ubatch_size: 256
+  parallel: 1
+  reasoning: "off"
+
+sampling:
+  temperature: 0.0
+  repeat_penalty: 1.0
+
+speculative:
+  type: draft-mtp
+  model: unsloth/mtp-gemma-4-26B-A4B-it-Q8_0.gguf
+  draft_max: 1
+  draft_p_min: 0.0
+  draft_cache_type_k: q4_0
+  draft_cache_type_v: q4_0
+
+lora:
+  - path: flashalign/gemma4-26b-a4b/profile.gguf
+    scale: 1.2
